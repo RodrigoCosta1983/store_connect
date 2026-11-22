@@ -1,3 +1,33 @@
+# REGRA PRINCIPAL — PROD É A BASE, HML É O DESENVOLVIMENTO
+
+Esta é uma determinação expressa do proprietário do Store&Connect e tem prioridade sobre orientações anteriores conflitantes.
+
+**PROD é a referência funcional oficial do Store&Connect. HML deve reproduzir seu funcionamento, utilizando recursos próprios de homologação.**
+
+Regras obrigatórias:
+
+1. Antes de qualquer investigação ou correção em HML, verificar como a funcionalidade já funciona na versão realmente publicada em PROD.
+2. Sempre priorizar a reprodução do código, contratos e comportamento funcional de PROD em HML.
+3. Não reinventar funcionalidades que já funcionam em PROD. Não criar mecanismos experimentais, arquiteturas paralelas ou auditorias extensas sem primeiro comparar PROD e HML.
+4. HML é o mesmo Store&Connect, com Firebase próprio, Asaas Sandbox, credenciais, dados e configurações isolados.
+5. Resolver somente diferenças técnicas reais de ambiente, incluindo assinatura Android, distribuição e Play Integrity, sem enfraquecer a segurança.
+6. Desenvolver, corrigir e testar novas funcionalidades em HML antes de promover qualquer alteração a PROD.
+7. Nunca alterar PROD sem autorização explícita do proprietário.
+8. Preservar dados locais, filas offline e operações comerciais pendentes. As duas tentativas protegidas no Samsung não podem ser modificadas, recuperadas, reenviadas ou excluídas sem autorização específica.
+9. Se algo funciona em PROD e falha em HML, comparar primeiro as implementações e corrigir a diferença mínima necessária.
+10. Evitar desvios de escopo. Priorizar entregas funcionais, evolução do produto e homologação das lojas.
+
+**ANTES DE PROPOR QUALQUER MUDANÇA, VERIFICAR:**
+
+- Isso já funciona em PROD?
+- Podemos reproduzir a solução de PROD em HML?
+- Existe uma diferença técnica comprovada entre os ambientes?
+- Estamos mantendo o foco nas entregas do Store&Connect?
+
+**PRINCÍPIO INEGOCIÁVEL: NÃO CRIAR UM HML DIFERENTE DO PROD.**
+
+Qualquer exceção depende de justificativa técnica concreta e aprovação expressa do proprietário.
+
 # Store&Connect — Regras para agentes
 
 Este repositório usa desenvolvimento incremental e defensivo.
