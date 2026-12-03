@@ -1,3 +1,8 @@
+import '../services/offline_sale_command.dart';
+import 'dart:async';
+import '../services/variant_sale.dart';
+import '../services/sale_mutation_command.dart';
+import '../services/legacy_simple_product_guard.dart';
 // ============================================================================
 // STORE CONNECT - OPÇÕES DE PAGAMENTO / REGISTRO DE VENDA
 // ============================================================================
@@ -60,6 +65,20 @@
 // ============================================================================
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../services/offline_sales_sync_service.dart';
+import 'native_sale_completion.dart';
+import 'post_sale_receipt_prompt.dart';
+import '../services/hml_pilot_checkout.dart';
+import '../services/prod_f10_target.dart';
+import '../services/web_split_checkout.dart';
+import '../services/web_split_checkout_factory.dart';
+import '../services/native_sale_finalization.dart';
+import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import '../models/sale_payment_allocation.dart';
+import 'split_payment_dialog.dart';
+import '../services/commercial_checkout_legacy_guard.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -73,33 +92,269 @@ import 'package:store_connect/widgets/confirm_fiado_dialog.dart';
 
 
 import '../screens/auth/auth_gate.dart';
+import '../services/android_checkout_cart.dart';
+import '../services/sale_mutation_ledger.dart';
 
 class PaymentOptionsSheet extends StatefulWidget {
   final String storeId;
   final String notes;
+  // Explicit local/Emulator injection only; commercial bootstrap remains unchanged.
+  final AndroidCheckoutCart? localV2Checkout;
+  final Future<WebSplitCheckout?> Function(String)? webSplitFactory;
+  final OfflineSalesRepository? offlineQueueRepository;
+  final OfflineSalesSyncService? offlineQueueSync;
 
   const PaymentOptionsSheet({
     super.key,
     required this.storeId,
     required this.notes,
+    this.localV2Checkout,
+    this.webSplitFactory,
+    this.offlineQueueRepository,
+    this.offlineQueueSync,
+    this.offlineConnectivityCheck,
+    this.protectedCheckoutFactory,
+    this.variantSaleFactory,
+    this.variantRecovery=false,
   });
+
+  final Future<PilotWebRouter?> Function(String)? protectedCheckoutFactory;
+  final Future<VariantSaleAccess> Function(String)? variantSaleFactory;
+  final bool variantRecovery;
+
+  final Future<bool> Function()? offlineConnectivityCheck;
 
   @override
   State<PaymentOptionsSheet> createState() => _PaymentOptionsSheetState();
 }
 
 class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
-  final OfflineSalesRepository? _offlineSalesRepository =
+  VariantSaleAccess? _variantAccess;
+  Map<String,dynamic>? _variantPending;
+  String? _variantError;
+  bool _variantStarted=false,_variantLoading=false;
+  bool _protectedPendingStarted = false;
+  Map<String, dynamic>? _protectedPending;
+  String? _protectedPendingError;
+  bool get _protectedNeedsConsultation => _protectedPending != null &&
+      _protectedPending!['kind'] == 'instant' &&
+      !['confirmed', 'rejected'].contains(_protectedPending!['status']);
+  bool get _variantContext => widget.variantRecovery || _variantAccess!=null || context.read<CartProvider>().hasVariants;
+  bool get _variantReady => !widget.variantRecovery&&_variantAccess!=null&&!_variantLoading&&_variantPending==null&&
+    context.read<CartProvider>().hasVariants&&(context.read<CartProvider>().simpleItemCount==0||_variantFeature('mixed'));
+  bool _variantFeature(String feature) => context.read<CartProvider>().variantItems.isNotEmpty &&
+    context.read<CartProvider>().variantItems.every((line)=>line.choice.features.contains(feature));
+
+  @override void didChangeDependencies(){
+    super.didChangeDependencies();
+    if(!_variantStarted&&_variantContext){_variantStarted=true;Future.microtask(_loadVariant);}
+    if (!_protectedPendingStarted && _hmlProtectedCheckout) {
+      _protectedPendingStarted = true;
+      Future.microtask(_loadProtectedPending);
+    }
+  }
+  // Presentation only: use the existing scoped pending reader, without
+  // recovering, acknowledging, sending, or evaluating a writer transition.
+  Future<void> _loadProtectedPending() async {
+    if (!mounted) return;
+    final generation = _localViewGeneration, storeId = widget.storeId;
+    PilotWebRouter? router;
+    Map<String, dynamic>? pending;
+    String? error;
+    try {
+      router = await _openProtectedCheckout();
+      if (router != null) pending = await router.writer.pending();
+    } catch (_) {
+      error = 'Não foi possível verificar a pendência protegida. Preserve as operações existentes.';
+    } finally {
+      try { await router?.close(); }
+      finally {
+        if (mounted && identical(generation, _localViewGeneration) && widget.storeId == storeId) {
+          setState(() { _protectedPending = pending; _protectedPendingError = error; });
+        }
+      }
+    }
+  }
+  Future<void> _loadVariant() async {
+    if(!mounted)return;setState(()=>_variantLoading=true);
+    try{_variantAccess??=await(widget.variantSaleFactory??VariantSaleAccess.open)(widget.storeId);
+      _variantPending=await _variantAccess!.pending();_variantError=null;
+    }catch(e){_variantError=e is StateError?e.message:'Não foi possível validar a venda. Intenções preservadas.';}
+    finally{if(mounted)setState(()=>_variantLoading=false);}
+  }
+  Future<void> _consultVariant() async {
+    if(_isLoading||_variantAccess==null)return;setState(()=>_isLoading=true);
+    try{await _variantAccess!.consultOriginal();}
+    catch(_){_variantError='Resultado ainda não confirmado. Consulte a venda original sem reenviar.';}
+    finally{try{_variantPending=await _variantAccess!.pending();}catch(_){_variantError='Sessão alterada. Preserve a intenção original.';}if(mounted)setState(()=>_isLoading=false);}
+  }
+  Future<void> _offerSharedReceipt(String saleId,bool Function() current) async {
+    if(!mounted||!current())return;
+    await _receiptPrompt.offer(context,storeId:widget.storeId,saleId:saleId,serverConfirmed:true,isCurrent:current);
+    if(mounted&&current())Navigator.of(context).pop(true);
+  }
+  Future<Map<String,dynamic>> _sendVariant(String method,{List<SalePaymentAllocation>? payments,Customer? customer,DateTime? dueDate,int count=1}) async {
+    if(!_variantReady)throw StateError('Consulte a intenção original antes de iniciar outra venda.');
+    final cart=context.read<CartProvider>(),access=_variantAccess!;
+    if(access.scope['storeId']!=widget.storeId)throw StateError('Loja alterada. Reabra a venda.');
+    final deferred=customer==null?null:{'installmentCount':count,
+      'firstDueDate':'${dueDate!.year.toString().padLeft(4,'0')}-${dueDate.month.toString().padLeft(2,'0')}-${dueDate.day.toString().padLeft(2,'0')}',
+      'utcOffsetMinutes':dueDate.timeZoneOffset.inMinutes};
+    await access.prepare(cart.variantItems,method,widget.notes,simpleItems:cart.simpleItems.values.toList(),
+      customerId:customer?.id,deferred:deferred,payments:payments);
+    return access.recover(allowSend:true);
+  }
+  Future<void> _applyVariantConfirmation(Map<String,dynamic> proof,Object revision) async {
+    final cart=context.read<CartProvider>(),access=_variantAccess!;
+    if(proof['status']!='confirmed')throw StateError('Venda não confirmada. Consulte o resultado original.');
+    final scope=await access.currentScope();
+    if(!mounted||scope.length!=access.scope.length||access.scope.entries.any((e)=>scope[e.key]!=e.value)||
+       !cart.clearIfCurrent(revision))throw StateError('Venda confirmada; carrinho atual preservado. Consulte o histórico.');
+    await access.acknowledge();
+    final cleared=cart.revision,store=widget.storeId,generation=_localViewGeneration;
+    final uid=FirebaseAuth.instance.currentUser?.uid;
+    bool current()=>mounted&&identical(generation,_localViewGeneration)&&widget.storeId==store&&
+      FirebaseAuth.instance.currentUser?.uid==uid&&identical(cart.revision,cleared);
+    if(current())ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Venda finalizada e estoque atualizado!')));
+    await _offerSharedReceipt(proof['saleId'] as String,current);
+  }
+  Future<void> _finalizeVariant(String method,{List<SalePaymentAllocation>? payments}) async {
+    if(!_variantReady||_isLoading)return;
+    final revision=context.read<CartProvider>().revision;
+    setState(()=>_isLoading=true);
+    try{final proof=await _sendVariant(method,payments:payments);await _applyVariantConfirmation(proof,revision);}
+    catch(e){_variantError=e is StateError?e.message:'Venda não confirmada. Intenção preservada; consulte sem reenviar.';
+      try{_variantPending=await _variantAccess?.pending();}catch(_){/* Preserve the original failure. */}}
+    finally{if(mounted)setState(()=>_isLoading=false);}
+  }
+  late final OfflineSalesRepository? _offlineSalesRepository =
   kIsWeb
       ? null
-      : OfflineSalesRepository();
+      : widget.offlineQueueRepository ?? OfflineSalesRepository();
 
   var _isLoading = false;
+  late final _receiptPrompt = PostSaleReceiptPrompt(onActivityChanged: () {
+    if ((kIsWeb || widget.protectedCheckoutFactory != null || _variantAccess!=null) && mounted) setState(() {});
+  });
+  WebSplitCheckout? _webSplit;
+  Map<String,dynamic>? _splitPending;
+  String? _splitError;
+  Future<void>? _splitLoad;
+
+  Future<void> _loadSplit() async {
+
+    try {
+      _webSplit??=await (widget.webSplitFactory??openWebSplitCheckout)(widget.storeId);
+      if(_webSplit==null)throw StateError('Persistência de split indisponível.');
+      _splitPending=await _webSplit!.pending();
+      if(_splitPending==null)await _webSplit!.gate();
+      _splitError=null;
+    }catch(e){_splitError='Não foi possível validar o checkout. Intenções preservadas.';}
+    if(mounted)setState((){});
+  }
+  Future<void> _consultSplit() async {
+    if(_webSplit==null||_isLoading)return;
+    setState(()=>_isLoading=true);
+    try {await _webSplit!.consult();await _applySplitConfirmation();}
+    catch(_){_splitError='Resultado ainda desconhecido. Consulte a intenção original; não refaça a venda.';}
+    finally{await _loadSplit();if(mounted)setState(()=>_isLoading=false);}
+  }
+  Future<void> _applySplitConfirmation() async {
+    final saved=await _webSplit!.pending();if(saved==null||!mounted)return;
+    if(_webSplit!.scope['storeId']!=widget.storeId)throw StateError('Loja alterada; comprovante preservado.');
+    final cart=context.read<CartProvider>(),revision=cart.revision;
+    if(saved['state']=='confirmed' && !cart.hasVariants &&
+        saved['cartHash']==webSplitCartHash(cart,widget.notes) && cart.clearIfCurrent(revision)){
+      await _webSplit!.acknowledge();
+      final clearedRevision=cart.revision;
+      if((saved['result'] as Map?)?['shouldRequestNfce']==true){
+        await _requestNfceForSale(saved['command']['saleId'],()=>mounted &&
+          widget.storeId==_webSplit!.scope['storeId'] && cart.revision==clearedRevision);
+      }
+      if(mounted){
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Venda finalizada e estoque atualizado!')));
+        await _receiptPrompt.offer(context, storeId: widget.storeId,
+          saleId: saved['command']['saleId'] as String, serverConfirmed: true,
+          isCurrent: () => mounted && widget.storeId==_webSplit?.scope['storeId'] && cart.revision==clearedRevision);
+        if(mounted) Navigator.of(context).pop(true);
+      }
+    }
+  }
+  Future<void> _dividePayment() async {
+    if(_isLoading)return;
+    if(_variantContext){if(_variantReady&&_variantFeature('split'))await _showSplitPaymentDialog();return;}
+    if (_hmlProtectedCheckout) {
+      final generation = _localViewGeneration, storeId = widget.storeId;
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      bool current() => mounted && identical(generation, _localViewGeneration) &&
+        widget.storeId == storeId && FirebaseAuth.instance.currentUser?.uid == uid;
+      PilotWebRouter? router;
+      bool protected = false;
+      setState(() => _isLoading = true);
+      try {
+        router = await _openProtectedCheckout();
+        if (router == null) throw StateError('Writer protegido indisponivel.');
+        protected = await router.protected();
+        await router.writer.check();
+        if (!current()) return;
+      } catch (_) {
+        if (current()) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Nao foi possivel validar o writer. Nenhuma venda enviada.')));
+        return;
+      } finally {
+        try { await router?.close(); }
+        finally { if (mounted) setState(() => _isLoading = false); }
+      }
+      if (!current()) return;
+      if (protected) {
+        await _showSplitPaymentDialog(requireProtected: true);
+        return;
+      }
+    }
+    _splitLoad=_loadSplit();
+    await _splitLoad;
+    if(!mounted||_webSplit==null||_splitError!=null)return;
+    if(_splitPending!=null)return;
+    if(_webSplit!.scope['storeId']!=widget.storeId){setState(()=>_splitError='Loja alterada; reabra o checkout.');return;}
+    final cart=context.read<CartProvider>(),revision=cart.revision;
+    if(cart.hasVariants)return;
+    final payments=await showDialog<List<SalePaymentAllocation>>(context:context,
+      builder:(_)=>SplitPaymentDialog(totalCents:pilotCents(cart.totalAmount),pixQrCodeUrl:_pixQrCodeUrl));
+    if(!mounted||payments==null)return;
+    if(cart.revision!=revision){setState(()=>_splitError='Carrinho alterado. Confira os valores.');return;}
+    setState(()=>_isLoading=true);
+    try {
+      requireLegacySimpleItems(cart.items.values);
+      final id=SaleMutationCommand.newIdentity();
+      final command=offlineSaleCommand(id:id,scope:_webSplit!.scope,
+        products:cart.items.values.map((i)=>i.toMap()).toList(),totalAmount:cart.totalAmount,
+        paymentMethod:splitPaymentMethod,createdAt:DateTime.now(),notes:widget.notes,
+        customerId:cart.selectedCustomer?.id,payments:payments);
+      await _webSplit!.prepare(command,cartHash:webSplitCartHash(cart,widget.notes));
+      if(!mounted || widget.storeId!=_webSplit!.scope['storeId'] || cart.revision!=revision)throw StateError('Contexto alterado; intenção preservada sem envio.');
+      await _webSplit!.firstSend();await _applySplitConfirmation();
+    }catch(_){_splitError='Venda não confirmada. Intenção original preservada; consulte sem reenviar.';}
+    finally{await _loadSplit();if(mounted)setState(()=>_isLoading=false);}
+  }
+  @override void dispose(){_webSplit?.close();_variantAccess?.close();super.dispose();}
+
+  NativeSaleOutcome? _nativeOutcome;
+  VoidCallback? _closeNativeCapture;
   bool _fiadoIsEnabled = false;
 
   // ADICIONADO: guarda a URL do QR Code do PIX (se houver)
   String? _pixQrCodeUrl;
   bool _pixLoading = false;
+  Object _localViewGeneration = Object();
+  String? _offlineCandidateId;
+  String? _offlineCandidateContext;
+  Object? _offlineCandidateRevision;
+
+  @override
+  void didUpdateWidget(covariant PaymentOptionsSheet oldWidget) {
+    _localViewGeneration = Object();
+    super.didUpdateWidget(oldWidget);
+  }
 
   @override
   void initState() {
@@ -121,6 +376,15 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
   Future<void> _loadPixQrCodeUrl() async {
     setState(() => _pixLoading = true);
     try {
+      final local = widget.localV2Checkout;
+      if (local != null) {
+        final generation = _localViewGeneration;
+        final data = await local.readStore();
+        if (mounted && identical(generation, _localViewGeneration) && identical(widget.localV2Checkout, local)) {
+          setState(() => _pixQrCodeUrl = data['pixQrCodeUrl'] as String?);
+        }
+        return;
+      }
       final doc = await FirebaseFirestore.instance
           .collection('stores')
           .doc(widget.storeId)
@@ -175,7 +439,10 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
     return 'A venda foi concluída, mas não foi possível validar/emissão da NFC-e.';
   }
 
-  Future<void> _requestNfceForSale(String saleId) async {
+  Future<void> _requestNfceForSale(
+    String saleId,
+    bool Function() isCurrent,
+  ) async {
     try {
       debugPrint('🧾 NFC-e: solicitando emissão/validação para venda $saleId');
 
@@ -193,7 +460,7 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
         '✅ NFC-e: retorno recebido para venda $saleId | status=$status',
       );
 
-      if (!mounted) return;
+      if (!mounted || !isCurrent()) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -209,7 +476,7 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
         'code=${e.code} | message=${e.message} | details=${e.details}',
       );
 
-      if (!mounted) return;
+      if (!mounted || !isCurrent()) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -221,7 +488,7 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
     } catch (e) {
       debugPrint('❌ Erro inesperado ao solicitar NFC-e: $e');
 
-      if (!mounted) return;
+      if (!mounted || !isCurrent()) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -256,12 +523,167 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
   //     de sincronização.
   // ============================================================================
 
-  Future<void> _handleInstantSale(String paymentMethod) async {
-    if (_isLoading) return;
+  bool get _hmlProtectedCheckout => widget.protectedCheckoutFactory != null ||
+      (kIsWeb && (Firebase.app().options.projectId == 'store-connect-hml' || isProdF10WebStore(widget.storeId)));
+
+  Future<PilotWebRouter?> _openProtectedCheckout() =>
+      (widget.protectedCheckoutFactory ?? HmlPilotCheckout.open)(widget.storeId);
+
+  // Reuses the prepared pilot client. Every error here returns without reaching
+  // the legacy transaction, offline queue, fiscal path or another identity.
+  Future<bool> _protectedInstant(String payment, List<SalePaymentAllocation>? payments, {bool requireProtected = false}) async {
+    if (!_hmlProtectedCheckout) return false;
+    PilotWebRouter? router;
+    final cart = context.read<CartProvider>(), revision = context.read<CartProvider>().revision;
+    final generation = _localViewGeneration, storeId = widget.storeId, notes = widget.notes;
+    bool current() => mounted && identical(generation, _localViewGeneration) &&
+      widget.storeId == storeId && widget.notes == notes;
+    try {
+      router = await _openProtectedCheckout();
+      if (!current()) return true;
+      if (router == null) throw StateError('Writer protegido indisponivel.');
+      final protected = await router.protected();
+      if (!current()) return true;
+      if (!protected) {
+        if (requireProtected) throw StateError('Protecao indisponivel; nenhum fallback autorizado.');
+        return false;
+      }
+      await router.writer.check();
+      if (!current() || !identical(cart.revision, revision)) return true;
+      final result = await router.submit('instant', {
+        'schemaVersion':2,'origin':'online','saleKind':'instant',
+        'items':pilotItems(cart.items.values),'expectedTotalCents':pilotCents(cart.totalAmount),
+        'paymentMethod':payment,'notes':notes,'customerId':cart.selectedCustomer?.id,
+        if (payments != null) 'payments': validateSplitPayments(payments, pilotCents(cart.totalAmount))
+          .map((part) => part.toJson()).toList(growable: false),
+      }, requireProtected:true, acknowledgeConfirmed:false);
+      await router.writer.check();
+      if (!current() || result?['status'] != 'confirmed' || !cart.clearIfCurrent(revision)) return true;
+      final cleared = cart.revision;
+      try { await router.writer.acknowledge(expectedRequestId:result!['saleId'] as String); }
+      catch (_) { if(current()) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content:Text('Venda confirmada. Consulte o comprovante para encerrar a referencia local.'))); }
+      if (!current()) return true;
+      final activeRouter = router;
+      await _receiptPrompt.offer(context, storeId:storeId, saleId:result!['saleId'] as String,
+        serverConfirmed:true, isCurrent:()=>current() && identical(cart.revision,cleared) &&
+          (widget.protectedCheckoutFactory != null ||
+            FirebaseAuth.instance.currentUser?.uid == activeRouter.writer.scope['uid']) &&
+          activeRouter.writer.scope['storeId'] == storeId);
+      if (current() && identical(cart.revision,cleared)) Navigator.of(context).pop(true);
+      return true;
+    } catch (_) {
+      if (current()) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content:Text('Venda protegida nao confirmada. Consulte a venda original; nenhum reenvio automatico.')));
+      return true;
+    } finally { await router?.close(); await _loadProtectedPending(); }
+  }
+
+  Future<void> _consultProtectedInstant() async {
+    if (_isLoading || !_hmlProtectedCheckout) return;
+    setState(()=>_isLoading=true);
+    PilotWebRouter? router;
+    final generation=_localViewGeneration, storeId=widget.storeId;
+    bool current()=>mounted && identical(generation,_localViewGeneration) && widget.storeId==storeId;
+    try {
+      router=await _openProtectedCheckout();
+      if(router==null || !current()) throw StateError('Consulta indisponivel.');
+      final result=await router.recoverOnly(expectedKind:'instant',acknowledge:false);
+      await router.writer.check();
+      if(!current()) return;
+      final acknowledge=await showDialog<bool>(context:context,builder:(dialog)=>AlertDialog(
+        title:const Text('Resultado da venda protegida'),
+        content:Text('${result['status']} - ${result['saleId']}\nO carrinho atual foi preservado. Revise antes de outra venda.'),
+        actions:[TextButton(onPressed:()=>Navigator.of(dialog).pop(false),child:const Text('Manter referencia')),
+          TextButton(onPressed:()=>Navigator.of(dialog).pop(true),child:const Text('Reconhecer resultado'))]));
+      if(acknowledge==true && current()) {
+        await router.writer.acknowledge(expectedRequestId:result['saleId'] as String);
+        await router.writer.check();
+        if(current()) await _receiptPrompt.offer(context,storeId:storeId,saleId:result['saleId'] as String,
+          serverConfirmed:true,isCurrent:current);
+      }
+    } catch (_) {if(current()) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content:Text('Consulta indisponivel. Referencia original preservada; nada reenviado.')));}
+    finally {await router?.close();await _loadProtectedPending();if(mounted) setState(()=>_isLoading=false);}
+  }
+
+  Future<void> _handleInstantSale(String paymentMethod, {List<SalePaymentAllocation>? payments, bool requireProtected = false}) async {
+    if (_isLoading || _nativeOutcome != null) return;
+    if(_variantContext){await _finalizeVariant(paymentMethod,payments:payments);return;}
 
     setState(() => _isLoading = true);
 
+    if (await _protectedInstant(paymentMethod, payments, requireProtected: requireProtected) || requireProtected) {
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
+    if (!mounted) return;
+
+    final localV2 = widget.localV2Checkout;
+    if (localV2 != null) {
+      // This branch returns on every outcome. Unknown V2 never reaches S01/S03,
+      // its offline fallback, fiscal defaults, or a new sale identity.
+      final cart = Provider.of<CartProvider>(context, listen: false);
+      final store = widget.storeId;
+      final notes = widget.notes;
+      final viewGeneration = _localViewGeneration;
+      try {
+        final sale = await localV2.submit(cart, store, paymentMethod, notes, payments: payments);
+        if (!mounted || !identical(viewGeneration, _localViewGeneration) || !identical(widget.localV2Checkout, localV2) ||
+            widget.storeId != store || widget.notes != notes) {
+          return;
+        }
+        if (sale.handle.attempt.state == SaleAttemptState.confirmed) {
+          if (await localV2.applyConfirmed(sale) && mounted && identical(viewGeneration, _localViewGeneration)) {
+            Navigator.of(context).pop(true);
+          }
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+            sale.handle.attempt.terminal
+              ? 'Venda nao confirmada. Intencao original preservada para revisao.'
+              : 'Resultado desconhecido. Consulte novamente a mesma intencao.')));
+        }
+      } catch (_) {
+        if (mounted && identical(viewGeneration, _localViewGeneration) && identical(widget.localV2Checkout, localV2)) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Venda V2 pendente ou contexto alterado. Retome a intencao original.')));
+        }
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
+      }
+      return;
+    }
+
+    final legacyStore = widget.storeId;
+    final legacyGeneration = _localViewGeneration;
+    try {
+      await requireNoActiveCommercialCheckout(Firebase.app().options.projectId, legacyStore);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Venda V2 pendente. Consulte o resultado original antes de vender.')));
+      }
+      return;
+    }
+    if (!mounted) return;
+    if (widget.storeId != legacyStore || !identical(legacyGeneration, _localViewGeneration)) {
+      setState(() => _isLoading = false);
+      return;
+    }
     final cart = Provider.of<CartProvider>(context, listen: false);
+    final revision = cart.revision;
+    final storeId = widget.storeId;
+    final notes = widget.notes;
+    final items = cart.items.values.toList(growable: false);
+    final totalAmount = cart.totalAmount;
+    final customer = cart.selectedCustomer;
+    final originalUid = FirebaseAuth.instance.currentUser?.uid;
+    bool isCurrent() => mounted &&
+        FirebaseAuth.instance.currentUser?.uid == originalUid &&
+        widget.storeId == storeId && widget.notes == notes &&
+        identical(cart.revision, revision) &&
+        identical(Provider.of<CartProvider>(context, listen: false), cart);
 
     // O ID nasce antes da tentativa de rede e nunca muda durante esse fluxo.
     final localSaleId = kIsWeb
@@ -271,9 +693,17 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
         .collection('sales')
         .doc()
         .id
-        : _offlineSalesRepository!.createLocalSaleId();
+        : _offlineIdentity(cart.revision, '$originalUid:$storeId:$paymentMethod:$notes:${payments?.map((p) => p.toJson()).toList()}');
 
     try {
+      if (!kIsWeb) {
+        // Native S03 persists its actor-owned command before any remote read or
+        // write. It never falls back from an ambiguous S01/V2 response.
+        await _saveInstantSaleOffline(localSaleId: localSaleId,
+          paymentMethod: paymentMethod, payments: payments, cart: cart, revision: revision,
+          isCurrent: isCurrent);
+        return;
+      }
       // ------------------------------------------------------------------
       // TRAVA ONLINE DE ASSINATURA
       // ------------------------------------------------------------------
@@ -282,14 +712,19 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
       // ------------------------------------------------------------------
       final storeDoc = await FirebaseFirestore.instance
           .collection('stores')
-          .doc(widget.storeId)
+          .doc(storeId)
           .get(const GetOptions(source: Source.server));
+
+      if (!isCurrent()) return;
 
       if (!storeDoc.exists) {
         throw Exception('Loja não encontrada.');
       }
 
       final storeData = storeDoc.data() as Map<String, dynamic>;
+      if (_hmlProtectedCheckout && storeData.containsKey('pilotSimpleWriterContract')) {
+        throw StateError('Politica alterada. Reabra o checkout protegido sem reenviar a venda.');
+      }
       final status = storeData['subscriptionStatus'] as String? ?? 'trial';
       final shouldRequestNfce = _shouldRequestNfce(storeData);
 
@@ -319,20 +754,29 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
       // sincronização idempotente caso a resposta da rede se perca.
       final saleDocRef = firestore
           .collection('stores')
-          .doc(widget.storeId)
+          .doc(storeId)
           .collection('sales')
           .doc(localSaleId);
 
       await firestore.runTransaction((transaction) async {
+        if (!isCurrent()) throw StateError('O contexto da venda mudou.');
+        if (_hmlProtectedCheckout) {
+          // A cutover concurrent with this transaction invalidates the read and
+          // retries into this guard, before any legacy stock/sale write.
+          final policyStore = await transaction.get(firestore.collection('stores').doc(storeId));
+          if (!policyStore.exists || policyStore.data()!.containsKey('pilotSimpleWriterContract')) {
+            throw StateError('Writer legado bloqueado pela politica atual da loja.');
+          }
+        }
         // =================================================================
         // FASE 1: APENAS LEITURAS
         // =================================================================
         final Map<String, DocumentSnapshot> productSnapshots = {};
 
-        for (final cartItem in cart.items.values) {
+        for (final cartItem in items) {
           final productRef = firestore
               .collection('stores')
-              .doc(widget.storeId)
+              .doc(storeId)
               .collection('products')
               .doc(cartItem.productId);
 
@@ -345,10 +789,12 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
           productSnapshots[cartItem.productId] = productSnapshot;
         }
 
+        if (!isCurrent()) throw StateError('O contexto da venda mudou.');
+
         // =================================================================
         // FASE 2: APENAS ESCRITAS / ESTOQUE
         // =================================================================
-        for (final cartItem in cart.items.values) {
+        for (final cartItem in items) {
           final productSnapshot = productSnapshots[cartItem.productId]!;
           final data = productSnapshot.data() as Map<String, dynamic>;
           final productRef = productSnapshot.reference;
@@ -422,25 +868,32 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
         // FASE 3: REGISTRAR A VENDA
         // =================================================================
         transaction.set(saleDocRef, {
-          'totalAmount': cart.totalAmount,
-          'products': cart.items.values.map((item) => item.toMap()).toList(),
+          'totalAmount': totalAmount,
+          'products': items.map((item) => item.toMap()).toList(),
           'createdAt': Timestamp.now(),
-          'storeId': widget.storeId,
-          'notes': widget.notes,
+          'storeId': storeId,
+          'notes': notes,
           'paymentMethod': paymentMethod,
+          if (payments != null) 'payments': validateSplitPayments(payments, (totalAmount * 100).round())
+            .map((part) => part.toJson()).toList(),
           'isPaid': true,
-          'customerId': cart.selectedCustomer?.id,
-          'customerName': cart.selectedCustomer?.name,
+          'customerId': customer?.id,
+          'customerName': customer?.name,
           'localSaleId': localSaleId,
           'syncOrigin': 'online',
         });
       });
 
       // A venda comercial já foi confirmada no servidor.
-      cart.clear();
+      if (!isCurrent() || !cart.clearIfCurrent(revision)) return;
+      final clearedRevision = cart.revision;
+      bool confirmationIsCurrent() => mounted &&
+          widget.storeId == storeId && widget.notes == notes &&
+          identical(cart.revision, clearedRevision) &&
+          identical(Provider.of<CartProvider>(context, listen: false), cart);
 
       if (shouldRequestNfce) {
-        await _requestNfceForSale(localSaleId);
+        await _requestNfceForSale(localSaleId, confirmationIsCurrent);
       } else {
         debugPrint(
           'ℹ️ NFC-e não solicitada automaticamente: '
@@ -457,11 +910,13 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
         }
       }
 
-      if (mounted) {
-        Navigator.of(context).pop(true);
+      if (mounted && confirmationIsCurrent()) {
+        await _offerSharedReceipt(localSaleId,()=>confirmationIsCurrent()&&FirebaseAuth.instance.currentUser?.uid==originalUid);
       }
     } catch (e) {
       debugPrint('❌ Erro na transação de venda: $e');
+
+      if (!isCurrent()) return;
 
       if (_isNetworkUnavailable(e)) {
         if (kIsWeb) {
@@ -484,7 +939,10 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
         await _saveInstantSaleOffline(
           localSaleId: localSaleId,
           paymentMethod: paymentMethod,
+          payments: payments,
           cart: cart,
+          revision: revision,
+          isCurrent: isCurrent,
         );
 
         return;
@@ -498,7 +956,9 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
             action: SnackBarAction(
               label: 'Tentar Novamente',
               textColor: Colors.white,
-              onPressed: () => _handleInstantSale(paymentMethod),
+              onPressed: () {
+                if (isCurrent()) _handleInstantSale(paymentMethod, payments: payments);
+              },
             ),
           ),
         );
@@ -512,6 +972,15 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
 
   bool _isAllowedSubscriptionStatus(String status) {
     return status == 'active' || status == 'trial' || status == 'overdue';
+  }
+
+  String _offlineIdentity(Object revision, String contextKey) {
+    if (!identical(revision, _offlineCandidateRevision) || _offlineCandidateContext != contextKey) {
+      _offlineCandidateId = _offlineSalesRepository!.createLocalSaleId();
+      _offlineCandidateRevision = revision;
+      _offlineCandidateContext = contextKey;
+    }
+    return _offlineCandidateId!;
   }
 
   bool _isNetworkUnavailable(Object error) {
@@ -586,7 +1055,10 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
   Future<void> _saveInstantSaleOffline({
     required String localSaleId,
     required String paymentMethod,
+    List<SalePaymentAllocation>? payments,
     required CartProvider cart,
+    required Object revision,
+    required bool Function() isCurrent,
   }) async {
     if (kIsWeb) {
       return;
@@ -608,6 +1080,13 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
           .doc(widget.storeId)
           .get(const GetOptions(source: Source.cache));
 
+      if (!isCurrent()) return;
+
+      final originScope = await currentOfflineSaleScope();
+      if (!isCurrent()) return;
+      if (originScope == null || originScope['storeId'] != widget.storeId) {
+        throw StateError('Contexto offline ausente ou de outra loja.');
+      }
 
 
       if (!cachedStoreDoc.exists) {
@@ -634,12 +1113,16 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
 
       final knownStockByProduct = await _loadCachedStockForCart(cart);
 
+      if (!isCurrent()) return;
+
       await _offlineSalesRepository!.validateStockAndSaveSale(
         localId: localSaleId,
+        originScope: originScope,
         storeId: widget.storeId,
         totalAmount: cart.totalAmount,
         products: products,
         paymentMethod: paymentMethod,
+        payments: payments,
         knownStockByProduct: knownStockByProduct,
         notes: widget.notes,
         customerId: cart.selectedCustomer?.id,
@@ -651,32 +1134,42 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
         'localSaleId=$localSaleId | paymentMethod=$paymentMethod',
       );
 
-      // A venda foi preservada localmente. O carrinho pode ser liberado para
-      // que o caixa continue operando.
-      cart.clear();
-
       if (!mounted) return;
-
-      final messenger = ScaffoldMessenger.of(context);
-
-      Navigator.of(context).pop(true);
-
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Venda salva offline. Ela será sincronizada quando a internet voltar.',
-          ),
-          backgroundColor: Colors.orange,
-          duration: Duration(seconds: 6),
-        ),
-      );
+      // Keep the original cart/identity owned until confirmation or explicit
+      // acknowledgement of the local capture. Never offer a second submission.
+      setState(() {
+        _nativeOutcome = NativeSaleOutcome.sending;
+        _closeNativeCapture = () {
+          if (!mounted || _nativeOutcome == NativeSaleOutcome.sending) return;
+          final confirmed = _nativeOutcome!.confirmed;
+          if (isCurrent()) cart.clearIfCurrent(revision);
+          Navigator.of(context).pop(confirmed);
+        };
+      });
+      try {
+        final outcome = await finalizeCapturedNativeSale(localId: localSaleId,
+          repository: _offlineSalesRepository,
+          worker: widget.offlineQueueSync ?? OfflineSalesSyncService(repository: _offlineSalesRepository),
+          online: widget.offlineConnectivityCheck ?? () => InternetConnection().hasInternetAccess);
+        if (!mounted) return;
+        // Reuse the published read-only prompt only for an unequivocally confirmed
+        // current capture. The worker requires serverSaleId == original localId.
+        if (outcome.confirmed && isCurrent()) {
+          await _receiptPrompt.offer(context, storeId: widget.storeId,
+            saleId: localSaleId, serverConfirmed: true, isCurrent: isCurrent);
+        }
+        if (!mounted) return;
+        setState(() => _nativeOutcome = outcome);
+      } catch (_) {
+        if (mounted) setState(() => _nativeOutcome = NativeSaleOutcome.unknown);
+      }
     } on OfflineStockValidationException catch (offlineStockError) {
       debugPrint(
         '⛔ VENDA OFFLINE BLOQUEADA POR ESTOQUE: '
         '${offlineStockError.friendlyMessage}',
       );
 
-      if (!mounted) return;
+      if (!isCurrent()) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -688,7 +1181,7 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
     } catch (offlineError) {
       debugPrint('❌ Não foi possível salvar a venda offline: $offlineError');
 
-      if (!mounted) return;
+      if (!isCurrent()) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -698,6 +1191,33 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
         ),
       );
     }
+  }
+
+  Future<void> _showSplitPaymentDialog({bool requireProtected = false}) async {
+    if (_isLoading) return;
+    final cart = context.read<CartProvider>();
+    final revision = cart.revision;
+    final checkout = widget.localV2Checkout;
+    final binding = checkout?.origin.capture();
+    if (checkout != null && binding == null) return;
+    final uid = checkout == null ? FirebaseAuth.instance.currentUser?.uid : null;
+    final store = widget.storeId;
+    final generation = _localViewGeneration;
+    final notes = widget.notes;
+    final payments = await showDialog<List<SalePaymentAllocation>>(
+      context: context, builder: (_) => SplitPaymentDialog(totalCents: (cart.totalAmount * 100).round(),
+        pixQrCodeUrl: _pixQrCodeUrl));
+    if (!mounted || payments == null) return;
+    final sessionChanged = checkout == null ? FirebaseAuth.instance.currentUser?.uid != uid :
+      !checkout.origin.isCurrent(binding!);
+    if (!identical(cart.revision, revision) || sessionChanged || widget.storeId != store ||
+        !identical(generation, _localViewGeneration) || widget.notes != notes ||
+        !identical(widget.localV2Checkout, checkout)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('O carrinho ou a conta mudou. Confira a venda antes de pagar.')));
+      return;
+    }
+    await _handleInstantSale(splitPaymentMethod, payments: payments, requireProtected: requireProtected);
   }
 
   // Atualiza o diálogo de PIX para usar a imagem salva no Firestore (se existir)
@@ -763,6 +1283,48 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
 
   // --- FUNÇÃO CENTRAL PARA O PROCESSO FIADO ---
   Future<void> _startFiadoProcess(Customer customer) async {
+    if(_variantContext){
+      if(!_variantReady||!_variantFeature('deferred'))return;
+      final revision=context.read<CartProvider>().revision;Map<String,dynamic>? proof;
+      final result=await showDialog<bool>(context:context,barrierDismissible:false,builder:(_)=>ConfirmFiadoDialog(
+        storeId:widget.storeId,customer:customer,notes:widget.notes,
+        onConfirm:(due,count,reviewed)async{
+          if(!identical(reviewed,revision)||!identical(context.read<CartProvider>().revision,revision))throw StateError('Carrinho alterado. Confira os valores.');
+          proof=await _sendVariant('A prazo',customer:customer,dueDate:due,count:count);
+          if(proof!['status']!='confirmed')throw StateError('Venda não confirmada. Intenção original preservada.');return true;
+        }));
+      if(!mounted)return;
+      if(result==true&&proof!=null){setState(()=>_isLoading=true);try{await _applyVariantConfirmation(proof!,revision);}
+        catch(e){_variantError=e is StateError?e.message:'Consulte a venda original.';}finally{if(mounted)setState(()=>_isLoading=false);}}
+      else{try{_variantPending=await _variantAccess!.pending();}catch(_){/* Preserve current intent. */}if(mounted)setState((){});}
+      return;
+    }
+    final checkout = widget.localV2Checkout;
+    if (checkout != null) {
+      // Consultation also covers a prepared intent. Failure blocks legacy entry.
+      try {
+        final active = await checkout.recoverActive(widget.storeId);
+        if (!mounted) return;
+        if (active != null) throw StateError('Intencao V2 ativa.');
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Consulte a venda V2 pendente antes de iniciar o fiado.')));
+        }
+        return;
+      }
+    }
+    if (checkout == null) {
+      try {await requireNoActiveCommercialCheckout(Firebase.app().options.projectId, widget.storeId);}
+      catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Venda V2 pendente. Consulte antes de iniciar o fiado.')));
+        }
+        return;
+      }
+      if (!mounted) return;
+    }
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -845,88 +1407,103 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
     );
   }
 
+  Widget _paymentOption({required IconData icon, required Color color,
+      required String title, String? subtitle, bool enabled = true, VoidCallback? onTap}) =>
+    ListTile(enabled: enabled, onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      title: Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 30, color: color), const SizedBox(width: 12),
+        Flexible(child: Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18))),
+      ])),
+      subtitle: subtitle == null ? null : Text(subtitle, textAlign: TextAlign.center));
+
   @override
   Widget build(BuildContext context) {
+    if (_nativeOutcome != null) {
+      return NativeSaleCompletion(outcome: _nativeOutcome!,
+        onClose: () => _closeNativeCapture?.call());
+    }
     if (_isLoading) {
-      return const SizedBox(
+      return PopScope(canPop: false, child: SizedBox(
         height: 300,
-        child: Center(child: CircularProgressIndicator()),
-      );
+        child: Center(child: (kIsWeb || widget.protectedCheckoutFactory != null || _variantAccess!=null) && _receiptPrompt.isOffering
+            ? const Text('Venda concluída. Finalizando cupom…')
+            : const CircularProgressIndicator()),
+      ));
     }
 
     final cart = Provider.of<CartProvider>(context, listen: false);
 
-    // Adicionamos o SafeArea para evitar que o conteúdo fique atrás do menu do sistema
     return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-        // Ajustamos o padding
-        child: Wrap(
-          runSpacing: 10,
-          children: <Widget>[
-            const Text(
-              'Escolha a forma de pagamento',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10, width: double.infinity),
-            ListTile(
-              leading: const Icon(Icons.money, size: 30, color: Colors.green),
-              title: const Text('Dinheiro', style: TextStyle(fontSize: 18)),
-              onTap: () => _handleInstantSale('Dinheiro'),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.credit_card,
-                size: 30,
-                color: Colors.blueAccent,
+      child: SingleChildScrollView(
+        key: const ValueKey('payment-options-scroll'),
+        child: Align(alignment: Alignment.topCenter, heightFactor: 1,
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560),
+            child: Padding(padding: const EdgeInsets.all(20),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const Text('Escolha a forma de pagamento', textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 16),
+                  if(_variantContext&&_variantLoading)const LinearProgressIndicator(),
+                  if(_variantContext&&_variantError!=null)Text(_variantError!,textAlign:TextAlign.center),
+                  if(_variantContext&&cart.simpleItemCount>0&&!_variantFeature('mixed'))const Text(
+                    'Venda conjunta ainda não liberada para estes itens. Revalide a seleção das variantes.',textAlign:TextAlign.center),
+                  if(_variantContext&&_variantPending!=null)...[
+                    Text('Venda original: ${_variantPending!['command']['saleId']} · ${_variantPending!['status']}',textAlign:TextAlign.center),
+                    Center(child:TextButton(onPressed:_consultVariant,child:const Text('Consultar resultado — sem reenviar'))),
+                    if(['confirmed','rejected'].contains(_variantPending!['status']))Center(child:TextButton(
+                      onPressed:()async{await _variantAccess!.acknowledge();await _loadVariant();},child:const Text('Reconhecer resultado e revisar carrinho'))),
+                  ],
+                  if (_protectedPendingError != null) Text(_protectedPendingError!, textAlign: TextAlign.center),
+                  if (_protectedPending != null) ...[
+                    Text('Operação protegida pendente: ${_protectedPending!['status']}. '
+                      '${_protectedPending!['kind'] == 'instant' ? 'Preserve a referência original.' : 'Consulte no fluxo de origem.'}',
+                      textAlign: TextAlign.center),
+                    if (_protectedPending!['kind'] == 'instant') Center(child: TextButton(
+                      onPressed: _consultProtectedInstant,
+                      child: Text(_protectedNeedsConsultation ? 'Consultar venda protegida (sem reenviar)' : 'Revisar resultado da venda protegida'))),
+                  ],
+                  _paymentOption(icon:Icons.money,color:Colors.green,title:'Dinheiro',
+                    enabled:!_variantContext||_variantReady,
+                    onTap:_variantContext&&!_variantReady?null:()=>_handleInstantSale('Dinheiro')),
+                  _paymentOption(icon:Icons.credit_card,color:Colors.blueAccent,title:'Cartão de crédito',
+                    enabled:!_variantContext||_variantReady,
+                    onTap:_variantContext&&!_variantReady?null:()=>_handleInstantSale('Cartão de crédito')),
+                  _paymentOption(icon:Icons.credit_card_outlined,color:Colors.indigo,title:'Cartão de débito',
+                    enabled:!_variantContext||_variantReady,
+                    onTap:_variantContext&&!_variantReady?null:()=>_handleInstantSale('Cartão de débito')),
+                  _paymentOption(icon:Icons.pix,color:Colors.cyan,title:'PIX',
+                    enabled:!_variantContext||_variantReady,onTap:_variantContext&&!_variantReady?null:_showPixDialog),
+                  if (kIsWeb && widget.localV2Checkout == null && !cart.hasVariants) ...[
+                    if (_splitError != null) Text(_splitError!,textAlign:TextAlign.center),
+                    if (_splitPending != null) ...[
+                      Text('Intenção original: ${_splitPending!['command']['saleId']} · ${_splitPending!['state']}',textAlign:TextAlign.center),
+                      Center(child:TextButton(onPressed:_consultSplit,child:const Text('Consultar resultado — sem reenviar'))),
+                      if (['confirmed','rejected'].contains(_splitPending!['state']))Center(child:TextButton(
+                        onPressed:()async{await _webSplit!.acknowledge();await _loadSplit();},child:const Text('Reconhecer resultado e revisar carrinho'))),
+                    ] else _paymentOption(icon:Icons.call_split,color:Colors.deepPurple,title:'Dividir pagamento',
+                      subtitle:'Combine 2 a 4 meios pagos agora',onTap:_dividePayment),
+                  ],
+                  if(_variantContext&&!widget.variantRecovery&&_variantFeature('split'))_paymentOption(
+                    icon:Icons.call_split,color:Colors.deepPurple,title:'Dividir pagamento',
+                    subtitle:'Combine 2 a 4 meios pagos agora',onTap:_variantReady?_dividePayment:null),
+                  if ((!kIsWeb || widget.localV2Checkout != null)&&!_variantContext)_paymentOption(
+                    icon:Icons.call_split,color:Colors.deepPurple,title:'Dividir pagamento',
+                    subtitle:'Combine dinheiro, PIX e cartões',onTap:_showSplitPaymentDialog),
+                  if (_fiadoIsEnabled&&(!_variantContext||!widget.variantRecovery&&_variantFeature('deferred')&&_variantReady)) ...[
+                    const Divider(),
+                    _paymentOption(icon:Icons.person_add_alt_1,color:Colors.orange,title:'Crédito / A Prazo',onTap:(){
+                      final selectedCustomer=cart.selectedCustomer;
+                      if(selectedCustomer!=null){_startFiadoProcess(selectedCustomer);}else{_selectCustomerForFiado();}
+                    }),
+                  ],
+                  const SizedBox(height: 8),
+                  Center(child:TextButton(onPressed:()=>Navigator.of(context).pop(),child:const Text('Cancelar'))),
+                ],
               ),
-              title: const Text(
-                'Cartão de crédito',
-                style: TextStyle(fontSize: 18),
-              ),
-              onTap: () => _handleInstantSale('Cartão de crédito'),
             ),
-            ListTile(
-              leading: const Icon(
-                Icons.credit_card_outlined,
-                size: 30,
-                color: Colors.indigo,
-              ),
-              title: const Text(
-                'Cartão de débito',
-                style: TextStyle(fontSize: 18),
-              ),
-              onTap: () => _handleInstantSale('Cartão de débito'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.pix, size: 30, color: Colors.cyan),
-              title: const Text('PIX', style: TextStyle(fontSize: 18)),
-              onTap: _showPixDialog,
-            ),
-            if (_fiadoIsEnabled) ...[
-              const Divider(),
-              ListTile(
-                leading: const Icon(
-                  Icons.person_add_alt_1,
-                  size: 30,
-                  color: Colors.orange,
-                ),
-                title: const Text(
-                  'Crédito / A Prazo',
-                  style: TextStyle(fontSize: 18),
-                ),
-                onTap: () {
-                  final selectedCustomer = cart.selectedCustomer;
-
-                  if (selectedCustomer != null) {
-                    _startFiadoProcess(selectedCustomer);
-                  } else {
-                    _selectCustomerForFiado();
-                  }
-                },
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

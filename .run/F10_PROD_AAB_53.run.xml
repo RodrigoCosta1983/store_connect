@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="F10 PROD - AAB 1.0.9 (53)" type="GradleRunConfiguration" factoryName="Gradle">
+    <ExternalSystemSettings>
+      <option name="externalProjectPath" value="$PROJECT_DIR$/android" />
+      <option name="externalSystemIdString" value="GRADLE" />
+      <option name="scriptParameters" value="-Ptarget=lib/main_prod.dart -Pdart-defines=RjEwX0FORFJPSURfT05MSU5FX0NBTkRJREFURT10cnVl -Ptarget-platform=android-arm,android-arm64,android-x64" />
+      <option name="taskDescriptions"><list /></option>
+      <option name="taskNames"><list><option value=":app:bundleProdRelease" /></list></option>
+      <option name="vmOptions" value="" />
+    </ExternalSystemSettings>
+    <GradleScriptDebugEnabled>false</GradleScriptDebugEnabled>
+    <method v="2" />
+  </configuration>
+</component>

@@ -9,13 +9,24 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Preview is debug-only and must not read production signing credentials.
+val previewOnly = gradle.startParameter.taskNames.any { it.contains("Preview", ignoreCase = true) }
+val hmlCompatibilitySigning = gradle.startParameter.taskNames.any { it.contains("Hml", ignoreCase = true) }
+if (hmlCompatibilitySigning && (project.findProperty("target") != "lib/main_hml.dart" ||
+    gradle.startParameter.taskNames.any { it.contains("Prod", ignoreCase = true) })) {
+    throw GradleException("HML requires the HML entrypoint and no mixed PROD task.")
+}
+if (previewOnly && (project.findProperty("target") != "lib/previews/f10_feedback_main.dart" ||
+    gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) })) {
+    throw GradleException("Preview requires the offline f10_feedback_main.dart target and a debug build.")
+}
 val keyPropertiesFile = rootProject.file("key.properties")
 val keyProperties = Properties()
-if (!keyPropertiesFile.isFile) {
+if (!previewOnly && !hmlCompatibilitySigning && !keyPropertiesFile.isFile) {
     throw GradleException("Release signing configuration is missing.")
 }
 try {
-    keyPropertiesFile.inputStream().use { keyProperties.load(it) }
+    if (!previewOnly && !hmlCompatibilitySigning) keyPropertiesFile.inputStream().use { keyProperties.load(it) }
 } catch (_: Exception) {
     throw GradleException("Release signing configuration could not be loaded.")
 }
@@ -38,7 +49,7 @@ android {
     }
 
     signingConfigs {
-        create("release") {
+        if (!previewOnly && !hmlCompatibilitySigning) create("release") {
             keyAlias = requiredSigningProperty("keyAlias")
             keyPassword = requiredSigningProperty("keyPassword")
             storeFile = file(requiredSigningProperty("storeFile"))
@@ -50,8 +61,8 @@ android {
         applicationId = "com.storeeconnect.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 49
-        versionName = "1.0.6"
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
         multiDexEnabled = true
     }
 
@@ -61,6 +72,11 @@ android {
 
     flavorDimensions += "environment"
     productFlavors {
+        create("preview") {
+            dimension = "environment"
+            applicationId = "com.storeeconnect.app.preview"
+            versionNameSuffix = "-f10-preview"
+        }
         create("hml") {
             dimension = "environment"
             applicationId = "com.storeeconnect.app"
@@ -73,7 +89,7 @@ android {
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release")
+            if (!previewOnly) signingConfig = signingConfigs.getByName(if (hmlCompatibilitySigning) "debug" else "release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -83,6 +99,11 @@ android {
         }
     }
 }
+
+// No Firebase configuration is supplied or processed for this offline flavor.
+tasks.matching { it.name.contains("Preview") && it.name.endsWith("GoogleServices") }
+    .configureEach { enabled = false }
+tasks.matching { it.name.contains("PreviewRelease") }.configureEach { enabled = false }
 
 flutter {
     source = "../.."

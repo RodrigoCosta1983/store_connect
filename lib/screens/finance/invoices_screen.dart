@@ -4,13 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../services/subscription_billing_access.dart';
 
 class InvoicesScreen extends StatefulWidget {
   final String storeId;
+  final Future<Map<String, dynamic>> Function(String)? subscriptionReader;
+  final Future<List<dynamic>> Function(String)? invoicesReader;
 
   const InvoicesScreen({
     super.key,
     required this.storeId,
+    this.subscriptionReader,
+    this.invoicesReader,
   });
 
   @override
@@ -32,14 +37,14 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   String? _subscriptionType;
   String? _subscriptionStatus;
   String? _pendingPlanChange;
-  String? _asaasSubscriptionId;
+  bool _hasAsaasBinding = false;
 
   double get _currentPlanPrice {
     if (_subscriptionType == 'business') {
       return 99.90;
     }
 
-    return 35.90;
+    return 39.90;
   }
 
   bool get _isBusiness =>
@@ -53,7 +58,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           _pendingPlanChange == 'pro';
 
   bool get _isSubscriptionActive =>
-      _subscriptionStatus == 'active';
+      _subscriptionStatus == 'active' && _hasAsaasBinding;
 
   // ---------------------------------------------------------------------------
   // INIT
@@ -78,20 +83,19 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       });
     }
 
+    var source = 'Firestore stores';
     try {
-      await Future.wait([
-        _fetchStoreSubscription(),
-        _fetchInvoices(),
-      ]);
+      await _fetchStoreSubscription();
+      source = 'listAsaasInvoices';
+      await _fetchInvoices();
     } catch (e) {
-      debugPrint(
-        'Erro ao carregar Minha Assinatura: $e',
-      );
+      final code = e is FirebaseFunctionsException ? e.code : 'read-failed';
+      debugPrint('Minha Assinatura: $code');
 
       if (mounted) {
         setState(() {
           _errorMessage =
-          'Não foi possível carregar os dados da assinatura.';
+          billingReadErrorMessage(e, endpoint: source);
         });
       }
     } finally {
@@ -108,7 +112,12 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   // ---------------------------------------------------------------------------
 
   Future<void> _fetchStoreSubscription() async {
-    final doc = await FirebaseFirestore.instance
+    final injected = widget.subscriptionReader;
+    Map<String, dynamic> data;
+    if (injected != null) {
+      data = await injected(widget.storeId);
+    } else {
+      final doc = await FirebaseFirestore.instance
         .collection('stores')
         .doc(widget.storeId)
         .get();
@@ -119,7 +128,8 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       );
     }
 
-    final data = doc.data()!;
+      data = doc.data()!;
+    }
 
     if (!mounted) return;
 
@@ -133,8 +143,9 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       _pendingPlanChange =
       data['pendingPlanChange'] as String?;
 
-      _asaasSubscriptionId =
-      data['asaasSubscriptionId'] as String?;
+      _hasAsaasBinding =
+          (data['asaasSubscriptionId'] as String? ?? '').isNotEmpty &&
+          (data['asaasCustomerId'] as String? ?? '').isNotEmpty;
     });
   }
 
@@ -144,6 +155,11 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   Future<void> _fetchInvoices() async {
     try {
+      if (widget.invoicesReader != null) {
+        final invoices = await widget.invoicesReader!(widget.storeId);
+        if (mounted) setState(() => _invoices = invoices);
+        return;
+      }
       final result = await FirebaseFunctions.instance
           .httpsCallable(
         'listAsaasInvoices',
@@ -165,10 +181,6 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 [];
       });
     } catch (e) {
-      debugPrint(
-        'Erro ao buscar faturas: $e',
-      );
-
       rethrow;
     }
   }
@@ -430,7 +442,12 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   String get _subscriptionStatusText {
     switch (_subscriptionStatus) {
       case 'active':
-        return 'Assinatura ativa';
+        return _hasAsaasBinding
+            ? 'Acesso ativo; vínculo Asaas registrado'
+            : 'Acesso ativo sem assinatura Asaas vinculada';
+
+      case 'trial':
+        return 'Período de teste; não comprova assinatura paga';
 
       case 'pending':
         return 'Aguardando pagamento';

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../firebase/app_environment.dart';
+import '../../../services/catalog_share_message.dart';
 
 Future<void> showCatalogCreatedDialog({
   required BuildContext context,
   required String publicUrl,
+  String? storeId,
 }) async {
   await showDialog<void>(
     context: context,
@@ -41,6 +44,20 @@ Future<void> showCatalogCreatedDialog({
           ),
           TextButton.icon(
             onPressed: () async {
+              if (AppConfiguration.environment == AppEnvironment.hml && storeId != null) {
+                try {
+                  await SharePlus.instance.share(await catalogShareParams(
+                    storeId: storeId, publicUrl: publicUrl,
+                  ));
+                } catch (_) {
+                  if (dialogContext.mounted) {
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      const SnackBar(content: Text('Não foi possível preparar o compartilhamento.')),
+                    );
+                  }
+                }
+                return;
+              }
               await SharePlus.instance.share(
                 ShareParams(text: 'Confira este catálogo:\n\n$publicUrl'),
               );

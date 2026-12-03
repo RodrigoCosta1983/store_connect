@@ -9,10 +9,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:store_connect/screens/auth/auth_gate.dart';
 import 'package:store_connect/screens/payment_waiting_screen.dart';
+import '../services/subscription_billing_access.dart';
 
 class SubscriptionScreen extends StatefulWidget {
   final String storeId;
-  const SubscriptionScreen({super.key, required this.storeId});
+  final Future<SubscriptionBillingAccess> Function(String)? billingFactory;
+  final bool observeStatus;
+  const SubscriptionScreen({super.key, required this.storeId, this.billingFactory, this.observeStatus = true});
 
   @override
   State<SubscriptionScreen> createState() => _SubscriptionScreenState();
@@ -20,12 +23,54 @@ class SubscriptionScreen extends StatefulWidget {
 
 class _SubscriptionScreenState extends State<SubscriptionScreen> {
   bool _isLoading = false;
+  // A failed callable response is not proof that the provider did not write.
+  // This is a UI hold only; reconciliation must remain authoritative.
+  bool _requiresBillingReview = false;
+  static const _billingReviewMessage =
+      'Não foi possível confirmar a situação financeira. '
+      'Não tente assinar ou pagar novamente até o suporte conferir o vínculo '
+      'e as cobranças existentes. O acesso permanece sujeito ao status oficial.';
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _statusListener;
+  SubscriptionBillingAccess? _billing;
+  Map<String, dynamic>? _billingState;
+  String? _billingQueryError;
+  bool _queryingBilling = true;
+  bool get _hasExistingBinding => _billingState?['billingState'] == 'bound';
+
+  Future<void> _openExistingInvoice() async {
+    if (_isLoading || _queryingBilling || !_hasExistingBinding || _billing == null) return;
+    setState(() => _isLoading = true);
+    try {
+      final uri = await _billing!.existingInvoice();
+      if (!mounted) return;
+      if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+        _showSnackBar('Não foi possível abrir a cobrança. Tente novamente.', Colors.red);
+      }
+    } catch (_) {
+      if (mounted) _showSnackBar('Não foi possível consultar a cobrança existente. Nenhuma nova contratação foi iniciada.', Colors.red);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    _startListeningToStatus();
+    if (widget.observeStatus) _startListeningToStatus();
+    unawaited(_queryBilling());
+  }
+
+  Future<void> _queryBilling() async {
+    if (mounted) setState(() { _queryingBilling = true; _billingQueryError = null; });
+    try {
+      final billing = _billing ?? await (widget.billingFactory ?? SubscriptionBillingAccess.open)(widget.storeId);
+      final state = await billing.query();
+      if (mounted) setState(() { _billing = billing; _billingState = state; });
+    } on FirebaseFunctionsException catch (e) {
+      if (mounted) setState(() => _billingQueryError = billingReadErrorMessage(e, endpoint: 'getAsaasSubscriptionStateV1'));
+    } catch (_) {
+      if (mounted) setState(() => _billingQueryError = 'Não foi possível conferir o estado financeiro. Nenhuma contratação iniciada.');
+    } finally { if (mounted) setState(() => _queryingBilling = false); }
   }
 
   @override
@@ -182,6 +227,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
 
   /// Inicia o processo de assinatura buscando os dados já salvos no Firestore
   Future<void> _startSubscriptionProcess() async {
+    if (_isLoading || _requiresBillingReview || _queryingBilling || _billingState?['canStart'] != true || _billing == null) return;
+    var requestStarted = false;
     setState(() => _isLoading = true);
 
     try {
@@ -219,22 +266,21 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       }
 
       // 2. Chama a Cloud Function do Asaas enviando os dados garantidos
-      final response = await FirebaseFunctions.instance
-          .httpsCallable(
-            'createAsaasSubscription',
-            options: HttpsCallableOptions(
-              timeout: const Duration(seconds: 120),
-            ),
-          )
-          .call({
+      final consent = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+        title: const Text('Confirmar contratação'),
+        content: const Text('Consultar a assinatura não gera cobrança. Ao confirmar, você solicita a contratação expressa do plano apresentado. Não repita em caso de resultado inconclusivo.'),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Confirmar contratação'))]));
+      if (consent != true || !mounted) return;
+      requestStarted = true;
+      final data = await _billing!.contract({
             "cpfCnpj": document, // Agora sempre terá um valor válido!
             "name": name,
             "email": user.email,
             "phone": phone,
-          });
+          }, consentToContract: true);
 
-      final data = response.data as Map<String, dynamic>;
-      debugPrint('📱 RESPOSTA COMPLETA: $data');
+      // Do not log payment URLs, provider identifiers or the full payload.
 
       if (!mounted) return;
 
@@ -286,13 +332,26 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           );
         }
       } else {
-        _showSnackBar("URL do pagamento não disponível", Colors.red);
+        setState(() => _requiresBillingReview = true);
+        _showSnackBar(_billingReviewMessage, Colors.orange);
       }
     } on FirebaseFunctionsException catch (e) {
-      _showSnackBar("Erro: ${e.message}", Colors.red);
+      final requiresReview = requestStarted && !const [
+        'unauthenticated', 'permission-denied', 'invalid-argument',
+      ].contains(e.code);
+      if (mounted && requiresReview) {
+        setState(() => _requiresBillingReview = true);
+      }
+      _showSnackBar(requiresReview
+          ? '$_billingReviewMessage Código: ${e.code}.'
+          : 'Erro: ${e.message}', Colors.red);
       debugPrint("Firebase Error: ${e.code}");
     } catch (e) {
-      _showSnackBar("Erro: $e", Colors.red);
+      if (mounted && requestStarted) {
+        setState(() => _requiresBillingReview = true);
+      }
+      _showSnackBar(requestStarted ? _billingReviewMessage
+          : 'Não foi possível preparar a solicitação de assinatura.', Colors.red);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -326,9 +385,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       color: Colors.deepPurple,
                     ),
                     const SizedBox(height: 24),
-                    const Text(
-                      "Assine o Plano Pro",
-                      style: TextStyle(
+                    Text(
+                      _hasExistingBinding
+                          ? 'Sua assinatura ${_billingState?['subscriptionType'] == 'business' ? 'Business' : 'Pro'}'
+                          : 'Assine o Plano Pro',
+                      style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
                         color: Colors.black87,
@@ -337,7 +398,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      "Seu acesso está temporariamente suspenso. Assine o Plano Pro ou regularize sua fatura pendente para restaurar o acesso ilimitado à sua loja. ",
+                      _hasExistingBinding
+                          ? 'Sua loja já possui uma assinatura. Consulte a cobrança existente para conferir o pagamento e seu acesso.'
+                          : 'Confira a situação da sua conta e assine o Plano Pro para continuar usando sua loja.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.grey[600],
@@ -362,11 +425,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
 
                     const SizedBox(height: 40),
 
-                    SizedBox(
+                    if (!_hasExistingBinding) SizedBox(
                       width: double.infinity,
                       height: 55,
                       child: ElevatedButton.icon(
-                        onPressed: _isLoading
+                        onPressed: _isLoading || _requiresBillingReview || _queryingBilling || _billingQueryError != null || _billingState?['canStart'] != true
                             ? null
                             : _startSubscriptionProcess,
                         icon: _isLoading
@@ -380,7 +443,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               )
                             : const Icon(Icons.lock_open),
                         label: Text(
-                          _isLoading ? "PROCESSANDO..." : "ASSINAR AGORA",
+                          _isLoading ? "PROCESSANDO..." : _requiresBillingReview
+                              ? "AGUARDANDO CONFERÊNCIA" : "ASSINAR AGORA",
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -396,6 +460,25 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         ),
                       ),
                     ),
+                    if (_hasExistingBinding) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: _isLoading || _queryingBilling || _billingQueryError != null ? null : _openExistingInvoice,
+                        icon: const Icon(Icons.receipt_long),
+                        label: const Text('Abrir cobrança existente'),
+                      ),
+                    ],
+                    if (_requiresBillingReview) ...[
+                      const SizedBox(height: 12),
+                      const Text(_billingReviewMessage,
+                          textAlign: TextAlign.center),
+                    ],
+                    if (_queryingBilling) const LinearProgressIndicator(),
+                    if (_billingQueryError != null) Text(_billingQueryError!, textAlign: TextAlign.center),
+                    if (_billingState?['operationsEnabled'] == false)
+                      const Text('Contratação indisponível por segurança. Consultar este estado não cria assinatura nem cobrança.', textAlign: TextAlign.center),
+                    if (_billingState != null) Text('Estado: ${_billingState!['subscriptionStatus']} · motivo: ${_billingState!['inactiveReason'] ?? 'não se aplica'}\nTentativa: ${_billingState!['attemptStatus']}', textAlign: TextAlign.center),
+                    TextButton(onPressed: _queryingBilling || _isLoading ? null : _queryBilling, child: const Text('Consultar estado — sem criar cobrança')),
                     const SizedBox(height: 20),
                     TextButton.icon(
                       onPressed: () => FirebaseAuth.instance.signOut(),

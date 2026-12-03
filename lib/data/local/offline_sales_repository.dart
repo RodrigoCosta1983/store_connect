@@ -66,6 +66,9 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 
 import 'app_database.dart';
+import '../../services/offline_sale_command.dart';
+import '../../models/sale_payment_allocation.dart';
+import '../../services/sale_mutation_command.dart';
 
 class OfflineStockConflict {
   final String productId;
@@ -117,6 +120,19 @@ class OfflineSalesRepository {
 
   String createLocalSaleId() => _generateLocalSaleId();
 
+  // Explicitly isolated APIs. The default repository still uses v1; no caller
+  // acquires a context/claim or sends a remote request through these methods.
+  Future<LocalIntentInsertResult> persistLocalIntent(LocalSaleIntent intent) =>
+      _database.persistLocalIntent(intent);
+
+  Future<LocalStockReservations> localReservations(LocalSaleScope scope) =>
+      _database.localReservations(scope);
+
+  Future<String?> claimLocalIntent({required String id, required int version,
+    required LocalSaleScope scope, required String owner, required DateTime now,
+    required Duration lease}) => _database.claimLocalIntent(id: id,
+      version: version, scope: scope, owner: owner, now: now, lease: lease);
+
   Future<String> saveSale({
     String? localId,
     required String storeId,
@@ -127,7 +143,9 @@ class OfflineSalesRepository {
     String? customerId,
     String? customerName,
   }) async {
+    _database.requireLegacyAccess();
     final resolvedLocalId = localId ?? _generateLocalSaleId();
+
 
     final productsJson = jsonEncode(products);
 
@@ -153,21 +171,74 @@ class OfflineSalesRepository {
   /// A validação e a inserção acontecem na mesma transação SQLite.
   Future<String> validateStockAndSaveSale({
     String? localId,
+    Map<String, dynamic>? originScope,
     required String storeId,
     required double totalAmount,
     required List<Map<String, dynamic>> products,
     required String paymentMethod,
+    List<SalePaymentAllocation>? payments,
     required Map<String, int> knownStockByProduct,
     String? notes,
     String? customerId,
     String? customerName,
   }) async {
+    _database.requireLegacyAccess();
     final resolvedLocalId = localId ?? _generateLocalSaleId();
+    if ((payments != null || paymentMethod == splitPaymentMethod) && originScope == null) {
+      throw StateError('Pagamento dividido exige identificação da conta e da loja.');
+    }
+
+    // Capture all immutable values before the first await. No retrospective
+    // adoption of historical records without an actor-owned command.
+    products = (jsonDecode(jsonEncode(products)) as List)
+        .map((p) => Map<String, dynamic>.from(p as Map)).toList();
+    final createdAt = DateTime.now();
+    final command = originScope == null ? null : jsonEncode(offlineSaleCommand(
+      id: resolvedLocalId, scope: originScope, products: products,
+      totalAmount: totalAmount, paymentMethod: paymentMethod, createdAt: createdAt,
+      notes: notes, customerId: customerId, payments: payments));
+    // Pin the compatible, already-published PROD transport at first capture.
+    // Existing rows are never retroactively assigned a different writer.
+    final transport = command != null && paymentMethod == splitPaymentMethod
+      ? jsonEncode({
+          'schemaVersion': 2, 'endpoint': 'syncSplitPaymentSaleV1',
+          'queryEndpoint': 'getSplitPaymentSaleResultV1', 'commandJson': command,
+          'scope': (jsonDecode(command) as Map)['scope'],
+        })
+      : command != null && originScope?['projectId'] == 'store-connect-app' ? jsonEncode({
+          'schemaVersion': 1, 'endpoint': 'syncOfflineSale', 'commandJson': command,
+          'scope': (jsonDecode(command) as Map)['scope'],
+          'payload': {
+            'storeId': storeId, 'localSaleId': resolvedLocalId, 'totalAmount': totalAmount,
+            'products': products, 'paymentMethod': paymentMethod,
+            'notes': _normalizeNullableText(notes), 'customerId': _normalizeNullableText(customerId),
+            'customerName': _normalizeNullableText(customerName),
+            'createdAt': createdAt.toUtc().toIso8601String(),
+          },
+        })
+      : null;
+    if (originScope != null && originScope['storeId'] != storeId) {
+      throw StateError('Loja offline divergente.');
+    }
+    if (command != null) await _database.prepareS03();
+    if (command != null) {
+      final previous = await _database.readS03Command(resolvedLocalId);
+      if (previous != null) {
+        final candidate = saleObject(jsonDecode(command));
+        final saved = saleObject(jsonDecode(previous));
+        candidate['createdAtMs'] = saved['createdAtMs'];
+        if (saleJson(candidate) != saleJson(saved)) {
+          throw StateError('Identidade offline já existe com outra intenção.');
+        }
+        return resolvedLocalId;
+      }
+    }
 
     return _database.transaction(() async {
       final reservingSales = await _database.getUnsyncedSalesForLocalStock();
 
-      final reservedByProduct = _calculateReservedQuantities(reservingSales);
+      final reservedByProduct = _calculateReservedQuantities(
+        reservingSales.where((sale) => sale.storeId == storeId).toList());
 
       final conflicts = <OfflineStockConflict>[];
 
@@ -239,10 +310,14 @@ class OfflineSalesRepository {
         notes: Value(_normalizeNullableText(notes)),
         customerId: Value(_normalizeNullableText(customerId)),
         customerName: Value(_normalizeNullableText(customerName)),
-        createdAt: DateTime.now(),
+        createdAt: createdAt,
       );
 
-      await _database.insertPendingSale(sale);
+      if (command == null) {
+        await _database.insertPendingSale(sale);
+      } else {
+        await _database.insertS03(sale, command, transport: transport);
+      }
 
       return resolvedLocalId;
     });
@@ -252,17 +327,24 @@ class OfflineSalesRepository {
     return _database.getSaleByLocalId(localId);
   }
 
+  Future<String?> readTransport(String localId) => _database.readS03Transport(localId);
+
   Future<List<PendingSale>> getWaitingSales() {
-    return _database.getSalesWaitingForSync();
+    return _database.readS03Queue();
   }
 
-  Future<int> countWaitingSales() {
-    return _database.countSalesWaitingForSync();
+  Future<int> countWaitingSales() async {
+    return (await _database.readS03Queue()).length;
   }
 
   Stream<List<PendingSale>> watchWaitingSales() {
-    return _database.watchSalesWaitingForSync();
+    return _database.watchS03Queue();
   }
+
+  Future<String?> readCommand(String id) => _database.readS03Command(id);
+  Future<String?> claim(String id, DateTime now) => _database.claimS03(id, now);
+  Future<bool> finish(String id, String token, String status, {String? result, String? reason}) =>
+      _database.finishS03(id, token, status, result: result, reason: reason);
 
   Stream<int> watchWaitingSalesCount() {
     return watchWaitingSales().map((sales) => sales.length);
@@ -275,10 +357,11 @@ class OfflineSalesRepository {
   ///   Venda A pending: Produto X = 2
   ///   Venda B failed : Produto X = 1
   ///   Resultado      : {'produto_x': 3}
-  Stream<Map<String, int>> watchReservedQuantitiesByProduct() {
+  Stream<Map<String, int>> watchReservedQuantitiesByProduct({String? storeId}) {
     return _database.watchUnsyncedSalesForLocalStock().map(
       (sales) =>
-          Map<String, int>.unmodifiable(_calculateReservedQuantities(sales)),
+          Map<String, int>.unmodifiable(_calculateReservedQuantities(
+            sales.where((sale) => storeId == null || sale.storeId == storeId).toList())),
     );
   }
 

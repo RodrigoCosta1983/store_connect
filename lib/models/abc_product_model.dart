@@ -2,6 +2,7 @@
 
 class AbcProduct {
   final String productId;
+  final String? variantId;
   final String productName;
   int totalQuantity = 0;
   double totalRevenue = 0;
@@ -10,6 +11,7 @@ class AbcProduct {
 
   AbcProduct({
     required this.productId,
+    this.variantId,
     required this.productName,
   });
 }

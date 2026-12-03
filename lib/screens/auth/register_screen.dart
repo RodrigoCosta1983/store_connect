@@ -30,6 +30,7 @@
 // ============================================================================
 
 import 'package:flutter/material.dart';
+import '../../widgets/account_legal_links.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:store_connect/services/google_sign_in_configuration.dart';
@@ -268,6 +269,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             },
           ),
           const SizedBox(height: 24),
+
+          const AccountLegalLinks(),
 
           // BOTÃO CADASTRAR
           if (_isLoading)

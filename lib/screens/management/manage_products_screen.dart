@@ -1,4 +1,21 @@
+import '../../services/prod_f10_target.dart';
+import '../../services/variant_catalog_summary.dart';
+import '../../widgets/variant_catalog_summary_builder.dart';
+import '../../services/variant_registration_draft.dart';
+import '../../services/web_product_photo.dart';
+import 'package:store_connect/services/product_update_service.dart';
+import 'package:store_connect/services/product_update_confirmation.dart';
+import 'package:store_connect/services/product_cod_service.dart';
+import 'package:store_connect/widgets/product_category_groups.dart';
 import 'package:store_connect/firebase/app_environment.dart';
+import 'package:store_connect/services/product_cadastral_edit.dart';
+import 'package:store_connect/widgets/product_cadastral_edit_dialog.dart';
+import 'package:store_connect/widgets/product_stock_edit_dialog.dart';
+import 'package:store_connect/services/product_variants_form_draft.dart';
+import 'package:store_connect/services/product_variants_read_state.dart';
+import 'package:store_connect/widgets/product_variants_form.dart';
+import 'package:store_connect/services/variant_product_registration.dart';
+import 'package:store_connect/widgets/variant_product_management_dialog.dart';
 // ============================================================================
 // ARQUIVO: manage_products_screen.dart
 // ============================================================================
@@ -68,6 +85,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../../services/simple_product_callable.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -86,14 +104,24 @@ import 'package:store_connect/screens/management/widgets/catalog_created_dialog.
 // DIÁLOGO DE CADASTRO / EDIÇÃO DE PRODUTO
 // ============================================================================
 
-class _ProductDialogState extends State<_ProductDialog> {
+class _ProductDialogState extends State<ProductRegistrationDialog> {
+  Map<String, dynamic>? _originalProductStock;
   final _formKey = GlobalKey<FormState>();
+  late final ProductVariantsFormDraft _variants;
+  VariantProductRegistration? _variantRegistration;
+  Map<String, dynamic>? _variantPending;
+  Map<String, dynamic>? _variantSaved;
+  String? _variantError;
+  bool _variantOpening = false;
+  bool _variantOpened = false;
+  final _variantCostController = TextEditingController();
 
   // ==========================================================================
   // DADOS COMERCIAIS DO PRODUTO
   // ==========================================================================
 
   final _nameController = TextEditingController();
+  final _codController = TextEditingController();
   final _priceController = TextEditingController();
 
   // Quantidade total.
@@ -142,16 +170,19 @@ class _ProductDialogState extends State<_ProductDialog> {
 
   File? _selectedImageFile;
   Uint8List? _selectedImageBytes;
+  final _variantParentPhoto = WebProductPhoto();
+  String? _variantDraftProductId, _variantDraftRequestId;
   String? _existingImageUrl;
 
-  // Estado local da tentativa de criacao.
+  // Estado local da tentativa de criacao/edicao.
   //
   // requestId permanece estavel enquanto este dialogo estiver aberto.
   // O URL da imagem enviada tambem e reutilizado em retry da mesma
   // selecao, evitando mudar o requestHash apos resposta ambigua.
   String? _createProductRequestId;
-  String? _pendingCreateImageUrl;
-  Object? _pendingCreateImageSource;
+  String? _updateProductRequestId;
+  String? _pendingProductImageUrl;
+  Object? _pendingProductImageSource;
 
   List<Map<String, dynamic>> _lotes = [];
 
@@ -364,15 +395,32 @@ class _ProductDialogState extends State<_ProductDialog> {
   @override
   void initState() {
     super.initState();
+    final initial = widget.product?.data() as Map<String, dynamic>? ?? {};
+    _variants = ProductVariantsFormDraft(
+      existingProduct: _isEditing,
+      existingVariantParent: hasVariantProductMetadata(initial),
+      definitions: initial['attributeDefinitions'] is List
+          ? (initial['attributeDefinitions'] as List).whereType<Map>()
+              .map((d) => Map<String, dynamic>.from(d)).toList()
+          : const [],
+    );
+    if (_variants.existingVariantParent) unawaited(_openVariantRegistration());
 
     if (_isEditing) {
       final productData = widget.product!.data() as Map<String, dynamic>;
+      _originalProductStock = {
+        'quantidade': productData['quantidade'],
+        'lotes': (productData['lotes'] as List? ?? const [])
+            .map((lot) => Map<String, dynamic>.from(lot as Map))
+            .toList(),
+      };
 
       // ======================================================================
       // 1. DADOS PRINCIPAIS
       // ======================================================================
 
       _nameController.text = productData['name'] ?? '';
+      _codController.text = normalizeProductCod(productData['cod'] as String?);
 
       _priceController.text = productData['price']?.toString() ?? '';
 
@@ -569,7 +617,11 @@ class _ProductDialogState extends State<_ProductDialog> {
 
   @override
   void dispose() {
+    _variantCostController.dispose();
+    if (_variantRegistration != null) unawaited(_variantRegistration!.close());
+    _variants.dispose();
     _nameController.dispose();
+    _codController.dispose();
     _priceController.dispose();
     _quantidadeController.dispose();
     _loteQuantidadeController.dispose();
@@ -636,7 +688,142 @@ class _ProductDialogState extends State<_ProductDialog> {
   // SALVAR PRODUTO
   // ==========================================================================
 
+  Future<void> _openVariantRegistration() async {
+    if (_variantOpening) return;
+    setState(() { _variantOpening = true; _variantError = null; _variantSaved = null; });
+    try {
+      final access = _variantRegistration ?? await
+        (widget.variantRegistrationFactory ?? VariantProductRegistration.open)(widget.storeId);
+      if (!mounted) { await access.close(); return; }
+      _variantRegistration = access;
+      final pending = await access.pending();
+      final saved = _variants.existingVariantParent ? await access.list(widget.product!.id) : null;
+      if (mounted) setState(() { _variantPending = pending; _variantSaved = saved; _variantOpened = true; });
+    } catch (e) {
+      if (mounted) setState(() => _variantError = 'Não foi possível confirmar o cadastro F10: $e');
+    } finally {
+      if (mounted) setState(() => _variantOpening = false);
+    }
+  }
+
+  Future<void> _saveVariantProduct() async {
+    if (!_variantOpened || _variantRegistration == null || _variants.existingProduct) return;
+    setState(() { _isLoading = true; _variantError = null; });
+    try {
+      final access = _variantRegistration!;
+      if (_variantPending == null) {
+        if (_nameController.text.trim().isEmpty || _nameController.text.trim().length > 200 ||
+            _variants.entries.isEmpty || _variants.entries.length > 120 || _variants.dataError != null) {
+          throw const FormatException('Informe nome com até 200 caracteres e de 1 a 120 variantes completas por cadastro.');
+        }
+        final codError = validateProductCod(_codController.text);
+        if (codError != null) throw FormatException(codError);
+        final basePrice = variantMoneyCents(_priceController.text);
+        final productId = _variantDraftProductId ??= newVariantRegistrationId();
+        final requestId = _variantDraftRequestId ??= newVariantRegistrationId();
+        final photoBytes = kIsWeb ? _selectedImageBytes : isF10AndroidCandidate ? await _selectedImageFile?.readAsBytes() : null;
+        final command = variantRegistrationDraft(
+          productId: productId, requestId: requestId, scope: access.scope,
+          name: _nameController.text, cod: _codController.text,
+          definitions: _variants.definitions, basePriceCents: basePrice,
+          costCents: _variantCostController.text.trim().isEmpty ? null : variantMoneyCents(_variantCostController.text),
+          imageUrl: _existingImageUrl, categoryIds: _selectedCategoryIds,
+          variants: [for (final entry in _variants.entries) entry.registration],
+        );
+        _variantPending = await access.prepare(command,
+          variantPhotos: {for (final entry in _variants.entries)
+            if (entry.photo != null) entry.variantId: () => uploadStoreProductPhoto(
+              widget.storeId, entry.photo!, [productId, entry.variantId].join('-'))},
+          resolveParentPhoto: photoBytes == null ? null :
+          () => _variantParentPhoto.resolve(photoBytes,
+            newPath: (extension) => 'product_images/${widget.storeId}/$productId.$extension',
+            upload: (path, bytes, contentType) => FirebaseStorage.instance.ref(path)
+              .putData(bytes, SettableMetadata(contentType: contentType)),
+            downloadUrl: (path) => FirebaseStorage.instance.ref(path).getDownloadURL(),
+            errorCode: (error) => error is FirebaseException ? error.code : 'unknown'));
+      }
+      final result = await access.synchronize();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Produto e ${(result['variantIds'] as List).length} variantes confirmados pelo servidor.')));
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (!mounted) return;
+      Map<String, dynamic>? pending = _variantPending;
+      try { pending = await _variantRegistration!.pending(); } catch (_) {
+        // Storage failure must still be visible; never fall through to V1.
+      }
+      if (mounted) setState(() { _variantPending = pending; _variantError = '$e'; });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Widget _variantOperationalStatus() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    if (_variantOpening) const LinearProgressIndicator(),
+    if (_variantError != null) Text(_variantError!, key: const ValueKey('variant-registration-error')),
+    if (_variantError != null || !_variantOpened) TextButton(
+      onPressed: _variantOpening || _isLoading ? null : _openVariantRegistration,
+      child: const Text('Tentar leitura F10 novamente')),
+    if (_variantPending != null && !_variants.existingProduct) ...[
+      Text('Cadastro preservado: ${_variantPending!['command']['product']['name']}. '
+        'Estado: ${_variantPending!['status']}. Salvar recupera a intenção original; alterações do formulário não serão enviadas.'),
+      if (_variantPending!['status'] == 'rejected') TextButton(onPressed: _isLoading ? null : () async {
+        await _variantRegistration!.abandonRejected();
+        if (mounted) setState(() { _variantPending = null; _variantDraftRequestId = null; });
+      }, child: const Text('Encerrar cadastro rejeitado e preparar outro')),
+    ],
+    if (_variants.existingProduct) ...[
+      const Text('Produto pai sem venda direta. Cadastro e estoque são operações independentes.'),
+      TextButton(onPressed: _isLoading ? null : () => showDialog<void>(context: context,
+        builder: (_) => VariantProductManagementDialog(storeId: widget.storeId, productId: widget.product!.id)),
+        child: const Text('Gerenciar pai e variantes')),
+      if (_variantSaved != null) TextButton(onPressed: _variantOpening ? null : _openVariantRegistration,
+        child: const Text('Atualizar variantes')),
+      if (_variantSaved != null) ...[
+        Text('Leitura confirmada pelo servidor: ${(_variantSaved!['variants'] as List).length} variantes.'),
+        for (final row in _variantSaved!['variants'] as List) Builder(builder: (context) {
+          final data = row['data'] as Map;
+          final config = row['commercial']['configuration'] as Map;
+          final parent = _variantSaved!['parent']['commercial']['configuration'] as Map;
+          dynamic inherited(String key) {
+            if (config.containsKey(key) && config[key] == null) return null;
+            final policy = config[key] as Map?;
+            return policy?['mode'] == 'override' ? policy!['value'] : parent[key];
+          }
+          final price = inherited('priceCents');
+          final cost = inherited('costCents');
+          final money = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
+          final lots = (data['lotes'] as List).map((lot) {
+            final time = lot['validade'] as Map;
+            final date = DateTime.fromMillisecondsSinceEpoch(int.parse(time['seconds'] as String) * 1000);
+            return '${lot['quantidade']} un. · validade ${DateFormat('dd/MM/yyyy').format(date)}';
+          }).join('\n');
+          final defs = _variantSaved!['parent']['data']['attributeDefinitions'] as List;
+          final labels = (data['attributes'] as List).map((p) {
+            final d = defs.firstWhere((d) => d['attributeId'] == p['attributeId']);
+            final v = (d['values'] as List).firstWhere((v) => v['valueId'] == p['valueId']);
+            return '${d['label']}: ${v['label']}';
+          }).join(' · ');
+          return ListTile(key: ValueKey('persisted-variant-${row['identity']['variantId']}'),
+            title: Text(data['name'] as String? ?? labels),
+            subtitle: Text('${data['name'] == null ? '' : '$labels\n'}COD: ${data['cod'] ?? 'Não informado'}'
+              '\nPreço: ${price == null ? 'Indisponível' : money.format(price / 100)} · Estoque: ${data['quantidade']}'
+              '\nCusto: ${cost == null ? 'Não informado' : money.format(cost / 100)}'
+              '\nEstoque mínimo: ${config['minimumStock'] ?? 'Não informado'}'
+              '\nLotes: ${(data['lotes'] as List).length} · ${data['isArchived'] == true ? 'Arquivada' : 'Ativa'}'
+              '${lots.isEmpty ? '' : '\n$lots'}'));
+        }),
+      ],
+    ],
+  ]);
+
   Future<void> _saveProduct() async {
+    if (_isLoading) return;
+    if (_variants.blocksLegacySave) {
+      if (!_variants.existingProduct) await _saveVariantProduct();
+      return;
+    }
     if (!_formKey.currentState!.validate()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -665,6 +852,7 @@ class _ProductDialogState extends State<_ProductDialog> {
     // =========================================================================
 
     final String name = _nameController.text.trim();
+    final cod = normalizeProductCod(_codController.text);
 
     final double price = double.parse(
       _priceController.text.replaceAll(',', '.'),
@@ -677,6 +865,18 @@ class _ProductDialogState extends State<_ProductDialog> {
     String imageUrl = oldImageUrl;
 
     try {
+      // Once sent, the backend must see the stable requestId before any COD
+      // pre-check: a lost response may already have reserved this very COD.
+      if (_createProductRequestId == null && _updateProductRequestId == null &&
+          await ProductCodService(FirebaseFirestore.instance).isInUse(
+        widget.storeId, cod, excludingId: widget.product?.id,
+      )) {
+        throw FirebaseFunctionsException(
+          code: 'already-exists',
+          message: 'Este COD já está sendo usado por outro produto.',
+          details: {'reason': 'duplicate-product-cod'},
+        );
+      }
       // =======================================================================
       // TAXONOMIA DA EDICAO
       //
@@ -730,10 +930,8 @@ class _ProductDialogState extends State<_ProductDialog> {
       // =======================================================================
       // 1. UPLOAD DA IMAGEM
       //
-      // Na criacao, se a mesma selecao ja foi enviada antes de uma resposta
+      // Se a mesma selecao ja foi enviada antes de uma resposta
       // ambigua da callable, reutilizamos o mesmo URL no retry.
-      //
-      // Na edicao, o comportamento anterior permanece.
       // =======================================================================
 
       final bool hasSelectedImage =
@@ -744,13 +942,12 @@ class _ProductDialogState extends State<_ProductDialog> {
             ? _selectedImageBytes
             : _selectedImageFile;
 
-        final bool reusePendingCreateImage =
-            !_isEditing &&
-            _pendingCreateImageUrl != null &&
-            identical(_pendingCreateImageSource, currentImageSource);
+        final bool reusePendingProductImage =
+            _pendingProductImageUrl != null &&
+            identical(_pendingProductImageSource, currentImageSource);
 
-        if (reusePendingCreateImage) {
-          imageUrl = _pendingCreateImageUrl!;
+        if (reusePendingProductImage) {
+          imageUrl = _pendingProductImageUrl!;
         } else {
           final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
 
@@ -766,11 +963,8 @@ class _ProductDialogState extends State<_ProductDialog> {
 
           imageUrl = await snapshot.ref.getDownloadURL();
 
-          if (!_isEditing) {
-            _pendingCreateImageSource = currentImageSource;
-
-            _pendingCreateImageUrl = imageUrl;
-          }
+          _pendingProductImageSource = currentImageSource;
+          _pendingProductImageUrl = imageUrl;
         }
       }
 
@@ -797,15 +991,14 @@ class _ProductDialogState extends State<_ProductDialog> {
       final int finalQuantidade = _lotes.isEmpty ? manualQuantidade : somaLotes;
 
       // =======================================================================
-      // 4. MAPA LEGADO DE EDICAO
-      //
-      // Este mapa continua existindo somente para preservar o writer de edicao
-      // neste incremento. A criacao nova nao envia os campos derivados.
+      // 4. DADOS COMERCIAIS PARA EDICAO AUTORITATIVA
+      // Campos derivados e timestamps sao gerados pelo backend.
       // =======================================================================
 
       final Map<String, dynamic> productData = {
         'name': name,
         'name_lowercase': name.toLowerCase(),
+        'cod': cod,
         'price': price,
         'lotes': lotesFiltrados,
         'quantidade': finalQuantidade,
@@ -853,7 +1046,7 @@ class _ProductDialogState extends State<_ProductDialog> {
         };
 
         if (_isEditing) {
-          productData['fiscal'] = {...fiscalData, 'updatedAt': Timestamp.now()};
+          productData['fiscal'] = fiscalData;
         } else {
           createFiscalData = fiscalData;
         }
@@ -862,17 +1055,18 @@ class _ProductDialogState extends State<_ProductDialog> {
       // =======================================================================
       // 6. EDITAR PRODUTO EXISTENTE
       //
-      // Ainda permanece no writer atual. A migracao de edicao sera feita
-      // separadamente.
+      // Produto e reserva de COD sao atualizados na mesma transacao backend.
       // =======================================================================
 
       if (_isEditing) {
-        await FirebaseFirestore.instance
-            .collection('stores')
-            .doc(widget.storeId)
-            .collection('products')
-            .doc(widget.product!.id)
-            .update(productData);
+        final requestId = _updateProductRequestId ??= FirebaseFirestore.instance
+            .collection('_clientRequestIds').doc().id;
+        await ProductUpdateService().update(
+          productId: widget.product!.id,
+          requestId: requestId,
+          data: productData,
+          originalStock: _originalProductStock,
+        );
       } else {
         // =====================================================================
         // 7. CRIAR PRODUTO NOVO PELO BACKEND
@@ -910,6 +1104,7 @@ class _ProductDialogState extends State<_ProductDialog> {
 
         final createProductData = <String, dynamic>{
           'name': name,
+          if (cod.isNotEmpty) 'cod': cod,
           'price': price,
           'quantidade': finalQuantidade,
           'lotes': createLotes,
@@ -921,22 +1116,15 @@ class _ProductDialogState extends State<_ProductDialog> {
           createProductData['fiscal'] = createFiscalData;
         }
 
-        final callable = FirebaseFunctions.instance.httpsCallable(
-          'createProduct',
-          options: HttpsCallableOptions(timeout: const Duration(seconds: 30)),
-        );
 
-        final result = await callable.call(<String, dynamic>{
+
+        final result = await callSimpleProduct('createProduct',<String, dynamic>{
           'requestId': requestId,
           'product': createProductData,
           'categoryIds': categoryIds,
         });
 
-        final resultRaw = result.data;
-
-        if (resultRaw is! Map) {
-          throw StateError('Resposta invalida ao criar produto.');
-        }
+        final resultRaw = result;
 
         final resultData = Map<String, dynamic>.from(resultRaw);
 
@@ -958,6 +1146,11 @@ class _ProductDialogState extends State<_ProductDialog> {
           content: Text('Produto salvo com sucesso!'),
           backgroundColor: Colors.green,
         ),
+      );
+    } on ProductUpdateUnconfirmed {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Edição ainda não confirmada. Confira o produto antes de repetir.')),
       );
     } on FirebaseFunctionsException catch (error) {
       if (!mounted) return;
@@ -986,16 +1179,34 @@ class _ProductDialogState extends State<_ProductDialog> {
         return;
       }
 
-      final reasonSuffix = reason == null || reason.trim().isEmpty
-          ? ''
-          : ' [$reason]';
+      if (error.code == 'already-exists' && reason == 'duplicate-product-cod') {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Este COD já está sendo usado por outro produto.'),
+          backgroundColor: Colors.red,
+        ));
+        return;
+      }
+      if (error.code == 'already-exists' && reason == 'request-id-reused') {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text(
+            'A tentativa anterior foi enviada com outros dados. '
+            'Repita os dados daquela tentativa para confirmar o resultado '
+            'antes de iniciar outra alteração.',
+          ),
+          backgroundColor: Colors.orange,
+        ));
+        return;
+      }
+      final safeMessage = error.code == 'internal' || error.code == 'unknown'
+          ? 'Não foi possível salvar o produto. Tente novamente.'
+          : (message == null || message.isEmpty
+              ? 'Não foi possível salvar o produto. Tente novamente.' : message);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             'Erro ao salvar: '
-            '${message == null || message.isEmpty ? error.code : message}'
-            '$reasonSuffix',
+            '$safeMessage',
           ),
           backgroundColor: Colors.red,
         ),
@@ -1005,7 +1216,7 @@ class _ProductDialogState extends State<_ProductDialog> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao salvar: $error'),
+          content: const Text('Não foi possível salvar o produto. Tente novamente.'),
           backgroundColor: Colors.red,
         ),
       );
@@ -1038,7 +1249,7 @@ class _ProductDialogState extends State<_ProductDialog> {
       title: Text(_isEditing ? 'Editar Produto' : 'Adicionar Produto'),
 
       content: SizedBox(
-        width: 520,
+        width: MediaQuery.sizeOf(context).width >= 900 ? 820 : 520,
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
@@ -1051,7 +1262,7 @@ class _ProductDialogState extends State<_ProductDialog> {
                 // ============================================================
                 Center(
                   child: GestureDetector(
-                    onTap: _pickImage,
+                    onTap: _variants.enabled ? null : _pickImage,
                     child: CircleAvatar(
                       radius: 40,
                       backgroundColor: Colors.grey.shade200,
@@ -1088,6 +1299,16 @@ class _ProductDialogState extends State<_ProductDialog> {
 
                 const SizedBox(height: 16),
 
+                TextFormField(
+                  controller: _codController,
+                  decoration: const InputDecoration(
+                    labelText: 'COD', hintText: 'Ex.: CA-0001-P-PT',
+                  ),
+                  textCapitalization: TextCapitalization.characters,
+                  validator: validateProductCod,
+                ),
+                const SizedBox(height: 16),
+
                 // ============================================================
                 // CATEGORIAS - T4-A1
                 //
@@ -1095,6 +1316,34 @@ class _ProductDialogState extends State<_ProductDialog> {
                 // marcar uma subcategoria NAO marca automaticamente o pai.
                 // Maximo definido pelo contrato backend: 10 IDs.
                 // ============================================================
+                if (!_variants.existingVariantParent) AbsorbPointer(
+                  absorbing: _isLoading || _variantPending != null,
+                  child: ProductVariantsForm(
+                  draft: _variants,
+                  allowPhotoUpload: kIsWeb || isF10AndroidCandidate,
+                  readState: widget.variantsReadState,
+                  enabled: !_isLoading,
+                  parentCod: () => _codController.text,
+                  onModeChanged: () {
+                    setState(() {});
+                    if (_variants.enabled && !_variantOpened) unawaited(_openVariantRegistration());
+                  },
+                )),
+                if (_variants.enabled) ...[
+                  if (_variants.existingVariantParent) const SwitchListTile(
+                    key: ValueKey('product-variants-toggle'), value: true, onChanged: null,
+                    title: Text('Produto com variantes')),
+                  _variantOperationalStatus(),
+                  if (!_variants.existingProduct) ...[
+                    TextFormField(controller: _priceController, key: const ValueKey('variant-base-price'),
+                      readOnly: _variantPending != null,
+                      decoration: const InputDecoration(labelText: 'Preço base das variantes (R\$)')),
+                    TextFormField(controller: _variantCostController, key: const ValueKey('variant-base-cost'),
+                      readOnly: _variantPending != null,
+                      decoration: const InputDecoration(labelText: 'Custo base (opcional, R\$)')),
+                  ],
+                ],
+                if (!_variants.enabled) ...[
                 StreamBuilder<QuerySnapshot>(
                   stream: FirebaseFirestore.instance
                       .collection('stores')
@@ -1120,8 +1369,6 @@ class _ProductDialogState extends State<_ProductDialog> {
                         .map((category) => category.id)
                         .toSet();
 
-                    final rootNameById = <String, String>{};
-
                     final validSubcategoryIds = <String>{};
 
                     final invalidHierarchyIds = <String>{};
@@ -1129,11 +1376,6 @@ class _ProductDialogState extends State<_ProductDialog> {
                     final orderedCategories = categories.take(0).toList();
 
                     for (final root in rootCategories) {
-                      final rootData = root.data() as Map<String, dynamic>;
-
-                      rootNameById[root.id] =
-                          rootData['name']?.toString() ?? 'Sem nome';
-
                       orderedCategories.add(root);
 
                       for (final candidate in categories) {
@@ -1186,8 +1428,7 @@ class _ProductDialogState extends State<_ProductDialog> {
                         const SizedBox(height: 6),
 
                         const Text(
-                          'Selecione até 10 categorias ou subcategorias. '
-                          'A seleção é independente.',
+                          'Selecione até 10 categorias e subcategorias.',
                           style: TextStyle(fontSize: 12),
                         ),
 
@@ -1206,126 +1447,27 @@ class _ProductDialogState extends State<_ProductDialog> {
 
                         const SizedBox(height: 8),
 
-                        LayoutBuilder(
-                          builder: (context, categoryConstraints) {
-                            const categorySpacing = 8.0;
-
-                            final categoryWidth =
-                                categoryConstraints.maxWidth;
-
-                            final categoryColumnCount =
-                                categoryWidth >= 840
-                                    ? 4
-                                    : categoryWidth >= 560
-                                    ? 3
-                                    : 2;
-
-                            final categoryItemWidth =
-                                (categoryWidth -
-                                    categorySpacing *
-                                        (categoryColumnCount - 1)) /
-                                categoryColumnCount;
-
-                            return Wrap(
-                              spacing: categorySpacing,
-                              runSpacing: 4,
-                              children: orderedCategories.map((categoryDoc) {
-                          final data =
-                              categoryDoc.data() as Map<String, dynamic>;
-
-                          final categoryName =
-                              data['name']?.toString() ?? 'Sem nome';
-
-                          final rawParentCategoryId = data['parentCategoryId'];
-
-                          final isSubcategory = validSubcategoryIds.contains(
-                            categoryDoc.id,
-                          );
-
-                          final hasInvalidHierarchy = invalidHierarchyIds
-                              .contains(categoryDoc.id);
-
-                          final isSelected = _selectedCategoryIds.contains(
-                            categoryDoc.id,
-                          );
-
-                          String? subtitle;
-
-                          if (hasInvalidHierarchy) {
-                            subtitle = 'Vínculo hierárquico inválido';
-                          } else if (isSubcategory) {
-                            subtitle =
-                                'Subcategoria de '
-                                '${rootNameById[rawParentCategoryId] ?? 'Categoria principal'}';
-                          }
-
-                          return Padding(
-                            padding: EdgeInsets.only(
-                              left: isSubcategory || hasInvalidHierarchy
-                                  ? 24
-                                  : 0,
-                            ),
-                            child: CheckboxListTile(
-                              value: isSelected,
-                              dense: true,
-                              visualDensity: VisualDensity.compact,
-                              contentPadding: EdgeInsets.zero,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              title: Text(categoryName),
-                              subtitle: subtitle == null
-                                  ? null
-                                  : Text(subtitle),
-                              onChanged: _categoryEditingLocked
-                                  ? null
-                                  : (selected) {
-                                      if (selected == null) {
-                                        return;
-                                      }
-
-                                      if (selected &&
-                                          !isSelected &&
-                                          _selectedCategoryIds.length >= 10) {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          const SnackBar(
-                                            content: Text(
-                                              'É possível selecionar no máximo 10 categorias.',
-                                            ),
-                                          ),
-                                        );
-
-                                        return;
-                                      }
-
-                                      setState(() {
-                                        if (selected) {
-                                          if (!_selectedCategoryIds.contains(
-                                            categoryDoc.id,
-                                          )) {
-                                            _selectedCategoryIds.add(
-                                              categoryDoc.id,
-                                            );
-                                          }
-                                        } else {
-                                          _selectedCategoryIds.remove(
-                                            categoryDoc.id,
-                                          );
-                                        }
-                                      });
-                                    },
-                            ),
-                          );
-                              })
-                              .map(
-                                (categoryTile) => SizedBox(
-                                  width: categoryItemWidth,
-                                  child: categoryTile,
-                                ),
-                              )
-                              .toList(),
+                        ProductCategoryGroups(
+                          options: orderedCategories.map((doc) {
+                            final data = doc.data() as Map<String, dynamic>;
+                            return ProductCategoryOption(
+                              doc.id, data['name']?.toString() ?? 'Sem nome',
+                              parentId: validSubcategoryIds.contains(doc.id)
+                                  ? data['parentCategoryId'] as String : null,
+                              invalidHierarchy: invalidHierarchyIds.contains(doc.id),
                             );
-                          },
+                          }).toList(),
+                          selectedIds: _selectedCategoryIds,
+                          locked: _categoryEditingLocked,
+                          onChanged: (id, selected) => setState(() {
+                            if (selected) {
+                              if (!_selectedCategoryIds.contains(id)) {
+                                _selectedCategoryIds.add(id);
+                              }
+                            } else {
+                              _selectedCategoryIds.remove(id);
+                            }
+                          }),
                         ),
 
                         if (unavailableSelectedIds.isNotEmpty) ...[
@@ -1997,6 +2139,7 @@ class _ProductDialogState extends State<_ProductDialog> {
                     ),
                   ),
                 ],
+                ],
               ],
             ),
           ),
@@ -2013,7 +2156,8 @@ class _ProductDialogState extends State<_ProductDialog> {
         ),
 
         ElevatedButton(
-          onPressed: _isLoading ? null : _saveProduct,
+          onPressed: _isLoading || _variants.existingVariantParent ||
+            (_variants.enabled && (!_variantOpened || _variantOpening)) ? null : _saveProduct,
           child: _isLoading
               ? const SizedBox(
                   width: 20,
@@ -2031,21 +2175,27 @@ class _ProductDialogState extends State<_ProductDialog> {
 // WIDGET DO DIÁLOGO
 // ============================================================================
 
-class _ProductDialog extends StatefulWidget {
+class ProductRegistrationDialog extends StatefulWidget {
   final String storeId;
   final DocumentSnapshot? product;
+  // Local preview port. Operational reads use the authenticated registration access.
+  final ProductVariantsReadState? variantsReadState;
+  final Future<VariantProductRegistration> Function(String)? variantRegistrationFactory;
 
   // Informa se a loja possui Business ativo.
   final bool isBusiness;
 
-  const _ProductDialog({
+  const ProductRegistrationDialog({
+    super.key,
     required this.storeId,
     required this.isBusiness,
     this.product,
+    this.variantsReadState,
+    this.variantRegistrationFactory,
   });
 
   @override
-  State<_ProductDialog> createState() => _ProductDialogState();
+  State<ProductRegistrationDialog> createState() => _ProductDialogState();
 }
 
 // ============================================================================
@@ -2054,6 +2204,8 @@ class _ProductDialog extends StatefulWidget {
 
 class ManageProductsScreen extends StatefulWidget {
   final String storeId;
+  // Explicit local/demo injection only. All existing remote call sites omit it.
+  final ProductCadastralEditAccess? localCadastralEdit;
 
   final String? editCatalogId;
   final String? editCatalogTitle;
@@ -2064,6 +2216,7 @@ class ManageProductsScreen extends StatefulWidget {
   const ManageProductsScreen({
     super.key,
     required this.storeId,
+    this.localCadastralEdit,
     this.editCatalogId,
     this.editCatalogTitle,
     this.editCatalogExpiresAt,
@@ -2229,7 +2382,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
   bool _isCatalogProductAvailable(Map<String, dynamic> productData) {
     final quantidade = productData['quantidade'];
 
-    return quantidade is num && quantidade > 0;
+    return productData['productKind'] == 'variantParent' || quantidade is num && quantidade > 0;
   }
 
   String _buildCatalogPublicUrl({
@@ -3459,7 +3612,12 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
   // ABRE O CADASTRO / EDIÇÃO
   // ==========================================================================
 
-  void _showProductDialog({DocumentSnapshot? product}) {
+  void _showProductDialog({DocumentSnapshot? product}) async {
+    if (product != null && (product.data() as Map<String, dynamic>)['productKind'] == 'variantParent') {
+      await showDialog<void>(context: context, builder: (_) => VariantProductManagementDialog(
+        storeId: widget.storeId, productId: product.id));
+      return;
+    }
     // Ainda não sabemos o plano.
     if (!_planLoaded) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -3471,10 +3629,58 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
       return;
     }
 
+    final cadastral = widget.localCadastralEdit;
+    if (product != null && cadastral != null &&
+        !hasVariantProductMetadata(product.data() as Map<String, dynamic>)) {
+      // Never fall through to V1 after selecting V2, including load/recovery
+      // failures. Remote projects remain blocked even with injected access.
+      if (!cadastral.isLocalEnabled ||
+          FirebaseFirestore.instance.app.options.projectId != cadastral.projectId) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Edição cadastral local desabilitada neste ambiente.'),
+        ));
+        return;
+      }
+      final operation = await showDialog<String>(
+        context: context,
+        builder: (ctx) => SimpleDialog(
+          title: const Text('Operação local independente'),
+          children: [
+            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 'cadastro'),
+              child: const Text('Editar cadastro')),
+            SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 'estoque'),
+              child: const Text('Ajustar estoque')),
+          ],
+        ),
+      );
+      if (!mounted || operation == null) return;
+      if (operation == 'estoque') {
+        showDialog(
+          context: context, barrierDismissible: false,
+          builder: (ctx) => ProductStockEditDialog(
+            access: cadastral, productId: product.id, storeId: widget.storeId,
+          ),
+        );
+        return;
+      }
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => ProductCadastralEditDialog(
+          access: cadastral, productId: product.id, storeId: widget.storeId,
+          isBusiness: _isBusiness,
+          categories: FirebaseFirestore.instance.collection('stores')
+              .doc(widget.storeId).collection('categories').snapshots()
+              .map((snapshot) => cadastralCategoryOptions(snapshot.docs)),
+        ),
+      );
+      return;
+    }
+
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => _ProductDialog(
+      builder: (ctx) => ProductRegistrationDialog(
         storeId: widget.storeId,
         product: product,
         isBusiness: _isBusiness,
@@ -3641,7 +3847,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                             .collection('stores')
                             .doc(widget.storeId)
                             .collection('products')
-                            .orderBy('name_lowercase')
+                            // F10 parents may omit name_lowercase; orderBy would hide them.
                             .snapshots(),
                         builder: (context, snapshot) {
                           if (snapshot.connectionState ==
@@ -3670,7 +3876,14 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
 
                               return data['isArchived'] != true;
                             },
-                          ).toList();
+                          ).toList()..sort((a, b) {
+                            final aData = a.data() as Map<String, dynamic>;
+                            final bData = b.data() as Map<String, dynamic>;
+                            final aName = '${aData['name_lowercase'] ?? aData['name'] ?? ''}'.toLowerCase();
+                            final bName = '${bData['name_lowercase'] ?? bData['name'] ?? ''}'.toLowerCase();
+                            final byName = aName.compareTo(bName);
+                            return byName != 0 ? byName : a.id.compareTo(b.id);
+                          });
 
                           final query = _searchController.text
                               .trim()
@@ -3679,11 +3892,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                           final filteredProducts = allProducts.where((doc) {
                             final data = doc.data() as Map<String, dynamic>;
 
-                            final name =
-                                (data['name_lowercase'] as String? ?? '')
-                                    .toLowerCase();
-
-                            return name.contains(query);
+                            return matchesProductSearch(data, query);
                           }).toList();
 
                           if (filteredProducts.isEmpty) {
@@ -3726,7 +3935,10 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                                 ),
 
                               Expanded(
-                                child: LayoutBuilder(
+                                child: VariantCatalogSummaryBuilder(storeId: widget.storeId,
+                                  productIds: [for (final doc in filteredProducts)
+                                    if ((doc.data() as Map<String,dynamic>)['productKind'] == 'variantParent') doc.id],
+                                  builder: (context, summaries) => LayoutBuilder(
                                   builder: (context, constraints) {
                                     if (constraints.maxWidth > 768) {
                                       return _buildProductDataTable(
@@ -3734,6 +3946,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                                         isDarkMode,
                                         constraints,
                                         canArchiveProducts,
+                                        summaries,
                                       );
                                     }
 
@@ -3741,9 +3954,10 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                                       filteredProducts,
                                       isDarkMode,
                                       canArchiveProducts,
+                                      summaries,
                                     );
                                   },
-                                ),
+                                )),
                               ),
                             ],
                           );
@@ -3782,6 +3996,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
     List<QueryDocumentSnapshot> products,
     bool isDarkMode,
     bool canArchiveProducts,
+    Map<String, VariantCatalogSummary> summaries,
   ) {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 80),
@@ -3796,6 +4011,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
           productData,
           isDarkMode,
           canArchiveProducts,
+          summaries[productDoc.id],
         );
       },
     );
@@ -3810,6 +4026,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
     bool isDarkMode,
     BoxConstraints constraints,
     bool canArchiveProducts,
+    Map<String, VariantCatalogSummary> summaries,
   ) {
     final formatCurrency = NumberFormat.currency(
       locale: 'pt_BR',
@@ -3836,16 +4053,18 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
           rows: products.map((productDoc) {
             final productData = productDoc.data() as Map<String, dynamic>;
 
-            final imageUrl = productData['imageUrl'] as String?;
+            final isVariantParent = productData['productKind'] == 'variantParent';
+            final summary = isVariantParent ? summaries[productDoc.id] ?? const VariantCatalogSummary() : null;
+            final imageUrl = isVariantParent ? summary!.imageUrl : productData['imageUrl'] as String?;
 
-            final quantidade = (productData['quantidade'] as num? ?? 0).toInt();
+            final quantidade = isVariantParent ? summary!.quantity : (productData['quantidade'] as num? ?? 0).toInt();
 
             final minimumStock = (productData['minimumStock'] as num? ?? 0)
                 .toInt();
 
             final price = (productData['price'] as num? ?? 0).toDouble();
 
-            final bool needsRestock = quantidade <= minimumStock;
+            final bool needsRestock = isVariantParent ? quantidade == 0 : quantidade! <= minimumStock;
 
             final bool isCatalogAvailable = _isCatalogProductAvailable(
               productData,
@@ -3887,9 +4106,16 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                             : null,
                       ),
                       const SizedBox(width: 16),
-                      Text(
-                        productData['name'] ?? 'Sem nome',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(productData['name'] ?? 'Sem nome',
+                            style: const TextStyle(fontWeight: FontWeight.bold)),
+                          if (normalizeProductCod(productData['cod'] as String?).isNotEmpty)
+                            Text('COD: ${productData['cod']}',
+                              style: Theme.of(context).textTheme.bodySmall),
+                        ],
                       ),
                     ],
                   ),
@@ -3907,7 +4133,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                         ),
                       if (needsRestock) const SizedBox(width: 8),
                       Text(
-                        '$quantidade ($minimumStock)',
+                        isVariantParent ? summary!.stockLabel : '$quantidade ($minimumStock)',
                         style: TextStyle(
                           color: needsRestock ? Colors.red.shade800 : null,
                           fontWeight: needsRestock
@@ -3919,7 +4145,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                   ),
                 ),
 
-                DataCell(Text(formatCurrency.format(price))),
+                DataCell(Text(isVariantParent ? summary!.priceLabel : formatCurrency.format(price))),
 
                 if (!_isCatalogSelectionMode)
                   DataCell(
@@ -4009,6 +4235,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                 await showCatalogCreatedDialog(
                   context: context,
                   publicUrl: publicUrl,
+                  storeId: widget.storeId,
                 );
               }
             : null,
@@ -4185,7 +4412,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
             onChanged: (value) => setState(() {}),
             style: TextStyle(color: isDarkMode ? Colors.white : Colors.black),
             decoration: InputDecoration(
-              hintText: 'Buscar por nome...',
+              hintText: 'Buscar por nome ou COD...',
               hintStyle: TextStyle(
                 color: isDarkMode ? Colors.white70 : Colors.black54,
               ),
@@ -4217,14 +4444,17 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
     Map<String, dynamic> productData,
     bool isDarkMode,
     bool canArchiveProducts,
+    VariantCatalogSummary? variantSummary,
   ) {
-    final imageUrl = productData['imageUrl'] as String?;
+    final isVariantParent = productData['productKind'] == 'variantParent';
+    final summary = isVariantParent ? variantSummary ?? const VariantCatalogSummary() : null;
+    final imageUrl = isVariantParent ? summary!.imageUrl : productData['imageUrl'] as String?;
 
-    final quantidade = (productData['quantidade'] as num? ?? 0).toInt();
+    final quantidade = isVariantParent ? summary!.quantity : (productData['quantidade'] as num? ?? 0).toInt();
 
     final minimumStock = (productData['minimumStock'] as num? ?? 0).toInt();
 
-    final bool needsRestock = quantidade <= minimumStock;
+    final bool needsRestock = isVariantParent ? quantidade == 0 : quantidade! <= minimumStock;
 
     final bool isCatalogAvailable = _isCatalogProductAvailable(productData);
 
@@ -4278,8 +4508,10 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (normalizeProductCod(productData['cod'] as String?).isNotEmpty)
+              Text('COD: ${productData['cod']}'),
             Text(
-              'Em estoque: $quantidade (Mín: $minimumStock)',
+              isVariantParent ? summary!.stockLabel : 'Em estoque: $quantidade (Mín: $minimumStock)',
               style: TextStyle(
                 color: needsRestock
                     ? Colors.amber.shade600
@@ -4288,6 +4520,7 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
               ),
             ),
 
+            if (isVariantParent) Text(summary!.priceLabel),
             if (_isCatalogSelectionMode && !isCatalogAvailable)
               const Padding(
                 padding: EdgeInsets.only(top: 3),

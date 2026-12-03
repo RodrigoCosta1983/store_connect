@@ -227,7 +227,7 @@ class OrderItemWidget extends StatelessWidget {
                 _buildDetailRow(
                   Icons.payment,
                   'Pagamento:',
-                  '${order.paymentMethod} '
+                  '${order.paymentDescription} '
                       '(${order.isPaid ? "Pago" : "Pendente"})',
                 ),
 
@@ -473,7 +473,7 @@ class OrderItemWidget extends StatelessWidget {
                       size: 18,
                     ),
                     title: Text(
-                      '${prod.quantity}x ${prod.name}',
+                      '${prod.quantity}x ${prod.receiptDescription}',
                     ),
                     trailing: Text(
                       'R\$ ${(prod.price * prod.quantity).toStringAsFixed(2)}',
@@ -507,12 +507,45 @@ class OrderItemWidget extends StatelessWidget {
                           backgroundColor: Colors.green,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed: () {
-                          salesProvider.markOrderAsPaid(
-                            order.id,
-                            order.totalAmount,
-                            cashFlowProvider,
-                          );
+                        onPressed: () async {
+                          try {
+                            await salesProvider.markOrderAsPaid(
+                              order.id,
+                              order.totalAmount - order.totalPaidAmount,
+                              cashFlowProvider,
+                              expectedStoreId: storeId,
+                              customerId: order.customerId,
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Recebimento confirmado.')));
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Recebimento pendente ou recusado: $e')));
+                            }
+                          }
+                        },
+                      ),
+
+                    if (!hasInstallments && order.paymentMethod == 'Fiado')
+                      IconButton(
+                        tooltip: 'Consultar recebimento',
+                        icon: const Icon(Icons.history),
+                        onPressed: () async {
+                          try {
+                            await salesProvider.recoverOrderDebtPayment(order.id,
+                              expectedStoreId: storeId, customerId: order.customerId);
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                content: Text('Recebimento confirmado.')));
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+                            }
+                          }
                         },
                       ),
 

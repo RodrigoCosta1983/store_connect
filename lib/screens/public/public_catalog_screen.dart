@@ -1,4 +1,6 @@
 import 'package:cloud_functions/cloud_functions.dart';
+import 'dart:convert';
+import '../../services/variant_product_registration.dart' show newVariantRegistrationId;
 import 'package:flutter/material.dart';
 
 class PublicCatalogScreen extends StatefulWidget {
@@ -303,6 +305,7 @@ class _PublicCatalogScreenState
   String _selectionProductId(
     Map<String, dynamic> product,
   ) {
+    if (product['variantId'] != null) return jsonEncode([product['productId'], product['variantId']]);
     return _stringValue(
       product,
       'productId',
@@ -623,6 +626,8 @@ class _PublicCatalogScreenState
     // Mantem o resumo e o payload no mesmo snapshot durante o dialogo.
     final submittedQuantities =
         Map<String, int>.from(_selectedQuantities);
+    final variantSelection = selectedProducts.any((p) => p['variantId'] != null);
+    final publicRequestId = newVariantRegistrationId();
     final customerFormKey = GlobalKey<FormState>();
     var sent = false;
     var refreshAfterSubmit = false;
@@ -945,7 +950,7 @@ class _PublicCatalogScreenState
                 try {
                   final callable =
                       FirebaseFunctions.instance.httpsCallable(
-                    'submitPublicCatalogSelection',
+                    variantSelection ? 'submitPublicVariantCatalogSelectionV1' : 'submitPublicCatalogSelection',
                     options: HttpsCallableOptions(
                       timeout: const Duration(seconds: 30),
                     ),
@@ -953,12 +958,16 @@ class _PublicCatalogScreenState
                   final payload = <String, dynamic>{
                     'publicSlug': widget.publicSlug,
                     'publicToken': widget.publicToken,
-                    'requestVersion': 2,
+                    'requestVersion': variantSelection ? 3 : 2,
+                    if (variantSelection) 'requestId': publicRequestId,
                     'customerName': customerName,
                     'customerPhone': customerPhone,
                     'items': submittedQuantities.entries.map((entry) {
+                      final product = selectedProducts.firstWhere((p) => _selectionProductId(p) == entry.key);
                       return <String, dynamic>{
-                        'productId': entry.key,
+                        'productId': product['productId'],
+                        if (product['variantId'] != null) 'variantId': product['variantId'],
+                        if (variantSelection) 'expectedUnitPriceCents': product['unitPriceCents'] ?? (_doubleValue(product['price']) * 100).round(),
                         'quantity': entry.value,
                       };
                     }).toList(growable: false),
@@ -1075,7 +1084,8 @@ class _PublicCatalogScreenState
   }
 
   void _reconcileSubmissionError(Map<String, dynamic>? details) {
-    final productId = details?['productId'];
+    final productId = details == null ? null : details['variantId'] == null
+        ? details['productId'] : jsonEncode([details['productId'], details['variantId']]);
     final reason = details?['reason'];
     if (productId is! String) {
       return;

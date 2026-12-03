@@ -1,3 +1,4 @@
+import 'package:store_connect/utils/overdue_notice.dart';
 // lib/widgets/warning_banner.dart
 
 import 'package:flutter/material.dart';
@@ -157,21 +158,7 @@ class _WarningBannerState extends State<WarningBanner> {
       }
 
       final bool isBlockDay = diasRestantes == 0;
-      final String overdueMessage;
-
-      if (diasRestantes == null) {
-        overdueMessage =
-            "Atenção: Sua fatura está em atraso. Consulte a fatura para regularizar.";
-      } else if (isBlockDay) {
-        overdueMessage =
-            "URGENTE: Sua fatura venceu e seu acesso será bloqueado HOJE.";
-      } else if (diasRestantes == 1) {
-        overdueMessage =
-            "Atenção: Hoje é o último dia de tolerância. Seu acesso será bloqueado amanhã se o pagamento não for identificado.";
-      } else {
-        overdueMessage =
-            "Atenção: Sua fatura venceu. Você tem $diasRestantes dias para pagar antes do bloqueio.";
-      }
+      final overdueMessage = overdueNotice(dueDate: overdueDueDateStr, now: DateTime.now());
 
       return Container(
         width: double.infinity,

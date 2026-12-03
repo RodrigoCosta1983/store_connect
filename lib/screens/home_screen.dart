@@ -59,6 +59,7 @@ import 'package:store_connect/screens/sales/new_sale_screen.dart';
 import 'package:store_connect/services/home/smart_home_screen.dart';
 
 import '../widgets/app_drawer.dart';
+import '../widgets/hml_catalog_shortcuts.dart';
 import '../widgets/warning_banner.dart';
 import 'auth/auth_gate.dart';
 
@@ -188,6 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
+                          HmlCatalogShortcuts(storeId: widget.storeId),
                           const SizedBox(height: 40),
 
                           // ==================================================

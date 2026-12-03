@@ -63,6 +63,9 @@
 // lib/screens/sales/new_sale_screen.dart
 
 import 'dart:async';
+import '../../services/android_checkout_cart.dart';
+import '../../widgets/variant_sale_widgets.dart';
+import '../../services/product_variants_form_draft.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -96,8 +99,14 @@ import '../management/category_management_screen.dart';
 
 class NewSaleScreen extends StatefulWidget {
   final String storeId;
+  final VariantSaleFactory? variantSaleFactory;
+  // Borrowable device dependencies; operational defaults remain unchanged.
+  final OfflineSalesRepository? offlineRepository;
+  final Future<bool> Function()? connectivityCheck;
+  final Stream<InternetStatus>? connectivityEvents;
 
-  const NewSaleScreen({super.key, required this.storeId});
+  const NewSaleScreen({super.key, required this.storeId, this.variantSaleFactory,
+    this.offlineRepository, this.connectivityCheck, this.connectivityEvents});
 
   @override
   State<NewSaleScreen> createState() => _NewSaleScreenState();
@@ -150,6 +159,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
   late final Stream<int> _waitingSalesCountStream;
 
   bool _isSyncingOfflineSales = false;
+  Timer? _offlineClaimRetryTimer;
 
   @override
   void initState() {
@@ -159,7 +169,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
       // A versão Web opera online e não inicializa o banco SQLite local.
       _waitingSalesCountStream = Stream<int>.value(0);
     } else {
-      _offlineSalesRepository = OfflineSalesRepository();
+      _offlineSalesRepository = widget.offlineRepository ?? OfflineSalesRepository();
 
       _offlineSalesSyncService = OfflineSalesSyncService(
         repository: _offlineSalesRepository!,
@@ -175,6 +185,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
   @override
   void dispose() {
+    _offlineClaimRetryTimer?.cancel();
     _internetSubscription?.cancel();
 
     // O repositório usa o banco compartilhado do aplicativo.
@@ -187,7 +198,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
   Future<void> _startConnectivityMonitoring() async {
     try {
-      final hasInternet = await _internetConnection.hasInternetAccess;
+      final hasInternet = await (widget.connectivityCheck?.call() ?? _internetConnection.hasInternetAccess);
 
       if (!mounted) {
         return;
@@ -207,7 +218,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
       await _internetSubscription?.cancel();
 
-      _internetSubscription = _internetConnection.onStatusChange.listen(
+      _internetSubscription = (widget.connectivityEvents ?? _internetConnection.onStatusChange).listen(
         (InternetStatus status) {
           final online = status == InternetStatus.connected;
 
@@ -251,7 +262,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     }
   }
 
-  Future<void> _syncPendingOfflineSales() async {
+  Future<void> _syncPendingOfflineSales({bool recoveryOnly = false}) async {
     if (kIsWeb) {
       return;
     }
@@ -277,7 +288,16 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     }
 
     try {
-      final result = await syncService.syncPendingSales();
+      final result = recoveryOnly
+          ? await syncService.recoverPendingReceipts()
+          : await syncService.syncPendingSales();
+      if ((result.hasBusyClaims || result.retryAutomatically) && mounted) {
+        _offlineClaimRetryTimer?.cancel();
+        final retryDelay = result.hasBusyClaims ? const Duration(seconds: 125) : const Duration(seconds: 15);
+        _offlineClaimRetryTimer = Timer(retryDelay, () {
+          if (mounted) unawaited(_syncPendingOfflineSales(recoveryOnly: recoveryOnly));
+        });
+      }
 
       if (!mounted) {
         return;
@@ -298,6 +318,11 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
             backgroundColor: Colors.green,
           ),
         );
+      }
+
+      if (result.heldCount > 0) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
+          '${result.heldCount} tentativas preservadas para revisão. Nenhum processamento dessas tentativas foi realizado.')));
       }
 
       if (result.hasFailures && !result.stoppedBecauseNetworkUnavailable) {
@@ -354,7 +379,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
         message: hasPendingSales
             ? '$pendingCount ${pendingCount == 1 ? 'venda aguardando' : 'vendas aguardando'} sincronização'
             : (online ? 'Internet disponível' : 'Sem acesso à Internet'),
-        child: Container(
+        child: GestureDetector(
+          child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
             color: backgroundColor,
@@ -390,7 +416,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }
@@ -551,7 +577,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (ctx) => CartScreen(storeId: widget.storeId),
+                      builder: (ctx) => CartScreen(storeId: widget.storeId,
+                        variantSaleFactory: widget.variantSaleFactory,
+                        localV2Checkout: Provider.of<AndroidCheckoutCart?>(context, listen: false)),
                     ),
                   );
                 },
@@ -633,7 +661,48 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                       final ref = FirebaseStorage.instance.ref(
                                         'store_logos/${widget.storeId}/logo.jpg',
                                       );
-                                      await ref.putFile(File(pickedImage.path));
+                                      if (kIsWeb) {
+                                        final imageBytes = await pickedImage.readAsBytes();
+                                        bool hasSignature(List<int> signature) {
+                                          if (imageBytes.length < signature.length) return false;
+                                          for (var index = 0; index < signature.length; index++) {
+                                            if (imageBytes[index] != signature[index]) return false;
+                                          }
+                                          return true;
+                                        }
+
+                                        final String contentType;
+                                        if (hasSignature(const [0xff, 0xd8, 0xff])) {
+                                          contentType = 'image/jpeg';
+                                        } else if (hasSignature(
+                                          const [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+                                        )) {
+                                          contentType = 'image/png';
+                                        } else if (
+                                          hasSignature(const [0x47, 0x49, 0x46, 0x38, 0x37, 0x61]) ||
+                                          hasSignature(const [0x47, 0x49, 0x46, 0x38, 0x39, 0x61])
+                                        ) {
+                                          contentType = 'image/gif';
+                                        } else if (
+                                          imageBytes.length >= 12 &&
+                                          hasSignature(const [0x52, 0x49, 0x46, 0x46]) &&
+                                          imageBytes[8] == 0x57 && imageBytes[9] == 0x45 &&
+                                          imageBytes[10] == 0x42 && imageBytes[11] == 0x50
+                                        ) {
+                                          contentType = 'image/webp';
+                                        } else {
+                                          throw const FormatException(
+                                            'Formato de imagem não suportado. Use JPEG, PNG, GIF ou WebP.',
+                                          );
+                                        }
+
+                                        await ref.putData(
+                                          imageBytes,
+                                          SettableMetadata(contentType: contentType),
+                                        );
+                                      } else {
+                                        await ref.putFile(File(pickedImage.path));
+                                      }
                                       final newUrl = await ref.getDownloadURL();
                                       await FirebaseFirestore.instance
                                           .collection('stores')
@@ -901,7 +970,6 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             .collection('stores')
                             .doc(widget.storeId)
                             .collection('products')
-                            .orderBy('name_lowercase')
                             .snapshots(),
                         builder: (ctx, productSnapshot) {
                           if (productSnapshot.connectionState ==
@@ -946,7 +1014,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                 doc.data() as Map<String, dynamic>;
 
                             return productData['isArchived'] != true;
-                          }).toList();
+                          }).toList()..sort((a, b) =>
+                            '${(a.data() as Map)['name'] ?? ''}'.toLowerCase().compareTo(
+                              '${(b.data() as Map)['name'] ?? ''}'.toLowerCase()));
 
                           if (activeProductDocs.isEmpty) {
                             return const Center(
@@ -969,16 +1039,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             final productData =
                                 doc.data() as Map<String, dynamic>;
 
-                            final product = Product.fromMap(
-                              doc.id,
-                              productData,
-                            );
 
                             // ------------------------------------------------------------------------
                             // 1. PESQUISA
                             // ------------------------------------------------------------------------
 
-                            final productName = product.name.toLowerCase();
+                            final productName = '${productData['name'] ?? ''}'.toLowerCase();
 
                             final searchLower = _searchQuery.toLowerCase();
 
@@ -1070,6 +1136,22 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             itemBuilder: (ctx, i) {
                               final productData =
                                   productDocs[i].data() as Map<String, dynamic>;
+                              if (productData['productKind'] == 'variantParent') {
+                                return VariantParentSaleCard(storeId: widget.storeId, productId: productDocs[i].id,
+                                  name: '${productData['name'] ?? 'Produto com variantes'}', factory: widget.variantSaleFactory,
+                                  onSelected: (choice) {
+                                    // A grid card may be recycled while the selector is open.
+                                    if (!mounted || choice.scope['storeId'] != widget.storeId ||
+                                        !identical(this.context.read<CartProvider>(), cartProvider)) {
+                                      return;
+                                    }
+                                    try { cartProvider.addVariant(choice); }
+                                    catch (e) { ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('$e'))); }
+                                  });
+                              }
+                              if (hasVariantProductMetadata(productData)) {
+                                return const Card(child: Center(child: Text('Cadastro inconsistente. Venda bloqueada.')));
+                              }
                               final product = Product.fromMap(
                                 productDocs[i].id,
                                 productData,
@@ -1210,9 +1292,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                             ),
                                             onPressed: isOutOfStock
                                                 ? null
-                                                : () => cartProvider.addItem(
-                                                    product,
-                                                  ),
+                                                : () {
+                                                    try { cartProvider.addItem(product); }
+                                                    catch (e) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
+                                                  },
                                           ),
                                         ),
                                       ],

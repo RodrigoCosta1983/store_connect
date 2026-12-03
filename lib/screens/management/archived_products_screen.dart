@@ -43,6 +43,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/variant_product_management_dialog.dart';
 import 'package:intl/intl.dart';
 
 import 'package:store_connect/widgets/dynamic_background.dart';
@@ -143,6 +144,12 @@ class _ArchivedProductsScreenState
       ) async {
     final data =
     productDoc.data() as Map<String, dynamic>;
+
+    if (data['productKind'] == 'variantParent') {
+      await showDialog<void>(context: context, builder: (_) => VariantProductManagementDialog(
+        storeId: widget.storeId, productId: productDoc.id));
+      return;
+    }
 
     final rawName =
         data['name']?.toString().trim() ?? '';

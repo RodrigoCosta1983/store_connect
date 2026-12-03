@@ -6,6 +6,7 @@ import 'package:store_connect/models/sale_order_model.dart';
 import 'package:store_connect/widgets/order_item_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:store_connect/providers/sales_provider.dart';
+import 'package:store_connect/services/debt_payment_error_message.dart';
 
 
 class CustomerDebtDetailScreen extends StatefulWidget {
@@ -69,7 +70,7 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
       (data['totalAmount'] as num? ?? 0).toDouble();
 
       final paid =
-          (data['paidAmount'] as num?)?.toDouble() ?? 0.0;
+          ((data['paidAmount'] ?? data['totalPaidAmount']) as num?)?.toDouble() ?? 0.0;
 
       final remaining = amount - paid;
 
@@ -82,10 +83,22 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
   }
 
   // Abre a janela para o lojista digitar o valor do pagamento
-  void _showPaymentDialog() {
+  Future<void> _showPaymentDialog() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+    try {
+      await context.read<SalesProvider>().beginCustomerDebtPayment(widget.customerId,
+        expectedStoreId: widget.storeId);
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(debtPaymentErrorMessage(e))));
+      return;
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+    if (!mounted) return;
     final controller = TextEditingController();
 
-    showDialog(
+    final dialog = DialogRoute<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Receber Pagamento'),
@@ -113,6 +126,7 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
           ),
           ElevatedButton(
             onPressed: () {
+              if (_isLoading) return;
               final text = controller.text.replaceAll(',', '.');
               final amount = double.tryParse(text);
               if (amount != null && amount > 0) {
@@ -129,11 +143,31 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
         ],
       ),
     );
+    await Navigator.of(context).push(dialog);
+    await dialog.completed;
+    controller.dispose();
+  }
+
+  Future<void> _recoverPayment() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+    try {
+      await context.read<SalesProvider>().recoverCustomerDebtPayment(widget.customerId,
+        expectedStoreId: widget.storeId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Recebimento confirmado.')));
+      }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(debtPaymentErrorMessage(e))));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   // Algoritmo de Pagamento em Cascata
   Future<void> _processCascadingPayment(double amountToPay) async {
-    if (amountToPay <= 0) return;
+    if (amountToPay <= 0 || _isLoading) return;
 
     setState(() => _isLoading = true);
 
@@ -147,6 +181,7 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
         customerId: widget.customerId,
         customerName: widget.customerName,
         amountToPay: amountToPay,
+        expectedStoreId: widget.storeId,
       );
 
       if (mounted) {
@@ -164,7 +199,7 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Erro ao processar pagamento: ${e.toString()}',
+              debtPaymentErrorMessage(e),
             ),
             backgroundColor: Colors.red,
           ),
@@ -190,8 +225,17 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Dívidas de ${widget.customerName}'),
+        actions: [TextButton(
+          onPressed: _isLoading ? null : _recoverPayment,
+          child: const Text('Consultar recebimento'),
+        )],
       ),
-      body: _isLoading
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: SizedBox.expand(
+            child: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : StreamBuilder<QuerySnapshot>(
         stream: salesQuery.snapshots(),
@@ -206,11 +250,6 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
           _salesDocs = snapshot.data?.docs ?? [];
 
           if (_salesDocs.isEmpty) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                Navigator.of(context).pop();
-              }
-            });
             return const Center(
                 child: Text('Este cliente não possui dívidas pendentes.'));
           }
@@ -220,6 +259,7 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
               // Banner de Resumo da Dívida
               Container(
                 width: double.infinity,
+                margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                 padding: const EdgeInsets.all(16),
                 color: Colors.red.shade50,
                 child: Column(
@@ -238,6 +278,7 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
               ),
               Expanded(
                 child: ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 88),
                   itemCount: _salesDocs.length,
                   itemBuilder: (ctx, index) {
                     final order = SaleOrder.fromFirestore(_salesDocs[index]);
@@ -249,7 +290,17 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
+          ),
+        ),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1100),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [FloatingActionButton.extended(
         onPressed: () {
           // Quando o usuário clica, ele verifica se a lista já carregou
           if (_salesDocs.isNotEmpty) {
@@ -260,6 +311,9 @@ class _CustomerDebtDetailScreenState extends State<CustomerDebtDetailScreen> {
         label: const Text('Abater Saldo'),
         backgroundColor: Colors.green.shade600,
         foregroundColor: Colors.white,
+            )],
+          ),
+        ),
       ),
     );
   }

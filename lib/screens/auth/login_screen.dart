@@ -9,6 +9,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:store_connect/screens/auth/register_screen.dart';
 
 import 'email_verification_screen.dart';
+import '../../widgets/account_legal_links.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -327,7 +328,10 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 400),
-              child: _buildLoginForm(),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: _buildLoginForm(),
+              ),
             ),
           ),
         ),
@@ -529,8 +533,9 @@ class _LoginScreenState extends State<LoginScreen> {
             bottom: true, // Calcula e injeta o tamanho da barra de gestos/botões nativa
             child: Padding(
               padding: const EdgeInsets.only(bottom: 12.0), // Respiro extra para conforto visual
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text('Ainda não tem uma conta?'),
                   TextButton(
@@ -551,6 +556,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
+          const AccountLegalLinks(),
         ],
       ),
     );

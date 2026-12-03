@@ -1,66 +1,132 @@
+import '../services/protected_web_operations.dart';
 // lib/providers/sales_provider.dart
 
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
+import '../services/commercial_checkout_legacy_guard.dart';
+import '../services/hml_pilot_checkout.dart';
 import 'package:store_connect/models/cart_item_model.dart';
 import 'package:store_connect/models/customer_model.dart';
 import 'package:store_connect/models/sale_order_model.dart';
 import 'package:store_connect/models/abc_product_model.dart';
 import 'cash_flow_provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../services/debt_payment_service.dart';
+import '../services/commercial_operation_service.dart';
 
 class SalesProvider with ChangeNotifier {
   var isLoading = false;
+  int _financialGeneration = 0;
   String? _storeId; // Variável interna para guardar o ID da loja
 
   // Construtor agora é simples e não exige mais o storeId
-  SalesProvider();
+  final DebtPaymentService? _debtPayments;
+  final CommercialOperationService? _commercialOperations;
+  SalesProvider({DebtPaymentService? debtPayments, CommercialOperationService? commercialOperations})
+    : _debtPayments = debtPayments, _commercialOperations = commercialOperations;
 
   // Novo método para atualizar o storeId após o login
   void updateStoreId(String newId) {
+    if (_storeId != newId) _financialGeneration++;
     _storeId = newId;
     notifyListeners(); // Notifica caso alguma UI dependa de saber se o ID já existe
   }
 
-  Future<void> addOrder({
-    required List<CartItem> cartProducts,
-    required double total,
-    required Customer customer,
-    required DateTime dueDate,
-    required String notes,
-  }) async {
-    if (_storeId == null) throw Exception("Store ID não definido.");
-
-    // 🛡️ VERIFICAÇÃO DE SEGURANÇA ANTES DE GRAVAR
-    final storeDoc = await FirebaseFirestore.instance.collection('stores').doc(_storeId).get();
-    if (storeDoc.data()?['subscriptionStatus'] != 'active') {
-      throw Exception("Sua assinatura expirou. Regularize o pagamento para continuar vendendo.");
+  Future<T> _commercial<T>(Future<T> Function(CommercialOperationService service,
+      Map<String,dynamic> scope,bool Function() current) action, {String? expectedStoreId}) {
+    final storeId=_storeId, generation=_financialGeneration;
+    if(storeId==null || expectedStoreId!=null && expectedStoreId!=storeId) {
+      throw StateError('Loja da operação foi substituída.');
     }
-
-    isLoading = true;
-    notifyListeners();
-
-    try {
-      await FirebaseFirestore.instance
-          .collection('stores').doc(_storeId) // Usa a variável interna
-          .collection('sales').add({
-        'totalAmount': total,
-        'products': cartProducts.map((cp) => cp.toMap()).toList(),
-        'createdAt': Timestamp.now(),
-        'storeId': _storeId,
-        'notes': notes,
-        'paymentMethod': 'A prazo',
-        'isPaid': false,
-        'dueDate': Timestamp.fromDate(dueDate),
-        'customerId': customer.id,
-        'customerName': customer.name,
-      });
-    } catch (error) {
-      throw Exception(error.toString());
-    } finally {
-      isLoading = false;
-      notifyListeners();
-    }
+    return withCommercialOperationSession(storeId:storeId,service:_commercialOperations,
+      isStoreCurrent:()=>_storeId==storeId && _financialGeneration==generation,
+      action:(service,scope,current)=>action(CommercialOperationService(
+        store:service.store,call:(endpoint,command) async {
+          await _requireLegacyFinancialAllowed(scope,current);
+          if(!current())throw StateError('Sessão comercial substituída.');
+          return service.call(endpoint,command);
+        }),scope,current));
   }
+
+  // HML Web only: reuse the published pilot route's authoritative marker
+  // observation. No new financial command or legacy recovery on protected stores.
+  Future<void> _requireLegacyFinancialAllowed(
+      Map<String, dynamic> scope, bool Function() current) async {
+    if (!current()) throw StateError('Sessão comercial substituída.');
+    final router = await HmlPilotCheckout.open(scope['storeId'] as String);
+    if (router == null) return;
+    try {
+      if (await router.protected()) {
+        throw StateError('Operação financeira legada indisponível nesta loja protegida.');
+      }
+    } finally {
+      await router.close();
+    }
+    if (!current()) throw StateError('Sessão comercial substituída.');
+  }
+
+  Future<Map<String,dynamic>> addOrder({
+    required List<CartItem> cartProducts, required double total, required Customer customer,
+    required DateTime dueDate, required String notes, int installmentCount=1, String? expectedStoreId,
+  }) async {
+    final originStore=_storeId,originGeneration=_financialGeneration;
+    if(originStore==null || expectedStoreId!=null && originStore!=expectedStoreId) {
+      throw StateError('Loja da operação foi substituída.');
+    }
+    await requireNoActiveCommercialCheckout(Firebase.app().options.projectId,originStore,
+      borrowedStore:_commercialOperations?.store,allowDeferred:true);
+    if(_storeId!=originStore || originGeneration!=_financialGeneration)throw StateError('Loja substituída durante verificação.');
+    int cents(double value) {
+      if(!value.isFinite || value<0 || value>1000000000 || (value*100-(value*100).round()).abs()>0.00001) {
+        throw ArgumentError('Preço inválido para venda a prazo.');
+      }
+      return (value*100).round();
+    }
+    final totalCents=cents(total), seen=<String>{};
+    final items=cartProducts.map((item){
+      if(item.variantId!=null || item.quantity<=0 || !seen.add(item.productId)) throw ArgumentError('Itens inválidos para fiado F9 simples. Variantes exigem o protocolo F10.');
+      return {'productId':item.productId,'quantity':item.quantity,'expectedUnitPriceCents':cents(item.price)};
+    }).toList()..sort((a,b)=>(a['productId'] as String).compareTo(b['productId'] as String));
+    if(totalCents<=0 || items.isEmpty || items.length>100 || installmentCount<1 || installmentCount>12 ||
+      dueDate.year<2000 || dueDate.year>2101 || notes.length>2048 ||
+      (totalCents/installmentCount).round()<=0 || totalCents-(totalCents/installmentCount).round()*(installmentCount-1)<=0 ||
+      items.fold<int>(0,(acc,item)=>acc+(item['quantity'] as int)*(item['expectedUnitPriceCents'] as int))!=totalCents) {
+      throw ArgumentError('Plano de parcelas/total inválido. Revise a venda.');
+    }
+    final date='${dueDate.year.toString().padLeft(4,'0')}-${dueDate.month.toString().padLeft(2,'0')}-${dueDate.day.toString().padLeft(2,'0')}';
+    return _commercial((service,scope,current) async {
+      final protected = await ProtectedWebOperations().run(originStore,'deferred',
+        expectedScope:scope,isCurrent:current,fields:{'schemaVersion':1,
+          'items':items,'expectedTotalCents':totalCents,'customerId':customer.id,'notes':notes,
+          'installmentCount':installmentCount,'firstDueDate':date,'utcOffsetMinutes':dueDate.timeZoneOffset.inMinutes});
+      if(protected!=null)return protected;
+      await _requireLegacyFinancialAllowed(scope, current);
+      await requireNoActiveCommercialCheckout(scope['projectId'] as String,scope['storeId'] as String,
+        borrowedStore:service.store,allowDeferred:true);
+      await _requireLegacyFinancialAllowed(scope, current);
+      return service.execute(operation:CommercialOperation.deferredSale,scope:scope,isCurrent:current,intent:{
+        'items':items,'expectedTotalCents':totalCents,'customerId':customer.id,'notes':notes,
+        'installmentCount':installmentCount,'firstDueDate':date,'utcOffsetMinutes':dueDate.timeZoneOffset.inMinutes});
+    },expectedStoreId:expectedStoreId);
+  }
+
+  Future<Map<String,dynamic>> recoverDeferredSale(String storeId) => _commercial(
+    (service,scope,current) async {
+      final protected=await ProtectedWebOperations().run(storeId,'deferred',
+        expectedScope:scope,isCurrent:current,recoverOnly:true);
+      if(protected!=null)return protected;
+      await _requireLegacyFinancialAllowed(scope,current);
+      return service.execute(operation:CommercialOperation.deferredSale,
+        scope:scope,isCurrent:current,recoverOnly:true);
+    },expectedStoreId:storeId);
+
+  Future<void> acknowledgeDeferredSale(String storeId) => _commercial(
+    (service,scope,current) async {
+      if(await ProtectedWebOperations().acknowledge(storeId,'deferred',isCurrent:current))return;
+      return service.acknowledge(CommercialOperation.deferredSale,scope,current);
+    },expectedStoreId:storeId);
 
   Future<List<AbcProduct>> calculateAbcAnalysis({
     DateTime? startDate,
@@ -85,12 +151,13 @@ class SalesProvider with ChangeNotifier {
       final sale = SaleOrder.fromFirestore(doc);
       for (var item in sale.products) {
         final revenue = item.price * item.quantity;
+        final identity = jsonEncode([item.productId, item.variantId]);
         productData.putIfAbsent(
-          item.productId,
-              () => AbcProduct(productId: item.productId, productName: item.name),
+          identity,
+              () => AbcProduct(productId: item.productId, variantId: item.variantId, productName: item.name),
         );
-        productData[item.productId]!.totalRevenue += revenue;
-        productData[item.productId]!.totalQuantity += item.quantity;
+        productData[identity]!.totalRevenue += revenue;
+        productData[identity]!.totalQuantity += item.quantity;
         overallTotalRevenue += revenue;
       }
     }
@@ -102,395 +169,141 @@ class SalesProvider with ChangeNotifier {
     for (var product in sortedProducts) {
       product.percentageOfTotal = (product.totalRevenue / overallTotalRevenue) * 100;
       cumulativePercentage += product.percentageOfTotal;
-      if (cumulativePercentage <= 80) product.classification = 'A';
-      else if (cumulativePercentage <= 95) product.classification = 'B';
-      else product.classification = 'C';
+      if (cumulativePercentage <= 80) {
+        product.classification = 'A';
+      } else if (cumulativePercentage <= 95) {
+        product.classification = 'B';
+      } else {
+        product.classification = 'C';
+      }
     }
     return sortedProducts;
+  }
+
+  Future<T> _financial<T>(Future<T> Function(DebtPaymentService service,
+      Map<String, dynamic> scope, bool Function() current) action) async {
+    final app = Firebase.app();
+    final user = FirebaseAuth.instanceFor(app: app).currentUser;
+    final storeId = _storeId;
+    final generation = _financialGeneration;
+    if (user == null || storeId == null) throw StateError('Sessão e loja obrigatórias.');
+    var replaced = false;
+    final auth = FirebaseAuth.instanceFor(app: app);
+    final observer = auth.authStateChanges().listen((value) {
+      if (value?.uid != user.uid) replaced = true;
+    });
+    bool current() => !replaced && _storeId == storeId && generation == _financialGeneration &&
+      auth.currentUser?.uid == user.uid;
+    try {
+      final service = _debtPayments ?? await DebtPaymentService.shared();
+      if (!current()) throw StateError('Sessão substituída.');
+      final scope = <String,dynamic>{'projectId':app.options.projectId,'uid':user.uid,'storeId':storeId};
+      return await action(DebtPaymentService(store:service.store,call:(endpoint,command) async {
+        // Preserve the existing command/ledger, but never send after a lookup
+        // if the store became protected while that lookup was in flight.
+        await _requireLegacyFinancialAllowed(scope,current);
+        if(!current())throw StateError('Sessão comercial substituída.');
+        return service.call(endpoint,command);
+      }),scope,current);
+    } finally {
+      await observer.cancel();
+    }
+  }
+
+  int _paymentCents(double amount) {
+    if (!amount.isFinite || amount <= 0 || amount > 1000000000 ||
+        (amount * 100 - (amount * 100).round()).abs() > 0.00001) {
+      throw ArgumentError('Informe um valor positivo com até duas casas decimais.');
+    }
+    return (amount * 100).round();
+  }
+
+  void _requireFinancialStore(String? expectedStoreId) {
+    if (expectedStoreId != null && expectedStoreId != _storeId) {
+      throw StateError('Loja da tela foi substituída. Reabra os recebimentos.');
+    }
+  }
+
+  Future<void> beginCustomerDebtPayment(String customerId, {String? expectedStoreId}) {
+    _requireFinancialStore(expectedStoreId);
+    return _financial((service, scope, current) async {
+      if(await ProtectedWebOperations().acknowledge(scope['storeId'] as String,'debt',isCurrent:current))return;
+      await _requireLegacyFinancialAllowed(scope,current);
+      if (!current()) throw StateError('Sessão comercial substituída.');
+      return service.beginNew(scope, 'customer:$customerId');
+    });
+  }
+
+  Future<void> _acceptPayment(Map<String, dynamic> result) async {
+    if (result['status'] != 'confirmed') {
+      throw StateError('Recebimento: ${result['reason'] ?? result['status']}. Consulte antes de repetir.');
+    }
+    notifyListeners();
   }
 
   Future<void> receiveCustomerDebtPayment({
     required String customerId,
     required String customerName,
     required double amountToPay,
+    String? expectedStoreId,
   }) async {
-    if (_storeId == null) {
-      throw Exception("Store ID não definido no SalesProvider.");
-    }
-
-    if (amountToPay <= 0) {
-      throw Exception("O valor recebido deve ser maior que zero.");
-    }
-
-    final firestore = FirebaseFirestore.instance;
-
-    // Busca todas as vendas ainda abertas do cliente.
-    final querySnapshot = await firestore
-        .collection('stores')
-        .doc(_storeId)
-        .collection('sales')
-        .where('customerId', isEqualTo: customerId)
-        .where('isPaid', isEqualTo: false)
-        .get();
-
-    if (querySnapshot.docs.isEmpty) {
-      throw Exception("Este cliente não possui dívidas em aberto.");
-    }
-
-    // A transação precisa primeiro ler todos os documentos
-    // e somente depois realizar as gravações.
-    await firestore.runTransaction((transaction) async {
-      final snapshots = <DocumentSnapshot>[];
-
-      for (final doc in querySnapshot.docs) {
-        final snapshot = await transaction.get(doc.reference);
-        snapshots.add(snapshot);
-      }
-
-      // ------------------------------------------------------------
-      // MONTA TODAS AS OBRIGAÇÕES ABERTAS DO CLIENTE
-      // ------------------------------------------------------------
-
-      final obligations = <Map<String, dynamic>>[];
-
-      for (final snapshot in snapshots) {
-        final data = snapshot.data() as Map<String, dynamic>;
-
-        final installments =
-        data['installments'] as List<dynamic>?;
-
-        // ----------------------------------------------------------
-        // VENDA NOVA PARCELADA
-        // ----------------------------------------------------------
-        if (installments != null && installments.isNotEmpty) {
-          for (int i = 0; i < installments.length; i++) {
-            final installment =
-            Map<String, dynamic>.from(
-              installments[i] as Map,
-            );
-
-            final amount =
-            (installment['amount'] as num? ?? 0).toDouble();
-
-            final paidAmount =
-            (installment['paidAmount'] as num? ?? 0).toDouble();
-
-            final remaining = amount - paidAmount;
-
-            if (remaining <= 0.001) {
-              continue;
-            }
-
-            final dueDate =
-            installment['dueDate'] is Timestamp
-                ? (installment['dueDate'] as Timestamp).toDate()
-                : DateTime(2100);
-
-            obligations.add({
-              'type': 'installment',
-              'saleSnapshot': snapshot,
-              'installmentIndex': i,
-              'dueDate': dueDate,
-            });
-          }
-
-          continue;
-        }
-
-        // ----------------------------------------------------------
-        // VENDA ANTIGA
-        // ----------------------------------------------------------
-
-        final totalAmount =
-        (data['totalAmount'] as num? ?? 0).toDouble();
-
-        final paidAmount =
-        (data['paidAmount'] as num? ?? 0).toDouble();
-
-        final remaining = totalAmount - paidAmount;
-
-        if (remaining <= 0.001) {
-          continue;
-        }
-
-        final dueDate = data['dueDate'] is Timestamp
-            ? (data['dueDate'] as Timestamp).toDate()
-            : (data['createdAt'] is Timestamp
-            ? (data['createdAt'] as Timestamp).toDate()
-            : DateTime(2100));
-
-        obligations.add({
-          'type': 'legacy',
-          'saleSnapshot': snapshot,
-          'dueDate': dueDate,
-        });
-      }
-
-      // Mais antigo / vencimento mais próximo primeiro.
-      obligations.sort(
-            (a, b) => (a['dueDate'] as DateTime)
-            .compareTo(b['dueDate'] as DateTime),
-      );
-
-      // Calcula dívida total antes de mexer em qualquer coisa.
-      double totalDebt = 0.0;
-
-      for (final obligation in obligations) {
-        final snapshot =
-        obligation['saleSnapshot'] as DocumentSnapshot;
-
-        final data =
-        snapshot.data() as Map<String, dynamic>;
-
-        if (obligation['type'] == 'installment') {
-          final installments =
-          data['installments'] as List<dynamic>;
-
-          final index =
-          obligation['installmentIndex'] as int;
-
-          final installment =
-          Map<String, dynamic>.from(
-            installments[index] as Map,
-          );
-
-          final amount =
-          (installment['amount'] as num? ?? 0).toDouble();
-
-          final paid =
-          (installment['paidAmount'] as num? ?? 0).toDouble();
-
-          totalDebt += amount - paid;
-        } else {
-          final total =
-          (data['totalAmount'] as num? ?? 0).toDouble();
-
-          final paid =
-          (data['paidAmount'] as num? ?? 0).toDouble();
-
-          totalDebt += total - paid;
-        }
-      }
-
-      // Não aceita receber mais do que o cliente realmente deve.
-      if (amountToPay > totalDebt + 0.001) {
-        throw Exception(
-          'O valor recebido é maior que a dívida do cliente.',
-        );
-      }
-
-      double remainingPayment = amountToPay;
-
-      // Vamos manter em memória uma versão atualizada de cada venda.
-      final updatedSales =
-      <String, Map<String, dynamic>>{};
-
-      final saleSnapshots =
-      <String, DocumentSnapshot>{};
-
-      // ------------------------------------------------------------
-      // APLICA O PAGAMENTO EM CASCATA
-      // ------------------------------------------------------------
-
-      for (final obligation in obligations) {
-        if (remainingPayment <= 0.001) {
-          break;
-        }
-
-        final snapshot =
-        obligation['saleSnapshot'] as DocumentSnapshot;
-
-        final saleId = snapshot.id;
-
-        saleSnapshots[saleId] = snapshot;
-
-        final originalData =
-        snapshot.data() as Map<String, dynamic>;
-
-        final saleData = updatedSales.putIfAbsent(
-          saleId,
-              () => Map<String, dynamic>.from(originalData),
-        );
-
-        // ----------------------------------------------------------
-        // PARCELA NOVA
-        // ----------------------------------------------------------
-        if (obligation['type'] == 'installment') {
-          final originalInstallments =
-          saleData['installments'] as List<dynamic>;
-
-          // Cria cópia real da lista/mapas para não alterar
-          // a estrutura original por referência.
-          final installments =
-          originalInstallments.map((item) {
-            return Map<String, dynamic>.from(item as Map);
-          }).toList();
-
-          final index =
-          obligation['installmentIndex'] as int;
-
-          final installment = installments[index];
-
-          final amount =
-          (installment['amount'] as num? ?? 0).toDouble();
-
-          final alreadyPaid =
-          (installment['paidAmount'] as num? ?? 0).toDouble();
-
-          final debt = amount - alreadyPaid;
-
-          final amountApplied =
-          remainingPayment >= debt
-              ? debt
-              : remainingPayment;
-
-          final newPaidAmount =
-              alreadyPaid + amountApplied;
-
-          final installmentPaid =
-              newPaidAmount >= amount - 0.001;
-
-          installment['paidAmount'] =
-              double.parse(
-                newPaidAmount.toStringAsFixed(2),
-              );
-
-          installment['isPaid'] =
-              installmentPaid;
-
-          installment['paidAt'] =
-          installmentPaid
-              ? Timestamp.now()
-              : null;
-
-          installments[index] = installment;
-
-          saleData['installments'] = installments;
-
-          remainingPayment -= amountApplied;
-        }
-
-        // ----------------------------------------------------------
-        // VENDA ANTIGA
-        // ----------------------------------------------------------
-        else {
-          final totalAmount =
-          (saleData['totalAmount'] as num? ?? 0).toDouble();
-
-          final alreadyPaid =
-          (saleData['paidAmount'] as num? ?? 0).toDouble();
-
-          final debt =
-              totalAmount - alreadyPaid;
-
-          final amountApplied =
-          remainingPayment >= debt
-              ? debt
-              : remainingPayment;
-
-          final newPaidAmount =
-              alreadyPaid + amountApplied;
-
-          saleData['paidAmount'] =
-              double.parse(
-                newPaidAmount.toStringAsFixed(2),
-              );
-
-          saleData['isPaid'] =
-              newPaidAmount >= totalAmount - 0.001;
-
-          remainingPayment -= amountApplied;
-        }
-      }
-
-      // ------------------------------------------------------------
-      // RECALCULA O RESUMO DE CADA VENDA ALTERADA
-      // ------------------------------------------------------------
-
-      for (final entry in updatedSales.entries) {
-        final saleId = entry.key;
-        final saleData = entry.value;
-
-        final installments =
-        saleData['installments'] as List<dynamic>?;
-
-        if (installments != null && installments.isNotEmpty) {
-          double totalPaidAmount = 0.0;
-          bool allPaid = true;
-
-          for (final item in installments) {
-            final installment =
-            Map<String, dynamic>.from(item as Map);
-
-            final amount =
-            (installment['amount'] as num? ?? 0).toDouble();
-
-            final paid =
-            (installment['paidAmount'] as num? ?? 0).toDouble();
-
-            totalPaidAmount += paid;
-
-            if (paid < amount - 0.001) {
-              allPaid = false;
-            }
-          }
-
-          saleData['totalPaidAmount'] =
-              double.parse(
-                totalPaidAmount.toStringAsFixed(2),
-              );
-
-          saleData['isPaid'] = allPaid;
-        }
-
-        final snapshot = saleSnapshots[saleId]!;
-
-        transaction.update(
-          snapshot.reference,
-          saleData,
-        );
-      }
-
-      // ------------------------------------------------------------
-      // REGISTRA UMA ÚNICA ENTRADA NO FLUXO DE CAIXA
-      // ------------------------------------------------------------
-
-      final cashFlowRef = firestore
-          .collection('stores')
-          .doc(_storeId)
-          .collection('cash_flow')
-          .doc();
-
-      transaction.set(cashFlowRef, {
-        'description':
-        'Recebimento de $customerName',
-        'amount': amountToPay,
-        'type': 'Entrada',
-        'createdAt': Timestamp.now(),
-      });
+    _requireFinancialStore(expectedStoreId);
+    final amount = _paymentCents(amountToPay);
+    final result = await _financial((service, scope, current) async {
+      final protected=await ProtectedWebOperations().run(scope['storeId'] as String,'debt',
+        expectedScope:scope,isCurrent:current,fields:{'schemaVersion':1,
+          'customerId':customerId,'saleId':null,'amountCents':amount});
+      if(protected!=null)return protected;
+      await _requireLegacyFinancialAllowed(scope,current);
+      return service.execute(scope: scope, target: 'customer:$customerId', isCurrent: current,
+        customerId: customerId, amountCents: amount);
     });
-
-    notifyListeners();
+    await _acceptPayment(result);
   }
 
-  // --- MÉTODO ADICIONADO QUE ESTAVA FALTANDO ---
-  Future<void> markOrderAsPaid(String orderId, double amount, CashFlowProvider cashFlowProvider) async {
-    if (_storeId == null) throw Exception("Store ID não definido no SalesProvider.");
+  Future<void> recoverCustomerDebtPayment(String customerId, {String? expectedStoreId}) async {
+    _requireFinancialStore(expectedStoreId);
+    final result = await _financial((service, scope, current) async {
+      final protected=await ProtectedWebOperations().run(scope['storeId'] as String,'debt',
+        expectedScope:scope,isCurrent:current,recoverOnly:true,fields:{'customerId':customerId,'saleId':null});
+      if(protected!=null)return protected;
+      await _requireLegacyFinancialAllowed(scope,current);
+      return service.execute(scope: scope, target: 'customer:$customerId',
+        isCurrent: current, recoverOnly: true);
+    });
+    await _acceptPayment(result);
+  }
 
-    try {
-      final orderRef = FirebaseFirestore.instance.collection('stores').doc(_storeId).collection('sales').doc(orderId);
-      await orderRef.update({'isPaid': true});
+  Future<void> markOrderAsPaid(String orderId, double amount,
+      CashFlowProvider cashFlowProvider, {String? expectedStoreId, String? customerId}) async {
+    _requireFinancialStore(expectedStoreId);
+    final cents = _paymentCents(amount);
+    final target = customerId == null ? 'sale:$orderId' : 'customer:$customerId';
+    final result = await _financial((service, scope, current) async {
+      final protected=await ProtectedWebOperations().run(scope['storeId'] as String,'debt',
+        expectedScope:scope,isCurrent:current,fields:{'schemaVersion':1,
+          'customerId':null,'saleId':orderId,'amountCents':cents});
+      if(protected!=null)return protected;
+      await _requireLegacyFinancialAllowed(scope,current);
+      await service.beginNew(scope, target, settlementSaleId: orderId);
+      return service.execute(scope: scope, target: target, isCurrent: current,
+        saleId: orderId, amountCents: cents);
+    });
+    await _acceptPayment(result);
+  }
 
-      await cashFlowProvider.addCashFlowEntry(
-        description: 'Recebimento Venda #${orderId.substring(0, 6)}',
-        amount: amount,
-        type: 'Entrada',
-        storeId: _storeId!,
-      );
-      notifyListeners();
-    } catch (error) {
-      print("Erro ao marcar a venda como paga: $error");
-      throw error;
-    }
+  Future<void> recoverOrderDebtPayment(String orderId,
+      {String? expectedStoreId, String? customerId}) async {
+    _requireFinancialStore(expectedStoreId);
+    final target = customerId == null ? 'sale:$orderId' : 'customer:$customerId';
+    final result = await _financial((service, scope, current) async {
+      final protected=await ProtectedWebOperations().run(scope['storeId'] as String,'debt',
+        expectedScope:scope,isCurrent:current,recoverOnly:true,fields:{'customerId':null,'saleId':orderId});
+      if(protected!=null)return protected;
+      await _requireLegacyFinancialAllowed(scope,current);
+      return service.execute(scope: scope, target: target, saleId: orderId,
+        isCurrent: current, recoverOnly: true);
+    });
+    await _acceptPayment(result);
   }
 }

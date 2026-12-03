@@ -7,6 +7,17 @@ pluginManagement {
         flutterSdkPath
     }
 
+    // F10 approved toolchain: stop before loading a different Flutter SDK.
+    val sdkMetadata = file("$flutterSdkPath/bin/cache/flutter.version.json").readText()
+    require(Regex("\"frameworkVersion\"\\s*:\\s*\"3\\.32\\.6\"").containsMatchIn(sdkMetadata) &&
+        Regex("\"dartSdkVersion\"\\s*:\\s*\"3\\.8\\.1\"").containsMatchIn(sdkMetadata)) {
+        "Store&Connect requires Flutter 3.32.6 / Dart 3.8.1. Select the approved SDK; do not migrate dependencies."
+    }
+    val approvedLock = file("../pubspec.lock").readText().replace("\r\n", "\n").toByteArray(Charsets.UTF_8)
+    val lockHash = java.security.MessageDigest.getInstance("SHA-256").digest(approvedLock)
+        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+    require(lockHash == "00222efda04c56ec1f9d36e9e7c1e555a9da8e66987b95249f662c33c242cf77") { "The approved pubspec.lock changed. Stop and review; do not upgrade automatically." }
+
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {

@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class Product {
   final String id;
   final String name;
+  final String? cod;
   final double price;
   final String? imageUrl;
   final int quantidade;
@@ -14,6 +15,7 @@ class Product {
   Product({
     required this.id,
     required this.name,
+    this.cod,
     required this.price,
     this.imageUrl,
     required this.quantidade,
@@ -25,6 +27,7 @@ class Product {
     return Product(
       id: id,
       name: data['name'] ?? 'Produto sem nome',
+      cod: data['cod'] as String?,
       price: (data['price'] as num).toDouble(),
       imageUrl: data['imageUrl'],
       quantidade: (data['quantidade'] as num? ?? 0).toInt(),
@@ -39,6 +42,7 @@ class Product {
     return Product(
       id: doc.id,
       name: data['name'] ?? 'Produto sem nome',
+      cod: data['cod'] as String?,
       price: (data['price'] as num? ?? 0).toDouble(),
       imageUrl: data['imageUrl'],
       quantidade: (data['quantidade'] as num? ?? 0).toInt(),

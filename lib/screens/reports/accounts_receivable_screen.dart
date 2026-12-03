@@ -64,7 +64,8 @@ class _AccountsReceivableScreenState extends State<AccountsReceivableScreen> {
               customerName: sale.customerName ?? 'Cliente sem nome',
             );
           }
-          debtsMap[sale.customerId!]!.totalDebt += sale.totalAmount;
+          final remaining = sale.totalAmount - sale.totalPaidAmount;
+          if (remaining > 0) debtsMap[sale.customerId!]!.totalDebt += remaining;
           debtsMap[sale.customerId!]!.saleCount++;
         }
       }

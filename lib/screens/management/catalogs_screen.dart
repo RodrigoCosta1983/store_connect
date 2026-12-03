@@ -2,6 +2,8 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../firebase/app_environment.dart';
+import '../../services/catalog_share_message.dart';
 
 import 'catalog_requests_screen.dart';
 import 'manage_products_screen.dart';
@@ -316,6 +318,17 @@ class _CatalogsScreenState extends State<CatalogsScreen> {
   }
 
   Future<void> _copyCatalogLink(String publicUrl) async {
+    if (AppConfiguration.environment == AppEnvironment.hml) {
+      try { publicUrl = catalogShareUri(publicUrl).toString(); }
+      on FormatException {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Link de catálogo indisponível.')),
+          );
+        }
+        return;
+      }
+    }
     await Clipboard.setData(ClipboardData(text: publicUrl));
 
     if (!mounted) {
@@ -328,6 +341,20 @@ class _CatalogsScreenState extends State<CatalogsScreen> {
   }
 
   Future<void> _shareCatalogLink(String publicUrl) async {
+    if (AppConfiguration.environment == AppEnvironment.hml) {
+      try {
+        await SharePlus.instance.share(await catalogShareParams(
+          storeId: widget.storeId, publicUrl: publicUrl,
+        ));
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Não foi possível preparar o compartilhamento.')),
+          );
+        }
+      }
+      return;
+    }
     await SharePlus.instance.share(
       ShareParams(text: 'Confira este catálogo:\n\n$publicUrl'),
     );

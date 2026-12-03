@@ -67,6 +67,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../widgets/category_management_groups.dart';
 
 // ============================================================================
 // DIÁLOGO DE CATEGORIA
@@ -1135,7 +1136,8 @@ class _CategoryManagementScreenState
       // limita o conteúdo a 1100px e centraliza.
       // ======================================================================
 
-      body: Center(
+      body: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints:
           const BoxConstraints(
@@ -1225,334 +1227,24 @@ class _CategoryManagementScreenState
               final categories =
                   snapshot.data!.docs;
 
-              // ==============================================================
-              // HIERARQUIA VISUAL - T3-A3
-              //
-              // O Firestore continua entregando uma unica lista ordenada.
-              // A hierarquia abaixo existe somente para apresentacao.
-              // ==============================================================
-
-              final rootCategories =
-                  categories.where(
-                (category) {
-                  final data =
-                      category.data()
-                      as Map<String, dynamic>;
-
-                  return !data.containsKey(
-                        'parentCategoryId',
-                      ) ||
-                      data['parentCategoryId'] ==
-                          null;
-                },
-              ).toList();
-
-              final orderedCategories =
-                  categories
-                      .take(0)
-                      .toList();
-
-              final includedCategoryIds =
-                  <String>{};
-
-              final subcategoryIds =
-                  <String>{};
-
-              final invalidParentIds =
-                  <String>{};
-
-              final parentNameByChildId =
-                  <String, String>{};
-
-              for (final rootCategory
-                  in rootCategories) {
-                orderedCategories.add(
-                  rootCategory,
-                );
-
-                includedCategoryIds.add(
-                  rootCategory.id,
-                );
-
-                final rootData =
-                    rootCategory.data()
-                    as Map<String, dynamic>;
-
-                final rootName =
-                    rootData['name']
-                            ?.toString() ??
-                        'Sem nome';
-
-                for (final candidate
-                    in categories) {
-                  final candidateData =
-                      candidate.data()
-                      as Map<String, dynamic>;
-
-                  if (candidateData[
-                          'parentCategoryId'] ==
-                      rootCategory.id) {
-                    orderedCategories.add(
-                      candidate,
+              final byId = {for (final category in categories) category.id: category};
+              return SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 90),
+                child: CategoryManagementGroups(
+                  key: ValueKey(widget.storeId),
+                  entries: categories.map((category) {
+                    final data = category.data() as Map<String, dynamic>;
+                    return CategoryManagementEntry(
+                      id: category.id,
+                      name: data['name']?.toString() ?? 'Sem nome',
+                      imageUrl: data['imageUrl'] as String? ?? '',
+                      parentId: data['parentCategoryId'],
                     );
-
-                    includedCategoryIds.add(
-                      candidate.id,
-                    );
-
-                    subcategoryIds.add(
-                      candidate.id,
-                    );
-
-                    parentNameByChildId[
-                        candidate.id] =
-                        rootName;
-                  }
-                }
-              }
-
-              // Documentos que nao sao raiz e tambem nao possuem
-              // uma raiz valida como pai permanecem visiveis.
-              //
-              // Exemplos:
-              // - pai inexistente
-              // - auto-parent
-              // - terceiro nivel
-              // - ciclo legado
-              // - valor de parentCategoryId invalido
-
-              for (final category
-                  in categories) {
-                if (!includedCategoryIds
-                    .contains(category.id)) {
-                  orderedCategories.add(
-                    category,
-                  );
-
-                  invalidParentIds.add(
-                    category.id,
-                  );
-                }
-              }
-
-              // ==============================================================
-              // LISTA
-              // ==============================================================
-
-              return ListView.builder(
-                padding:
-                const EdgeInsets
-                    .fromLTRB(
-                  12,
-                  8,
-                  12,
-                  90,
+                  }).toList(),
+                  canDelete: _canDelete,
+                  onEdit: (id) => _showCategoryDialog(category: byId[id]!),
+                  onDelete: _deleteCategory,
                 ),
-
-                itemCount:
-                orderedCategories.length,
-
-                itemBuilder: (
-                    context,
-                    index,
-                    ) {
-                  final categoryDoc =
-                  orderedCategories[index];
-
-                  final isSubcategory =
-                      subcategoryIds
-                          .contains(
-                    categoryDoc.id,
-                  );
-
-                  final hasInvalidParent =
-                      invalidParentIds
-                          .contains(
-                    categoryDoc.id,
-                  );
-
-                  final isNested =
-                      isSubcategory ||
-                      hasInvalidParent;
-
-                  final parentName =
-                      parentNameByChildId[
-                          categoryDoc.id];
-
-                  final categorySubtitle =
-                      hasInvalidParent
-                          ? 'Vínculo hierárquico inválido — edite para corrigir'
-                          : isSubcategory
-                              ? 'Subcategoria de ${parentName ?? 'Categoria principal'}'
-                              : null;
-
-                  final categoryData =
-                  categoryDoc.data()
-                  as Map<
-                      String,
-                      dynamic>;
-
-                  final categoryName =
-                      categoryData[
-                      'name']
-                          ?.toString() ??
-                          'Sem nome';
-
-                  final imageUrl =
-                  categoryData[
-                  'imageUrl']
-                  as String?;
-
-                  // ==========================================================
-                  // CARD
-                  // ==========================================================
-
-                  return Card(
-                    margin:
-                    EdgeInsets.only(
-                      left:
-                          isNested
-                              ? 28
-                              : 0,
-                      top: 6,
-                      bottom: 6,
-                    ),
-
-                    child:
-                    ListTile(
-                      // ======================================================
-                      // IMAGEM / ÍCONE
-                      // ======================================================
-
-                      leading:
-                      Container(
-                        width: 50,
-                        height: 50,
-
-                        decoration:
-                        BoxDecoration(
-                          color:
-                          Colors
-                              .indigo
-                              .shade50,
-
-                          borderRadius:
-                          BorderRadius
-                              .circular(
-                            10,
-                          ),
-
-                          image:
-                          imageUrl !=
-                              null &&
-                              imageUrl
-                                  .isNotEmpty
-                              ? DecorationImage(
-                            image:
-                            NetworkImage(
-                              imageUrl,
-                            ),
-
-                            fit:
-                            BoxFit.cover,
-                          )
-                              : null,
-                        ),
-
-                        child:
-                        imageUrl ==
-                            null ||
-                            imageUrl
-                                .isEmpty
-                            ? const Icon(
-                          Icons
-                              .category,
-                          color:
-                          Colors.indigo,
-                          size:
-                          24,
-                        )
-                            : null,
-                      ),
-
-                      // ======================================================
-                      // NOME
-                      // ======================================================
-
-                      title:
-                      Text(
-                        categoryName,
-
-                        style:
-                        const TextStyle(
-                          fontWeight:
-                          FontWeight
-                              .w500,
-                        ),
-                      ),
-
-                      subtitle:
-                      categorySubtitle ==
-                              null
-                          ? null
-                          : Text(
-                        categorySubtitle,
-                      ),
-                      // ======================================================
-                      // AÇÕES
-                      // ======================================================
-
-                      trailing:
-                      Row(
-                        mainAxisSize:
-                        MainAxisSize
-                            .min,
-
-                        children: [
-                          // ==================================================
-                          // EDITAR
-                          // ==================================================
-
-                          IconButton(
-                            icon:
-                            const Icon(
-                              Icons
-                                  .edit_outlined,
-                              color:
-                              Colors
-                                  .blueAccent,
-                            ),
-
-                            tooltip:
-                            'Editar Categoria',
-
-                            onPressed:
-                                () =>
-                                _showCategoryDialog(
-                                  category:
-                                  categoryDoc,
-                                ),
-                          ),
-
-                          // ==================================================
-                          // EXCLUIR
-                          // ==================================================
-
-                          if (_canDelete)
-                            IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline,
-                                color: Colors.redAccent,
-                              ),
-                              tooltip: 'Eliminar Categoria',
-                              onPressed: () =>
-                                  _deleteCategory(categoryDoc.id),
-                            ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
               );
             },
           ),

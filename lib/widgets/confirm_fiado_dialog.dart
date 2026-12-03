@@ -1,22 +1,23 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:store_connect/models/customer_model.dart';
 import 'package:store_connect/providers/cart_provider.dart';
 
-import '../screens/auth/auth_gate.dart';
+import '../providers/sales_provider.dart';
 
 class ConfirmFiadoDialog extends StatefulWidget {
   final String storeId;
   final Customer customer;
   final String notes;
+  final Future<bool> Function(DateTime dueDate,int installmentCount,Object reviewedRevision)? onConfirm;
 
   const ConfirmFiadoDialog({
     super.key,
     required this.storeId,
     required this.customer,
     required this.notes,
+    this.onConfirm,
   });
 
   @override
@@ -26,6 +27,13 @@ class ConfirmFiadoDialog extends StatefulWidget {
 class _ConfirmFiadoDialogState extends State<ConfirmFiadoDialog> {
   DateTime? _selectedDate;
   bool _isLoading = false;
+  Object? _reviewedCartRevision;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reviewedCartRevision ??= context.read<CartProvider>().revision;
+  }
 
   // Quantidade de parcelas escolhida
   int _numberOfInstallments = 1;
@@ -44,7 +52,7 @@ class _ConfirmFiadoDialogState extends State<ConfirmFiadoDialog> {
       firstDate: DateTime.now(),
       lastDate: DateTime(2101),
     ).then((pickedDate) {
-      if (pickedDate == null) return;
+      if (pickedDate == null || !mounted) return;
 
       setState(() {
         _selectedDate = pickedDate;
@@ -115,6 +123,10 @@ class _ConfirmFiadoDialogState extends State<ConfirmFiadoDialog> {
     final baseAmount =
     double.parse((totalAmount / _numberOfInstallments).toStringAsFixed(2));
 
+    if (baseAmount <= 0 || totalAmount-baseAmount*(_numberOfInstallments-1) < 0.005) {
+      setState(()=>_previewInstallments=[]);
+      return;
+    }
     final installments = <Map<String, dynamic>>[];
 
     double accumulatedAmount = 0;
@@ -150,176 +162,35 @@ class _ConfirmFiadoDialogState extends State<ConfirmFiadoDialog> {
   // --------------------------------------------------------------------------
   // ENVIA A VENDA
   //
-  // IMPORTANTE:
-  // Nesta ETAPA 3A ainda NÃO estamos gravando as parcelas no Firestore.
-  // A venda continua sendo salva exatamente como era antes.
+  // O provider persiste a identidade e solicita a transação no servidor.
+  // Resposta desconhecida permanece recuperável pelo carrinho, sem fallback.
   // --------------------------------------------------------------------------
 
   Future<void> _submitFiadoSale() async {
-    if (_selectedDate == null) return;
-
-    setState(() => _isLoading = true);
-
+    if (_selectedDate == null || _previewInstallments.isEmpty || _isLoading) return;
+    final cart=context.read<CartProvider>(), revision=context.read<CartProvider>().revision;
+    setState(()=>_isLoading=true);
     try {
-      // ----------------------------------------------------------------------
-      // TRAVA DE SEGURANÇA DA ASSINATURA
-      // ----------------------------------------------------------------------
-
-      final storeDoc = await FirebaseFirestore.instance
-          .collection('stores')
-          .doc(widget.storeId)
-          .get(const GetOptions(source: Source.server));
-
-      if (!storeDoc.exists) {
-        throw Exception("Loja não encontrada.");
+      if(!identical(revision,_reviewedCartRevision)) {
+        throw StateError('Carrinho alterado durante a revisão. Reabra o fiado para conferir os valores.');
       }
-
-      final storeData = storeDoc.data() as Map<String, dynamic>;
-      final status = storeData['subscriptionStatus'];
-
-      if (status != 'active' &&
-          status != 'trial' &&
-          status != 'overdue') {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                "Venda bloqueada! Sua assinatura está inativa ou expirada.",
-              ),
-              backgroundColor: Colors.red,
-              duration: Duration(seconds: 8),
-            ),
-          );
-
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(
-              builder: (ctx) => const AuthGate(),
-            ),
-                (route) => false,
-          );
-        }
-
-        return;
-      }
-
-      // ----------------------------------------------------------------------
-      // SALVAMENTO DA VENDA
-      //
-      // ATENÇÃO:
-      // Ainda usamos a estrutura antiga.
-      // A estrutura com "installments" será feita na próxima etapa.
-      // ----------------------------------------------------------------------
-
-      final cart = Provider.of<CartProvider>(
-        context,
-        listen: false,
-      );
-
-      final firestore = FirebaseFirestore.instance;
-
-      final batch = firestore.batch();
-
-      final saleDocRef = firestore
-          .collection('stores')
-          .doc(widget.storeId)
-          .collection('sales')
-          .doc();
-
-      batch.set(saleDocRef, {
-        'totalAmount': cart.totalAmount,
-        'products': cart.items.values
-            .map((item) => item.toMap())
-            .toList(),
-        'createdAt': Timestamp.now(),
-        'storeId': widget.storeId,
-        'notes': widget.notes,
-        'paymentMethod': 'A prazo',
-        'isPaid': false,
-
-        // Mantemos o campo antigo por compatibilidade
-        'dueDate': Timestamp.fromDate(_selectedDate!),
-
-        // ------------------------------------------------------------
-        // NOVA ESTRUTURA DE PARCELAMENTO - ETAPA 3B
-        // ------------------------------------------------------------
-        'installmentCount': _numberOfInstallments,
-
-        'installments': _previewInstallments.map((installment) {
-          return {
-            'number': installment['number'],
-            'amount': installment['amount'],
-            'paidAmount': 0.0,
-            'isPaid': false,
-            'dueDate': Timestamp.fromDate(
-              installment['dueDate'] as DateTime,
-            ),
-            'paidAt': null,
-          };
-        }).toList(),
-
-        'customerId': widget.customer.id,
-        'customerName': widget.customer.name,
-      });
-
-      // ----------------------------------------------------------------------
-      // ATUALIZA ESTOQUE
-      // ----------------------------------------------------------------------
-
-      for (final cartItem in cart.items.values) {
-        final productRef = firestore
-            .collection('stores')
-            .doc(widget.storeId)
-            .collection('products')
-            .doc(cartItem.productId);
-
-        batch.update(
-          productRef,
-          {
-            'quantidade': FieldValue.increment(-cartItem.quantity),
-          },
-        );
-      }
-
-      // ----------------------------------------------------------------------
-      // EXECUTA TUDO
-      // ----------------------------------------------------------------------
-
-      await batch.commit();
-
-      cart.clear();
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Venda a prazo concluída! Estoque atualizado.',
-            ),
-            backgroundColor: Colors.green,
-          ),
-        );
-
-        Navigator.of(context).pop(true);
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('ERRO: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
+      if(widget.onConfirm!=null){final ok=await widget.onConfirm!(_selectedDate!,_numberOfInstallments,revision);
+        if(ok&&mounted)Navigator.of(context).pop(true);return;}
+      final sales=context.read<SalesProvider>();
+      final result=await sales.addOrder(cartProducts:cart.items.values.toList(),total:cart.totalAmount,
+        customer:widget.customer,dueDate:_selectedDate!,notes:widget.notes,
+        installmentCount:_numberOfInstallments,expectedStoreId:widget.storeId);
+      if(!mounted)return;
+      if(result['status']!='confirmed')throw StateError('Venda não confirmada: ${result['reason']??result['status']}');
+      if(!cart.clearIfCurrent(revision))throw StateError('Venda confirmada. Carrinho atual preservado; consulte o fiado.');
+      await sales.acknowledgeDeferredSale(widget.storeId);
+      if(!mounted)return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Venda a prazo concluída. Saldo em aberto.')));
+      Navigator.of(context).pop(true);
+    } catch(e) {
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Fiado pendente ou recusado: $e. Use Consultar fiado.')));
+    } finally {if(mounted)setState(()=>_isLoading=false);}
   }
-
-  // --------------------------------------------------------------------------
-  // INTERFACE
-  // --------------------------------------------------------------------------
-
   @override
   Widget build(BuildContext context) {
     final cart = Provider.of<CartProvider>(
@@ -562,7 +433,7 @@ class _ConfirmFiadoDialogState extends State<ConfirmFiadoDialog> {
 
         ElevatedButton(
           onPressed:
-          (_selectedDate == null || _isLoading)
+          (_selectedDate == null || _previewInstallments.isEmpty || _isLoading)
               ? null
               : _submitFiadoSale,
           child: _isLoading

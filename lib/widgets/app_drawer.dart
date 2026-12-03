@@ -5,12 +5,14 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import 'package:store_connect/providers/user_role_provider.dart';
 import 'package:store_connect/screens/settings_screen.dart';
+import '../screens/finance/manual_cash_screen.dart';
 
 class AppDrawer extends StatelessWidget {
   final String storeId;
@@ -195,11 +197,20 @@ class AppDrawer extends StatelessWidget {
                                 'store_logos/$storeId/logo.jpg',
                               );
 
-                              await ref.putFile(
-                                File(
-                                  pickedImage.path,
-                                ),
-                              );
+                              if (kIsWeb) {
+                                await ref.putData(
+                                  await pickedImage.readAsBytes(),
+                                  SettableMetadata(
+                                    contentType: pickedImage.mimeType ?? 'image/jpeg',
+                                  ),
+                                );
+                              } else {
+                                await ref.putFile(
+                                  File(
+                                    pickedImage.path,
+                                  ),
+                                );
+                              }
 
                               final newUrl =
                               await ref
@@ -265,6 +276,12 @@ class AppDrawer extends StatelessWidget {
               // ======================================================
               // DASHBOARD
               // ======================================================
+
+              ListTile(leading: const Icon(Icons.account_balance_wallet_outlined),
+                title: const Text('Caixa'),onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManualCashScreen(storeId:storeId)));
+                }),
 
               if (roleProvider.canAccessSettings)
                 ListTile(

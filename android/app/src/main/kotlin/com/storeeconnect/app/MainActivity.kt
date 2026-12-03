@@ -1,6 +1,5 @@
 package com.storeeconnect.app
 
-import com.google.firebase.FirebaseOptions
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -13,14 +12,17 @@ class MainActivity: FlutterFragmentActivity() {
                 if (call.method != "read") {
                     result.notImplemented()
                 } else {
-                    val options = FirebaseOptions.fromResource(this)
-                    if (options == null) {
+                    // Google Services generates these resources for the selected flavor.
+                    // Dart verifies both IDs and the flavor before Firebase initialization.
+                    val projectId = getString(R.string.project_id)
+                    val appId = getString(R.string.google_app_id)
+                    if (projectId.isBlank() || appId.isBlank()) {
                         result.error("ENVIRONMENT", "Native Firebase configuration missing.", null)
                     } else {
                         result.success(mapOf(
                             "flavor" to BuildConfig.FLAVOR,
-                            "projectId" to options.projectId,
-                            "appId" to options.applicationId
+                            "projectId" to projectId,
+                            "appId" to appId
                         ))
                     }
                 }

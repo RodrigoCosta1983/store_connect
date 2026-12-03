@@ -263,6 +263,23 @@ class _AuthGateState extends State<AuthGate> {
 
             final storeId = userData?['storeId'] as String?;
 
+            if (userData?['accessStatus']?.toString().trim().toLowerCase() ==
+                'revoked') {
+              return Scaffold(
+                body: Center(child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Acesso revogado. Contate o administrador.'),
+                    TextButton(
+                      onPressed: () => (widget.auth ?? FirebaseAuth.instance)
+                          .signOut(),
+                      child: const Text('Sair'),
+                    ),
+                  ],
+                )),
+              );
+            }
+
             // ---------------------------------------------------------------------
             // USUÁRIO AINDA NÃO POSSUI LOJA
             // ---------------------------------------------------------------------
@@ -291,7 +308,7 @@ class _AuthGateState extends State<AuthGate> {
             // ---------------------------------------------------------------------
 
             return StreamBuilder<DocumentSnapshot>(
-              stream: FirebaseFirestore.instance
+              stream: (widget.firestore ?? FirebaseFirestore.instance)
                   .collection('stores')
                   .doc(storeId)
                   .snapshots(),

@@ -74,7 +74,7 @@ class CartItemWidget extends StatelessWidget {
       const <String, int>{},
     )
         : OfflineSalesRepository()
-        .watchReservedQuantitiesByProduct();
+        .watchReservedQuantitiesByProduct(storeId: storeId);
 
     final totalItem = cartItem.price * cartItem.quantity;
 
@@ -132,9 +132,7 @@ class CartItemWidget extends StatelessWidget {
             final hasReachedStockLimit =
                 cartItem.quantity >= safeEffectiveStock;
 
-            final stockLabel = safeEffectiveStock == 1
-                ? '1 unidade'
-                : '$safeEffectiveStock unidades';
+            final stockLabel = '$safeEffectiveStock';
 
             void showStockLimitMessage() {
               final messenger = ScaffoldMessenger.of(context);
@@ -169,66 +167,82 @@ class CartItemWidget extends StatelessWidget {
               child: Card(
                 margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
                 child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Theme.of(
-                        context,
-                      ).primaryColor.withValues(alpha: 0.5),
-                      child: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: FittedBox(
-                          child: Text(
-                            'R\$${cartItem.price.toStringAsFixed(2)}',
-                          ),
-                        ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(cartItem.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall,
                       ),
-                    ),
-                    title: Text(cartItem.name),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Total: R\$${totalItem.toStringAsFixed(2)}'),
-                        Text(
-                          'Disponível: $stockLabel',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: hasReachedStockLimit
-                                ? Colors.orange.shade800
-                                : Theme.of(context).textTheme.bodySmall?.color,
+                      const SizedBox(height: 2),
+                      Row(children: [
+                        CircleAvatar(
+                          radius: 18,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).primaryColor.withValues(alpha: 0.5),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: FittedBox(
+                              child: Text(
+                                'R\$${cartItem.price.toStringAsFixed(2)}',
+                              ),
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.remove_circle_outline),
-                          onPressed: () {
-                            cart.removeSingleItem(productId);
-                          },
-                        ),
-                        Text(
-                          '${cartItem.quantity}',
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                        IconButton(
-                          icon: Icon(
-                            Icons.add_circle_outline,
-                            color: hasReachedStockLimit ? Colors.grey : null,
-                          ),
-                          onPressed: () {
-                            if (hasReachedStockLimit) {
-                              showStockLimitMessage();
-                              return;
-                            }
+                        const SizedBox(width: 10),
+                        Expanded(child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text('Total: R\$${totalItem.toStringAsFixed(2)}'),
+                            ),
+                            Text(
+                              'Disponível: $stockLabel',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: hasReachedStockLimit
+                                    ? Colors.orange.shade800
+                                    : Theme.of(context).textTheme.bodySmall?.color,
+                              ),
+                            ),
+                          ],
+                        )),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.remove_circle_outline),
+                              onPressed: () {
+                                cart.removeSingleItem(productId);
+                              },
+                            ),
+                            Text(
+                              '${cartItem.quantity}',
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                            IconButton(
+                              icon: Icon(
+                                Icons.add_circle_outline,
+                                color: hasReachedStockLimit ? Colors.grey : null,
+                              ),
+                              onPressed: () {
+                                if (hasReachedStockLimit) {
+                                  showStockLimitMessage();
+                                  return;
+                                }
 
-                            cart.addItem(effectiveProduct);
-                          },
+                                cart.addItem(effectiveProduct);
+                              },
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ]),
+                    ],
                   ),
                 ),
               ),

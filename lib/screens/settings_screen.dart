@@ -58,6 +58,7 @@ import 'package:store_connect/screens/profile/profile_screen.dart';
 
 import 'employees/employees_screen.dart';
 import 'finance/invoices_screen.dart';
+import '../widgets/account_legal_links.dart';
 
 class SettingsScreen extends StatefulWidget {
   final String storeId;
@@ -1118,6 +1119,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               //
               // SOMENTE ADMIN.
               // =========================================================
+
+              const AccountLegalLinks(compact: false),
+              const Divider(),
 
               if (authProvider.isAdmin) ...[
                 ListTile(

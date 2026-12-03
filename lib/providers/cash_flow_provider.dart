@@ -1,129 +1,76 @@
-// ============================================================================
-// STORE&CONNECT - CASH FLOW PROVIDER
-// ============================================================================
-//
-// Arquivo:
-//   lib/providers/cash_flow_provider.dart
-//
-// OBJETIVO:
-//
-// Centralizar as operações do aplicativo relacionadas ao fluxo de caixa
-// da loja.
-//
-// RESPONSABILIDADES ATUAIS:
-//
-// • registrar lançamentos financeiros em:
-//     stores/{storeId}/cash_flow/{entryId}
-//
-// • criar entradas e saídas com os campos:
-//     - description
-//     - amount
-//     - type
-//     - createdAt
-//
-// • servir como ponto reutilizável para operações que precisam registrar
-//   movimentações financeiras, como recebimentos de vendas a prazo.
-//
-// MODELO ATUAL DO DOCUMENTO:
-//
-// {
-//   description: String,
-//   amount: double,
-//   type: 'Entrada' | 'Saída',
-//   createdAt: Timestamp
-// }
-//
-// SEGURANÇA - P7.8:
-//
-// A coleção cash_flow possui regra específica no Firestore.
-//
-// O aplicativo pode:
-//
-// • consultar lançamentos da própria loja;
-// • criar novos lançamentos dentro do formato permitido.
-//
-// O aplicativo NÃO pode:
-//
-// • editar um lançamento já criado;
-// • excluir fisicamente um lançamento.
-//
-// Portanto, os registros de cash_flow são tratados como APPEND-ONLY:
-// depois de gravados, permanecem imutáveis pelo cliente.
-//
-// IMPORTANTE:
-//
-// Neste estágio, a criação do lançamento ainda acontece diretamente pelo
-// Flutter porque fluxos atuais, como recebimento de dívida de cliente,
-// dependem dessa gravação.
-//
-// Mesmo assim, as Firestore Rules validam:
-//
-// • usuário pertence à mesma loja;
-// • somente os campos esperados podem ser enviados;
-// • todos os campos obrigatórios estão presentes;
-// • description deve ser String;
-// • amount deve ser numérico e maior que zero;
-// • type deve ser exclusivamente 'Entrada' ou 'Saída';
-// • createdAt deve ser Timestamp.
-//
-// EVOLUÇÃO FUTURA:
-//
-// A criação de movimentações financeiras deverá migrar gradualmente para
-// Cloud Functions, tornando o backend a autoridade definitiva do caixa.
-//
-// Quando isso acontecer:
-//
-// • o Flutter solicitará a operação ao backend;
-// • o backend validará a origem da movimentação;
-// • o backend criará o registro em cash_flow;
-// • as Firestore Rules poderão bloquear também o create direto pelo cliente.
-//
-// CUIDADOS DE MANUTENÇÃO:
-//
-// • Não adicionar métodos de update/delete direto em cash_flow.
-// • Não permitir valores negativos para representar saída;
-//   utilizar type = 'Saída' com amount positivo.
-// • Não alterar os nomes dos campos sem atualizar também as Firestore Rules.
-// • Não adicionar novos campos ao documento sem revisar o hasOnly() das Rules.
-// • Operações financeiras críticas devem, sempre que possível, evoluir para
-//   execução transacional no backend.
-// • O futuro cancelamento de venda não deve apagar lançamentos antigos;
-//   deverá gerar movimentações compensatórias e manter o histórico.
-//
-// ============================================================================
-
+import '../services/protected_web_operations.dart';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/commercial_operation_service.dart';
+import '../services/hml_pilot_checkout.dart';
 
 class CashFlowProvider with ChangeNotifier {
-  // Seus outros métodos e variáveis do provider ficam aqui...
-
-  // --- ADICIONE ESTE MÉTODO COMPLETO ---
-  Future<void> addCashFlowEntry({
-    required String description,
-    required double amount,
-    required String type, // Será 'Entrada' ou 'Saída'
-    required String storeId,
-  }) async {
+  final CommercialOperationService? operations;
+  CashFlowProvider({this.operations});
+  // HML Web only: observe the existing permanent pilot marker before any legacy
+  // financial command. Errors fail closed; PROD and Android remain unchanged.
+  Future<void> _requireLegacyCashAllowed(String storeId, bool Function() current) async {
+    if (!current()) throw StateError('Sessão comercial substituída.');
+    final router = await HmlPilotCheckout.open(storeId);
+    if (router == null) return;
     try {
-      await FirebaseFirestore.instance
-          .collection('stores')
-          .doc(storeId)
-          .collection('cash_flow')
-          .add({
-        'description': description,
-        'amount': amount,
-        'type': type,
-        'createdAt': Timestamp.now(),
-      });
-
-      // Opcional: notificar ouvintes se você tiver uma tela que mostra o fluxo de caixa em tempo real.
-      // notifyListeners();
-
-    } catch (error) {
-      print('Erro ao adicionar entrada no fluxo de caixa: $error');
-      // Lançar o erro novamente para que a função que chamou saiba que algo deu errado
-      throw error;
+      if (await router.protected()) {
+        throw StateError('Caixa manual indisponível nesta loja protegida.');
+      }
+    } finally {
+      await router.close();
     }
+    if (!current()) throw StateError('Sessão comercial substituída.');
   }
+
+  CommercialOperationService _guardedOperations(CommercialOperationService service,
+      Map<String, dynamic> scope, bool Function() current) => CommercialOperationService(
+    store: service.store,
+    call: (endpoint, command) async {
+      // A lookup may return not-recorded after protection changed. Recheck at
+      // each transport boundary, preserving the original service and its slot.
+      await _requireLegacyCashAllowed(scope['storeId'] as String, current);
+      if (!current()) throw StateError('Sessão comercial substituída.');
+      return service.call(endpoint, command);
+    },
+  );
+
+  Future<Map<String,dynamic>> addCashFlowEntry({required String description,required double amount,
+    required String type,required String storeId,String category='Outros',DateTime? occurredAt}) async {
+    if(!amount.isFinite || amount<=0 || amount>1000000000 ||
+      (amount*100-(amount*100).round()).abs()>0.00001 || !{'Entrada','Saída'}.contains(type) ||
+      description.trim().isEmpty || description.length>2048 || category.trim().isEmpty || category.length>120 ||
+      occurredAt!=null && (occurredAt.year<2000 || occurredAt.year>2101)) {
+      throw ArgumentError('Revise valor, tipo, categoria e motivo.');
+    }
+    final result=await withCommercialOperationSession(storeId:storeId,service:operations,
+      action:(service,scope,current) async {
+        final protected=await ProtectedWebOperations().run(storeId,'cash',
+          expectedScope:scope,isCurrent:current,fields:{'schemaVersion':1,
+            'amountCents':(amount*100).round(),'type':type,'category':category.trim(),
+            'reason':description.trim(),'occurredAtMs':(occurredAt??DateTime.now()).millisecondsSinceEpoch});
+        if(protected!=null)return protected;
+        await _requireLegacyCashAllowed(scope['storeId'] as String, current);
+        return _guardedOperations(service, scope, current).execute(operation:CommercialOperation.manualCash,
+        scope:scope,isCurrent:current,intent:{'amountCents':(amount*100).round(),'type':type,
+          'category':category.trim(),'reason':description.trim(),if(occurredAt!=null)'occurredAtMs':occurredAt.millisecondsSinceEpoch});
+      });
+    if(result['status']!='confirmed')throw StateError('Movimentação não confirmada: ${result['status']}');
+    notifyListeners();return result;
+  }
+  Future<Map<String,dynamic>> recover(String storeId) => withCommercialOperationSession(
+    storeId:storeId,service:operations,action:(service,scope,current) async {
+      final protected=await ProtectedWebOperations().run(storeId,'cash',
+        expectedScope:scope,isCurrent:current,recoverOnly:true);
+      if(protected!=null)return protected;
+      // The existing recoverOnly implementation can send a frozen command after
+      // not-recorded. Never invoke that legacy path for a protected store.
+      await _requireLegacyCashAllowed(scope['storeId'] as String, current);
+      return _guardedOperations(service, scope, current).execute(operation:CommercialOperation.manualCash,
+        scope:scope,isCurrent:current,recoverOnly:true);
+    });
+  Future<void> beginNew(String storeId) => withCommercialOperationSession(storeId:storeId,service:operations,
+    action:(service,scope,current) async {
+      if(await ProtectedWebOperations().acknowledge(storeId,'cash',isCurrent:current))return;
+      return service.acknowledge(CommercialOperation.manualCash,scope,current);
+    });
 }

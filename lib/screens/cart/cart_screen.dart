@@ -62,12 +62,17 @@
 // ============================================================================
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:provider/provider.dart';
 
 import 'package:store_connect/widgets/payment_options_sheet.dart';
 
 import '../../models/customer_model.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/sales_provider.dart';
+import '../../services/android_checkout_cart.dart';
+import '../../widgets/variant_sale_widgets.dart';
+import '../../services/sale_mutation_ledger.dart';
 import '../../widgets/cart_item_widget.dart';
 import '../../widgets/warning_banner.dart';
 
@@ -81,10 +86,14 @@ class CartScreen extends StatefulWidget {
   static const routeName = '/cart';
 
   final String storeId;
+  final AndroidCheckoutCart? localV2Checkout;
+  final VariantSaleFactory? variantSaleFactory;
 
   const CartScreen({
     super.key,
     required this.storeId,
+    this.localV2Checkout,
+    this.variantSaleFactory,
   });
 
   @override
@@ -93,6 +102,80 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
+  Object _localQueryGeneration = Object();
+  bool _localQueryBusy = false;
+  bool _fiadoQueryBusy = false;
+
+  Future<void> _queryFiado() async {
+    if(_fiadoQueryBusy)return;
+    final sales=context.read<SalesProvider>(),storeId=widget.storeId;
+    setState(()=>_fiadoQueryBusy=true);
+    try {
+      final result=await sales.recoverDeferredSale(storeId);
+      if(!mounted || widget.storeId!=storeId)return;
+      final close=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
+        title:const Text('Resultado do fiado'),
+        content:Text('${result['status']} — ${result['saleId']??result['requestId']}\n'
+          'O carrinho atual foi preservado. Revise antes de outra venda.'),
+        actions:[TextButton(onPressed:()=>Navigator.of(ctx).pop(false),child:const Text('Manter referência')),
+          if({'confirmed','rejected'}.contains(result['status']))TextButton(
+            onPressed:()=>Navigator.of(ctx).pop(true),child:const Text('Encerrar resultado'))]));
+      if(close==true)await sales.acknowledgeDeferredSale(storeId);
+    } catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
+    finally{if(mounted)setState(()=>_fiadoQueryBusy=false);}
+  }
+
+  @override
+  void didUpdateWidget(covariant CartScreen oldWidget) {
+    _localQueryGeneration = Object();
+    super.didUpdateWidget(oldWidget);
+  }
+
+  Future<void> _queryLocalIntention() async {
+    final local = widget.localV2Checkout;
+    if (local == null || _localQueryBusy) return;
+    final storeId = widget.storeId;
+    final generation = _localQueryGeneration;
+    setState(() => _localQueryBusy = true);
+    try {
+      final binding = await local.origin.authorize();
+      final result = await local.recoverActive(storeId);
+      if (!mounted || !identical(generation, _localQueryGeneration) ||
+          !identical(widget.localV2Checkout, local) || !local.origin.isCurrent(binding)) {
+        return;
+      }
+      final status = result == null ? 'Nenhuma venda pendente neste contexto.' : switch (result.attempt.state) {
+        SaleAttemptState.confirmed => 'Venda confirmada: ${result.attempt.requestId}.',
+        SaleAttemptState.rejected => 'Venda rejeitada. Intencao preservada para revisao.',
+        SaleAttemptState.identityConflict => 'Identidade divergente. Revise a venda original.',
+        SaleAttemptState.persisted => 'Intencao preparada, ainda sem confirmacao.',
+        _ => 'Resultado desconhecido. A intencao original foi preservada.',
+      };
+      await showDialog<void>(context: context, builder: (dialog) => AlertDialog(
+        title: const Text('Venda pendente'), content: Text('$status\nO carrinho atual foi preservado. Revise os itens antes de iniciar outra compra.'),
+        actions: [
+          if (result != null && [SaleAttemptState.confirmed, SaleAttemptState.rejected].contains(result.attempt.state))
+            TextButton(onPressed: () async {
+              try {
+                await local.acknowledgeRecovered(result);
+                if (dialog.mounted) {Navigator.of(dialog).pop();}
+              } catch (_) {
+                if (dialog.mounted) {
+                  ScaffoldMessenger.of(dialog).showSnackBar(const SnackBar(
+                    content: Text('Revisao indisponivel. Intencao preservada.')));
+                }
+              }
+            }, child: const Text('Reconhecer resultado e encerrar intencao')),
+          TextButton(onPressed: () => Navigator.of(dialog).pop(), child: const Text('Fechar'))]));
+    } catch (_) {
+      if (mounted && identical(generation, _localQueryGeneration)) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Consulta indisponivel. Nenhuma nova venda foi enviada.')));
+      }
+    } finally {
+      if (mounted) setState(() => _localQueryBusy = false);
+    }
+  }
   // ==========================================================================
   // OBSERVAÇÕES DA VENDA
   // ==========================================================================
@@ -160,6 +243,13 @@ class _CartScreenState extends State<CartScreen> {
       // ======================================================================
 
       appBar: AppBar(
+        actions: [IconButton(tooltip: 'Consultar venda pendente', icon: const Icon(Icons.history),
+          onPressed: () => showModalBottomSheet(context: context, isScrollControlled: true,
+            builder: (_) => PaymentOptionsSheet(storeId: widget.storeId, notes: '', variantRecovery: true, variantSaleFactory: widget.variantSaleFactory))),
+          IconButton(tooltip:'Consultar fiado',icon:const Icon(Icons.receipt_long),
+          onPressed:_fiadoQueryBusy?null:_queryFiado),if (widget.localV2Checkout != null) IconButton(
+          tooltip: 'Consultar venda pendente', icon: const Icon(Icons.history),
+          onPressed: _localQueryBusy ? null : _queryLocalIntention)],
         title:
         const Text(
           'Seu Carrinho',
@@ -261,11 +351,16 @@ class _CartScreenState extends State<CartScreen> {
 
                           final result =
                           await showModalBottomSheet(
+                            isScrollControlled: true,
+                            isDismissible: kIsWeb || cart.hasVariants,
+                            enableDrag: kIsWeb || cart.hasVariants,
                             context:
                             context,
 
                             builder: (ctx) {
                               return PaymentOptionsSheet(
+                                variantSaleFactory:widget.variantSaleFactory,
+                                localV2Checkout: widget.localV2Checkout,
                                 storeId:
                                 widget.storeId,
 
@@ -405,13 +500,17 @@ class _CartScreenState extends State<CartScreen> {
                       ctx,
                       i,
                       ) {
+                    if (i >= cart.simpleItemCount) {
+                      final line = cart.variantItems[i - cart.simpleItemCount];
+                      return VariantCartLineWidget(key: ValueKey(line.choice.key), line: line);
+                    }
                     final cartItem =
-                    cart.items
+                    cart.simpleItems
                         .values
                         .toList()[i];
 
                     final productId =
-                    cart.items
+                    cart.simpleItems
                         .keys
                         .toList()[i];
 

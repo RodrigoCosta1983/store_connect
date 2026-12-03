@@ -1,6 +1,8 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
+import 'package:firebase_core/firebase_core.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -22,6 +24,12 @@ import 'package:store_connect/themes/app_theme.dart';
 import 'package:store_connect/services/navigation_service.dart';
 import 'firebase/app_environment.dart';
 import 'firebase/firebase_bootstrap.dart';
+import 'firebase/app_check_policy.dart';
+import 'firebase/web_app_check_policy.dart';
+import 'firebase/web_app_check_cache_stub.dart'
+    if (dart.library.js_interop) 'firebase/web_app_check_cache_web.dart';
+import 'firebase/commercial_checkout_bundle.dart';
+import 'services/android_checkout_cart.dart';
 
 const bool _useFirebaseEmulators = bool.fromEnvironment(
   'USE_FIREBASE_EMULATORS',
@@ -51,29 +59,46 @@ Future<void> _connectFirebaseEmulators() async {
 }
 Future<void> bootstrap(AppEnvironment environment) async {
   WidgetsFlutterBinding.ensureInitialized();
+  final webProvider = webAppCheckProvider(
+    web: kIsWeb,
+    debugBuild: kDebugMode,
+    debugRequested: const bool.fromEnvironment('WEB_APPCHECK_DEBUG', defaultValue: false),
+    uri: Uri.base,
+    siteKey: const String.fromEnvironment('WEB_APPCHECK_SITE_KEY',
+      defaultValue: String.fromEnvironment('F10_WEB_APPCHECK_SITE_KEY')),
+    enterprise: true,
+  );
+  if (kIsWeb) resetWebAppCheckProviderCache();
   await initializeEnvironmentFirebase(environment);
   await _connectFirebaseEmulators();
-  // 2. ATIVAÇÃO DO APP CHECK (MODO DEBUG) 🛡️
-  // Isso resolve o erro "No AppCheckProvider installed"
+  // Debug USB requires a separately registered debug token. Play releases use
+  // Play Integrity and must be configured with the Play app-signing certificate.
   try {
     await FirebaseAppCheck.instance.activate(
-      // Define o provedor como DEBUG para testes no Android
-      androidProvider: AndroidProvider.debug,
+      providerAndroid: androidAppCheckProvider(debugBuild: kDebugMode,
+        environment: environment, flavor: appFlavor,
+        projectId: Firebase.app().options.projectId,
+        hmlDebugRequested: const bool.fromEnvironment('HML_APPCHECK_DEBUG')),
 
       // Se fosse usar no iOS simulador:
-      appleProvider: AppleProvider.debug,
-      webProvider: ReCaptchaV3Provider('debug'),
+      providerApple: const AppleDebugProvider(),
+      providerWeb: webProvider,
     );
-    debugPrint('✅ App Check ativado: AndroidProvider.debug');
-  } catch (e) {
-    debugPrint('⚠️ Erro App Check: $e');
+    if (kIsWeb) await FirebaseAppCheck.instance.setTokenAutoRefreshEnabled(true);
+    debugPrint('App Check inicializado.');
+  } catch (_) {
+    // Never expose a debug token or SDK exception details in application logs.
+    throw StateError('App Check initialization rejected.');
   }
 
-  runApp(const MyApp());
+  const commercialV2 = bool.fromEnvironment('COMMERCIAL_CHECKOUT_V2', defaultValue: false);
+  final checkout = commercialV2 ? await CommercialCheckoutBundle.open(environment) : null;
+  runApp(MyApp(checkout: checkout));
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  final CommercialCheckoutBundle? checkout;
+  const MyApp({super.key, this.checkout});
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -106,6 +131,7 @@ class _MyAppState extends State<MyApp> {
   @override
   void dispose() {
     _authSubscription?.cancel();
+    widget.checkout?.close();
     super.dispose();
   }
 
@@ -131,6 +157,7 @@ class _MyAppState extends State<MyApp> {
       ChangeNotifierProvider(create: (ctx) => UserRoleProvider()),
       ChangeNotifierProvider(create: (ctx) => ThemeProvider()),
       ChangeNotifierProvider(create: (ctx) => CartProvider()),
+      Provider<AndroidCheckoutCart?>.value(value: widget.checkout?.checkout),
       ChangeNotifierProvider(create: (ctx) => CashFlowProvider()),
       ChangeNotifierProvider(create: (ctx) => SalesProvider()),
     ];
@@ -146,6 +173,9 @@ class _MyAppState extends State<MyApp> {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: themeProvider.themeMode,
+            builder: (context, child) => AppConfiguration.environment == AppEnvironment.hml
+                ? Banner(message: 'HML • SANDBOX', location: BannerLocation.topEnd, color: Colors.deepOrange, child: child ?? const SizedBox.shrink())
+                : child ?? const SizedBox.shrink(),
             home: const AuthGate(),
           );
         },

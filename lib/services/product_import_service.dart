@@ -1,3 +1,4 @@
+import 'simple_product_callable.dart';
 // ============================================================================
 // ARQUIVO: product_import_service.dart
 // ============================================================================
@@ -716,10 +717,7 @@ class ProductImportService {
       // Nenhum produto e gravado diretamente no Firestore.
       // ========================================================================
 
-      final callable = _functions.httpsCallable(
-        'createProduct',
-        options: HttpsCallableOptions(timeout: const Duration(seconds: 30)),
-      );
+
 
       for (final product in analysis.newProducts) {
         final categoryName = product.category.trim();
@@ -800,19 +798,15 @@ class ProductImportService {
           () => _firestore.collection('_clientRequestIds').doc().id,
         );
 
-        final response = await callable.call(<String, dynamic>{
+        final response = await callSimpleProduct('createProduct',<String, dynamic>{
           'requestId': requestId,
 
           'product': createProductData,
 
           'categoryIds': categoryIds,
-        });
+        },functions:_functions);
 
-        final responseRaw = response.data;
-
-        if (responseRaw is! Map) {
-          throw StateError('Resposta invalida ao criar produto importado.');
-        }
+        final responseRaw = response;
 
         final responseData = Map<String, dynamic>.from(responseRaw);
 

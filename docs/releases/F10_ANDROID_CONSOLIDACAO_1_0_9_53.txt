@@ -1,0 +1,22 @@
+STORE&CONNECT — F10 ANDROID — CONSOLIDACAO DO ORIGINAL
+
+Branch: feat/f10-android-1.0.9-53. Referencia homologada: checkpoint 4c241cb.
+Foram incorporados seletivamente 24 arquivos Dart diferentes e20 novos. Os200 arquivos Dart finais de lib/ correspondem ao checkpoint aprovado, normalizados somente os finais de linha. Nenhuma logica comercial adicional foi criada nesta consolidacao.
+Produtos/variantes/fotos/heranca, catalogo e estoque informativo, checkout unificado, pagamentos, cupons e apresentacao reutilizam a candidata homologada. Nao foram incorporados backend candidato, alteracoes de outras frentes ou vendas offline com variantes.
+
+CONFIGURACAO
+Flutter3.32.6/Dart3.8.1; Gradle8.12; AGP8.7.3; Kotlin2.1.0; JDK21; min24/target36; NDK27.0.12077973. pubspec.lock aprovado inalterado; versao1.0.9+53.
+Configuracao Firebase e assinatura relativa originais mantidas. Chaves/senhas nao foram copiadas para a candidata ou Git.
+Abra C:/Users/rodri/Projetos/store_connect no Android Studio. A configuracao Gradle compartilhada F10 PROD - AAB 1.0.9 (53), em .run/, usa android como projeto, :app:bundleProdRelease, target lib/main_prod.dart e F10_ANDROID_ONLINE_CANDIDATE=true.
+O SDK Dart da IDE ja apontava para flutter_3.32.6 e foi preservado. O Gradle da IDE foi vinculado ao JDK21 local. Reabra/recarregue o projeto para ler a configuracao; a IDE nao foi fechada automaticamente nem teve preferencias globais alteradas.
+settings.gradle.kts recusa Flutter/Dart diferentes e pubspec.lock divergente do aprovado antes de carregar o plugin Flutter. Esse guard impede compilar com deriva; nao altera politicas do Windows nem substitui a verificacao das preferencias da IDE. Nao aceite migracoes/atualizacoes automaticas.
+
+RECUPERACAO E OUTROS TRABALHOS
+Backup privado local separado: historico/referencias Git; indice original; patches staged e unstaged;830 arquivos nao rastreados;32 arquivos existentes de escopo/configuracao local afetavel. Arquivos ignorados relevantes da IDE/local.properties incluidos. Chave oficial ficou intacta no Windows.
+As alteracoes de outras frentes permanecem no working tree e no indice original, sem inclusao indiscriminada neste checkpoint. A branch F7 anterior nao foi avancada ou apagada. Nenhum reset, clean, stash ou descarte foi executado.
+O backup e privado e nao faz parte deste repositorio nem sera enviado por push.
+
+VERIFICACAO
+Correspondencia de conteudo com4c241cb e preservacao dos arquivos de outras frentes verificadas. Analise estatica de lib/:0 erros,15 warnings e161 infos. Os avisos pertencem ao conteudo aprovado; nao foi feita limpeza/refatoracao para remove-los. A analise retorna2 por warnings, nao por erros. A primeira chamada recusou apenas uma opcao de CLI antes de analisar; a chamada correta ficou registrada separadamente.
+Nao foram repetidos testes comerciais; nao houve build, deploy, push, mudanca PROD/HML, instalacao Linux, alteracao de politica de seguranca ou acesso a aparelhos/dados protegidos.
+Este checkpoint consolida fonte e configuracao. Nao afirma que o Windows autorizara os compiladores nem que um novo AAB foi gerado ou validado.
