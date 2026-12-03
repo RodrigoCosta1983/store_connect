@@ -1,0 +1,10 @@
+STORE&CONNECT - PENDENCIAS F10 ANDROID PARA HML - 03/12/2026
+Status: REGISTRADAS, NAO IMPLEMENTADAS.
+Origem: solicitacao do proprietario apos homologacao comercial CONECT_FARMA Android1.0.9(53),16 itens aprovados.
+- Otimização da abertura da gestão de variantes.
+- Otimização da seleção de variantes na venda.
+- Otimização da abertura do pagamento e confirmação da venda.
+- Mensagens de erro amigáveis, sem exposição de stack trace.
+- Padronização da apresentação dos valores monetários.
+Ambiente de desenvolvimento/homologacao futuro: HML, reutilizando PROD como base funcional. Nao alterar a logica comercial homologada, isolamento, Auth/App Check, idempotencia, atomicidade, estoques ou protecoes de operacoes pendentes.
+Esta lista nao autoriza implementacao, build, deploy ou novos testes na etapa de habilitacao AMINAH. Nenhuma melhoria foi investigada ou implementada nesta execucao.

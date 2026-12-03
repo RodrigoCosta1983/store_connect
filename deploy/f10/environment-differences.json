@@ -1,0 +1,17 @@
+{
+  "differentPaths": [
+    "index.js",
+    "pilot/firestoreBootstrap.js",
+    "pilot/pharmacyProductionTarget.js",
+    "products/f10Admission.js",
+    "products/f10UnifiedSalesAdmission.js",
+    "products/f10VariantSalesAdmission.js"
+  ],
+  "prodOnly": [],
+  "hmlOnly": [],
+  "notes": [
+    "PROD contains the validated registered-AppId F10 boundary. Pilot endpoints remain Web-only.",
+    "HML has explicit bootstrap and fixture-store opt-in guards; do not substitute them into PROD.",
+    "Runtime records, Rules and operator/admission registries are environment-specific. No credentials or operator records are included."
+  ]
+}

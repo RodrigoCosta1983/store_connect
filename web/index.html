@@ -19,27 +19,6 @@
     <link rel="manifest" href="manifest.json">
 </head>
 <body>
-<script>
-    // Estes comandos entre chaves {{ }} são usados pelo Flutter na hora do build
-    {{flutter_js}}
-    {{flutter_build_config}}
-
-    _flutter.loader.load({
-      onEntrypointLoaded: async function(engineInitializer) {
-
-        // 1. DETECÇÃO: Verifica se é iPhone, iPad ou iPod
-        let isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
-        // 2. INICIALIZAÇÃO HÍBRIDA:
-        // Se for iOS -> Usa "html" (evita tela branca)
-        // Se for Android/PC -> Usa "auto" (mantém a qualidade máxima que você gostou)
-        const appRunner = await engineInitializer.initializeEngine({
-          renderer: isIos ? "html" : "auto"
-        });
-
-        await appRunner.runApp();
-      }
-    });
-</script>
+<script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

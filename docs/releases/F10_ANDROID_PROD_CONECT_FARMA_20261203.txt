@@ -1,0 +1,48 @@
+STORE&CONNECT - F10 ANDROID PROD CONECT_FARMA - CONCLUIDO
+Data local: 03/12/2026 08:24:49 America/Sao_Paulo.
+Projeto: store-connect-app. Regiao: us-central1.
+
+RESULTADO EFETIVO
+CONECT_FARMA (MKbZSI6ncHYZAEmFvCv9): F10 Android online HABILITADO, admissao epoch4, contrato f10-android-online-1. Authorizer existente confirmou o binding em transacao SOMENTE LEITURA.
+AMINAH (yeq1EoG6PNUseAEojwa8): Android NAO HABILITADO, campo androidOnline permanece ausente. Nenhuma admissao dessa loja foi alterada.
+Web ambas lojas: authorizers existentes confirmaram unified epoch3; conteudo integral dos controles Web anteriores preservado. Catalog epoch1, variantSales epoch2, unified epoch3 e writer epoch1 permanecem intactos.
+
+DEZ FUNCTIONS PUBLICADAS E ACTIVE
+- getF10CapabilitiesV1: ACTIVE, revisao getf10capabilitiesv1-00008-fum
+- registerVariantProductV1: ACTIVE, revisao registervariantproductv1-00006-sej
+- getVariantProductRegistrationResultV1: ACTIVE, revisao getvariantproductregistrationresultv1-00005-daq
+- listRegisteredProductVariantsV1: ACTIVE, revisao listregisteredproductvariantsv1-00004-gox
+- manageVariantProductV1: ACTIVE, revisao managevariantproductv1-00005-xaw
+- getVariantProductManagementStateV1: ACTIVE, revisao getvariantproductmanagementstatev1-00005-duj
+- getVariantProductManagementResultV1: ACTIVE, revisao getvariantproductmanagementresultv1-00004-dug
+- getVariantSaleChoicesV1: ACTIVE, revisao getvariantsalechoicesv1-00007-ces
+- confirmVariantSaleV1: ACTIVE, revisao confirmvariantsalev1-00007-baw
+- getVariantSaleResultV1: ACTIVE, revisao getvariantsaleresultv1-00005-xun
+Em cada publicacao foram conferidos estado ACTIVE, revisao, bytes do fonte remoto por SHA-256 e configuracoes preservadas. Ao final, as dez revisoes/gates foram relidas e confirmadas. Nenhum outro entrypoint foi publicado.
+Pacote aprovado: storeconnect-f10-android-prod-prepared-20261203.zip.
+SHA-256 de todas as fontes publicadas: 68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688
+Nenhuma alteracao do pacote aprovado ou reconstrucao de APK/AAB.
+
+GATES E CONFIGURACOES
+Nas dez Functions: F10_ANDROID_ONLINE_WRITES=enabled; F10_ANDROID_ONLINE_RELEASE_SHA256=68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688.
+F10_PILOT_WRITES=disabled e F10_INDEPENDENT_WRITES=disabled nas dez Functions. Nao foi ativado F10_ANDROID_HML_CANDIDATE em PROD.
+Aplicadas somente as inclusoes de variaveis previstas no RUNTIME_PATCH_PLAN.json, mantendo todos os valores F10 existentes e os hashes/bindings catalogo, Rules, variantSales, unified/Web. Preservadas demais variaveis, service account, ingress, memoria, timeout, escala e demais configuracoes existentes.
+Mascara de atualizacao remota: buildConfig.source + serviceConfig.environmentVariables. Sem alteracoes de Rules ou IAM. Ruleset ativo foi conferido antes e depois e permaneceu o mesmo.
+
+TRANSICAO ADMINISTRATIVA NOMINAL
+Executado UMA vez o comando previamente preparado via products/f10AndroidOnlineAdmission.transition, com operador existente verificado. expectedAndroidEpoch0, expectedUnifiedEpoch3, maxAttempts1; resultado enabled/epoch4, sem replay.
+RequestId: android-farma-prod-20261203-b0c391f4-1c17-4c08-9c70-ac6b7cee75d4
+Audit: f10AdmissionAudit/8ea684faa1a7e45355a8728e559d3e35aceca343cee51fadaca5fdee030061e9
+Criado somente variantSales.unified.androidOnline em f10Admission/MKbZSI6ncHYZAEmFvCv9 e o documento de auditoria correspondente. Sem mudanca em writer mode/epoch ou contratos Web. O comando nao foi regenerado, reenviado ou adaptado para passar em pre-condicoes.
+Estado Android vinculado ao AppId oficial1:294766590074:android:f993b08bb3f300b2afe3c3, applicationId com.storeeconnect.app, parent unified3/writer1 e SHA do backend aprovado. Timestamp e autoria preenchidos pela transacao real, sem flags artificiais.
+
+VERIFICACOES DO CICLO
+Pre-condicoes: SHA do ZIP, arquivos preparados, dez revisoes/updateTimes/configuracoes/source, quatro controles de lojas, registro do operador, ausencia do audit ID, Ruleset e elegibilidade comercial da CONECT_FARMA.
+Depois das dez Functions ACTIVE: controles Web comparados antes da admissao; depois da transicao, o controle CONECT_FARMA foi comparado removendo somente o novo campo Android, resultando exatamente no conteudo anterior. Controles AMINAH e ambos writer admissions permaneceram com mesmos campos e updateTimes.
+Confirmados por leitura o audit real, Android authorize(epoch4) e Web authorize(epoch3) de ambas lojas. Essas sao verificacoes dos controles de admissao, nao testes de venda ou repeticao das suites comerciais/19 testes locais.
+
+PRESERVACAO E LIMITES
+Nao houve retry ou rollback. Nenhuma alteracao de Flutter, Hosting, Rules, IAM, Functions fora das dez listadas, produtos, vendas, precos, estoques, financeiro, dados locais, filas ou operacoes pendentes. Nenhuma instalacao, acesso a dispositivos ou venda de teste. As duas tentativas protegidas no Samsung nao foram acessadas ou modificadas.
+Nao houve novo APK/AAB nem publicacao Play nesta etapa. A versao Android1.0.9(53) ja publicada pelo proprietario foi mantida. O indice staged e os demais trabalhos locais foram preservados; sem push.
+Homologacao funcional manual no Motorola: NAO EXECUTADA pelo agente; etapa tecnica encerrada e pronta para o proprietario. A habilitacao tecnica nao e declarada como aprovacao de vendas/impressoes fisicas ainda nao realizadas.
+Evidencias: PREFLIGHT_PASS.json, DEPLOY_COMPLETE.json, PRE_ADMISSION_PASS.json, ADMISSION_TRANSITION_RESULT.json e FINAL_RESULT.json. Snapshots integrais de controles/revisoes/audit ficam privados em private/, sem credenciais e sem publicacao.

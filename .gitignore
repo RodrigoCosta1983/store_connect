@@ -69,3 +69,29 @@ test_emulator/**/chrome-profile/
 test_emulator/**/fixture.private.json
 test_emulator/**/*-dom.private.txt
 test_emulator/**/root-snapshot.json
+
+# Private release artifacts, local databases and recovery data (F10)
+*.aab
+*.apk
+*.apks
+*.idsig
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm
+/release-private/
+/releases/android/
+/.local-preservation/
+/deploy/f10/tests/results/
+/STORECONNECT_CONSOLIDACAO_GITHUB_F10_20261203.txt
+
+# Additional private key and database extensions
+*.p12
+*.pfx
+*.pem
+*.key
+*.db
+*.sqlite3-wal
+*.sqlite3-shm

@@ -1,0 +1,100 @@
+{
+  "project": "store-connect-app",
+  "backendSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+  "functions": [
+    {
+      "name": "getF10CapabilitiesV1",
+      "revision": "getf10capabilitiesv1-00008-fum",
+      "updateTime": "2026-12-03T11:14:35.530173302Z",
+      "publishedSourceSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "registerVariantProductV1",
+      "revision": "registervariantproductv1-00006-sej",
+      "updateTime": "2026-12-03T11:15:36.827733030Z",
+      "publishedSourceSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "getVariantProductRegistrationResultV1",
+      "revision": "getvariantproductregistrationresultv1-00005-daq",
+      "updateTime": "2026-12-03T11:16:34.999758781Z",
+      "publishedSourceSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "listRegisteredProductVariantsV1",
+      "revision": "listregisteredproductvariantsv1-00004-gox",
+      "updateTime": "2026-12-03T11:17:32.300594353Z",
+      "publishedSourceSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "manageVariantProductV1",
+      "revision": "managevariantproductv1-00005-xaw",
+      "updateTime": "2026-12-03T11:18:36.815158187Z",
+      "publishedSourceSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "getVariantProductManagementStateV1",
+      "revision": "getvariantproductmanagementstatev1-00005-duj",
+      "updateTime": "2026-12-03T11:19:45.483143583Z",
+      "publishedSourceSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "getVariantProductManagementResultV1",
+      "revision": "getvariantproductmanagementresultv1-00004-dug",
+      "updateTime": "2026-12-03T11:20:43.868072315Z",
+      "publishedSourceSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "getVariantSaleChoicesV1",
+      "revision": "getvariantsalechoicesv1-00007-ces",
+      "updateTime": "2026-12-03T11:21:37.560858572Z",
+      "publishedSourceSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "confirmVariantSaleV1",
+      "revision": "confirmvariantsalev1-00007-baw",
+      "updateTime": "2026-12-03T11:22:40.057389389Z",
+      "publishedSourceSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "getVariantSaleResultV1",
+      "revision": "getvariantsaleresultv1-00005-xun",
+      "updateTime": "2026-12-03T11:23:47.001481974Z",
+      "publishedSourceSha256": "68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688",
+      "state": "ACTIVE"
+    }
+  ],
+  "stores": {
+    "MKbZSI6ncHYZAEmFvCv9": {
+      "name": "CONECT_FARMA",
+      "catalogEpoch": 1,
+      "variantSalesEpoch": 2,
+      "unifiedWebEpoch": 3,
+      "writerEpoch": 1,
+      "androidEpoch": 4,
+      "commercialHomologation": "APPROVED_BY_OWNER_16_ITEMS",
+      "androidVersion": "1.0.9 (53)"
+    },
+    "yeq1EoG6PNUseAEojwa8": {
+      "name": "AMINAH",
+      "catalogEpoch": 1,
+      "variantSalesEpoch": 2,
+      "unifiedWebEpoch": 3,
+      "writerEpoch": 1,
+      "androidEpoch": 4,
+      "commercialHomologation": "PENDING_REAL_USE"
+    }
+  },
+  "pilotWrites": "disabled",
+  "independentWrites": "disabled",
+  "scope": "Historical record, never replay as a Firestore dump or fabricate evidence/operator flags."
+}

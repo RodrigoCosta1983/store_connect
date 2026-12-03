@@ -1,0 +1,55 @@
+STORE&CONNECT - ENCERRAMENTO CONECT_FARMA E F10 ANDROID AMINAH
+Concluido em 03/12/2026 10:21:57, America/Sao_Paulo.
+Projeto: store-connect-app. Regiao das Functions existentes: us-central1.
+
+HOMOLOGACAO COMERCIAL CONECT_FARMA: APROVADA PELO PROPRIETARIO
+Dispositivo/versao informados: Motorola One Fusion, Android1.0.9(53).
+Fonte da evidencia: confirmacao manual expressa do proprietario nesta conversa. O agente nao executou nem repetiu esses testes ou acessou o dispositivo.
+- Gestão de variantes: APROVADO pelo proprietario.
+- Ajuste de estoque: APROVADO pelo proprietario.
+- Estoque agregado: APROVADO pelo proprietario.
+- Seleção de variantes: APROVADO pelo proprietario.
+- Inclusão no carrinho: APROVADO pelo proprietario.
+- Venda com variantes: APROVADO pelo proprietario.
+- Venda simples: APROVADO pelo proprietario.
+- Venda mista: APROVADO pelo proprietario.
+- Baixa de estoque: APROVADO pelo proprietario.
+- Histórico de vendas: APROVADO pelo proprietario.
+- Geração do cupom: APROVADO pelo proprietario.
+- Impressão do cupom: APROVADO pelo proprietario.
+- Pagamento dividido: APROVADO pelo proprietario.
+- Venda fiado e parcelamento: APROVADO pelo proprietario.
+- Financeiro e contas a receber: APROVADO pelo proprietario.
+- Relatórios de vendas: APROVADO pelo proprietario.
+Total:16 itens aprovados. Este registro encerra a pendencia anterior de homologacao comercial manual da CONECT_FARMA, inclusive cupom/impressao, conforme declaracao do proprietario; nao fabrica uma execucao automatizada.
+
+AMINAH: F10 ANDROID ONLINE HABILITADO
+Store ID: yeq1EoG6PNUseAEojwa8.
+Admissao: f10-android-online-1, enabled, android-online, epoch4.
+Catalog epoch1, VariantSales epoch2, Unified Web epoch3 e Writer epoch1 preservados. Os campos Web antigos foram comparados integralmente, removendo somente o novo androidOnline do controle apos a transicao, e permaneceram iguais.
+ApplicationId com.storeeconnect.app, Firebase Android AppId1:294766590074:android:f993b08bb3f300b2afe3c3. Binding backend SHA-256 68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688.
+Procedimento: o mesmo contrato administrativo ja utilizado na CONECT_FARMA, products/f10AndroidOnlineAdmission.transition, sem alteracao do modulo ou da infraestrutura. Uma unica transicao, expectedAndroidEpoch0/expectedUnifiedEpoch3, maxAttempts1, sem replay, retry ou rollback.
+RequestId: android-aminah-prod-20261203-c2299d8d-7890-45a5-a2e9-13b672814166
+Audit: f10AdmissionAudit/c6e730731203cae1c39e720f219eb4297fd4e1c0340a52f4cbfc4ddaebb18c5b
+Efeitos remotos exclusivos: campo variantSales.unified.androidOnline em f10Admission/yeq1EoG6PNUseAEojwa8 e o audit correspondente. Timestamp e autoria sao reais da transacao administrativa; nao foram preenchidas flags artificiais.
+
+PRECONDICOES E VERIFICACAO POSTERIOR
+Dez Functions existentes conferidas ACTIVE, nas mesmas revisoes, fontes, configuracoes e bindings do ciclo aprovado CONECT_FARMA. Nenhuma republicacao ou alteracao de gate. F10_ANDROID_ONLINE_WRITES enabled com o SHA aprovado; F10_PILOT_WRITES e F10_INDEPENDENT_WRITES disabled.
+Operador existente habilitado, autorizado nominalmente a AMINAH e vinculado ao release administrativo correto. Parent authorizer existente validou por transacao somente leitura a elegibilidade comercial, catalogo, vendas/unified e writer antes da transicao; audit ID novo confirmado ausente. Nenhum criterio foi contornado ou reimplementado para fazer a loja passar.
+Depois: audit real e novo estado Android conferidos; authorizers existentes validaram Android epoch4 e Unified Web epoch3 das duas lojas em leituras sem efeitos comerciais. Releituras das10 Functions confirmaram mesmas revisoes/configuracoes, sem publicacao.
+Controle Android completo da CONECT_FARMA, demais campos de admissao e seu updateTime preservados. Ambos storeWriterAdmission e seus updateTimes permanecem iguais. Somente o controle nominal da AMINAH recebeu o novo campo autorizado.
+
+MELHORIAS FUTURAS: REGISTRADAS PARA HML, NAO IMPLEMENTADAS
+- Otimização da abertura da gestão de variantes.
+- Otimização da seleção de variantes na venda.
+- Otimização da abertura do pagamento e confirmação da venda.
+- Mensagens de erro amigáveis, sem exposição de stack trace.
+- Padronização da apresentação dos valores monetários.
+Essas pendencias nao alteram o resultado da homologacao comercial aprovada nem autorizam desenvolvimento nesta etapa. Tratar futuramente em HML, preservando a base PROD, mediante escopo de desenvolvimento proprio.
+
+RESTRICOES CUMPRIDAS
+Functions republicadas0; alteracoes Rules/IAM/Hosting/Flutter0; APK/AAB gerados0; testes comerciais repetidos0; vendas AMINAH0; acessos a aparelhos0; operacoes pendentes recuperadas/reenviadas/excluidas0. Gates piloto/independente mantidos disabled.
+Produtos, precos, estoque, vendas, financeiro, dados locais e duas tentativas protegidas do Samsung nao foram modificados. Nenhuma nova frente foi implementada. Apenas os efeitos administrativos de admissao/audit expressamente autorizados.
+Resultado tecnico AMINAH nao e uma declaracao de homologacao comercial AMINAH: nenhuma venda ou teste comercial foi realizado nessa loja pelo agente.
+Registro local em AGENTS.md e docs; conteudo anterior e indice staged preservados. Sem commit ou push nesta etapa.
+Evidencias: OWNER_HOMOLOGATION.json, HML_IMPROVEMENTS_BACKLOG.json, PREFLIGHT_PASS.json, TRANSITION_RESULT.json e FINAL_RESULT.json; snapshots e audit completos em private/.

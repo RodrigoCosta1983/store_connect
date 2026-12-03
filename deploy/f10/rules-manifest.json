@@ -1,0 +1,12 @@
+{
+  "prod": {
+    "path": "prod/firestore.rules",
+    "sha256": "717f54af96fc369588e95fd3ef411d4fdc6693c089c593dab7c8c4ab493cc7e2"
+  },
+  "hml": {
+    "path": "hml/firestore.rules",
+    "sha256": "630db915f9d5c5480e21ae45696ee7c833de0ab09c03a163d1f00a8ddc70246e",
+    "rulesetName": "projects/store-connect-hml/rulesets/f38c16dd-dec4-49da-9e42-36b35327a5cd"
+  },
+  "rootFirestoreRules": "Preserved local independent work; canonical F10 published snapshots are the explicitly scoped paths above. No Rules deploy was performed."
+}

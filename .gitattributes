@@ -1,0 +1,9 @@
+# Preserve exact published source/Rules bytes and manifest checksums on checkout.
+/deploy/f10/prod/functions/** -text whitespace=-blank-at-eol,-blank-at-eof
+/deploy/f10/hml/functions/** -text whitespace=-blank-at-eol,-blank-at-eof
+/deploy/f10/prod/firestore.rules -text whitespace=-blank-at-eol,-blank-at-eof
+/deploy/f10/hml/firestore.rules -text whitespace=-blank-at-eol,-blank-at-eof
+
+/deploy/f10/*/published-source.zip -text
+
+/deploy/f10/web-reference/overrides/** -text whitespace=-blank-at-eol,-blank-at-eof

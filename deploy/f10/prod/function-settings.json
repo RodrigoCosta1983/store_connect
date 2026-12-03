@@ -1,0 +1,186 @@
+{
+  "project": "store-connect-app",
+  "source": "Previously verified deployment snapshots; no new remote reads",
+  "functions": {
+    "getF10CapabilitiesV1": {
+      "entryPoint": "getF10CapabilitiesV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "294766590074-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "getf10capabilitiesv1-00008-fum"
+    },
+    "registerVariantProductV1": {
+      "entryPoint": "registerVariantProductV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "294766590074-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "registervariantproductv1-00006-sej"
+    },
+    "getVariantProductRegistrationResultV1": {
+      "entryPoint": "getVariantProductRegistrationResultV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "294766590074-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "getvariantproductregistrationresultv1-00005-daq"
+    },
+    "listRegisteredProductVariantsV1": {
+      "entryPoint": "listRegisteredProductVariantsV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "294766590074-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "listregisteredproductvariantsv1-00004-gox"
+    },
+    "manageVariantProductV1": {
+      "entryPoint": "manageVariantProductV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "294766590074-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "managevariantproductv1-00005-xaw"
+    },
+    "getVariantProductManagementStateV1": {
+      "entryPoint": "getVariantProductManagementStateV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "294766590074-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "getvariantproductmanagementstatev1-00005-duj"
+    },
+    "getVariantProductManagementResultV1": {
+      "entryPoint": "getVariantProductManagementResultV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "294766590074-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "getvariantproductmanagementresultv1-00004-dug"
+    },
+    "getVariantSaleChoicesV1": {
+      "entryPoint": "getVariantSaleChoicesV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "294766590074-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "getvariantsalechoicesv1-00007-ces"
+    },
+    "confirmVariantSaleV1": {
+      "entryPoint": "confirmVariantSaleV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "294766590074-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "confirmvariantsalev1-00007-baw"
+    },
+    "getVariantSaleResultV1": {
+      "entryPoint": "getVariantSaleResultV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "294766590074-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceCount": 1,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "getvariantsaleresultv1-00005-xun"
+    }
+  }
+}

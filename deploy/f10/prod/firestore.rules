@@ -1,0 +1,646 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+  function isPharmacy(storeId) { return storeId in ['MKbZSI6ncHYZAEmFvCv9', 'yeq1EoG6PNUseAEojwa8']; }
+  function isF10Structure(data) {
+    return data.get('productKind','simple') != 'simple' ||
+      data.get('variantSchemaVersion',1) != 1 ||
+      data.keys().hasAny(['productId','variantId','attributes','attributeDefinitions']);
+  }
+  function pharmacyDirectAllowed(storeId) {
+    let policy = /databases/$(database)/documents/pilotWriterPolicy/$(storeId);
+    return !isPharmacy(storeId) ||
+      (!get(/databases/$(database)/documents/stores/$(storeId)).data.keys().hasAny(['pilotSimpleWriterContract']) &&
+       (!exists(policy) || (get(policy).data.schemaVersion == 1 &&
+        get(policy).data.contract == 'pilot-simple-writer-1' && get(policy).data.projectId == 'store-connect-app' &&
+        get(policy).data.storeId == storeId && get(policy).data.epoch is int && get(policy).data.epoch > 0 &&
+        get(policy).data.state == 'preparing' && get(policy).data.changedAt is timestamp &&
+        get(policy).data.changedBy is string && get(policy).data.transitionId is string)));
+  }
+  match /pilotWriterPolicy/{document=**} { allow read, write: if false; }
+  match /pilotWriterOperators/{document=**} { allow read, write: if false; }
+  match /pilotWriterEvidence/{document=**} { allow read, write: if false; }
+  match /pilotWriterAudit/{document=**} { allow read, write: if false; }
+  match /f10Admission/{document=**} { allow read, write: if false; }
+  match /f10AdmissionOperators/{document=**} { allow read, write: if false; }
+  match /f10AdmissionEvidence/{document=**} { allow read, write: if false; }
+  match /f10AdmissionAudit/{document=**} { allow read, write: if false; }
+  function f10Reader(storeId, productId) {
+    return isPharmacy(storeId) && request.auth != null
+      && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.storeId == storeId
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accessStatus','active') != 'revoked'
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role','') in ['admin','gerente','operador','caixa','vendedor']
+      && get(/databases/$(database)/documents/stores/$(storeId)/products/$(productId)).data.get('productKind','') == 'variantParent'
+      && get(/databases/$(database)/documents/stores/$(storeId)/products/$(productId)).data.get('variantSchemaVersion',0) == 1;
+  }
+  function f10Leaf(storeId, productId, variantId) {
+    return get(/databases/$(database)/documents/stores/$(storeId)/products/$(productId)/variants/$(variantId)).data.get('productId','') == productId
+      && get(/databases/$(database)/documents/stores/$(storeId)/products/$(productId)/variants/$(variantId)).data.get('variantSchemaVersion',0) == 1;
+  }
+  match /stores/{storeId}/products/{productId}/variants/{variantId} {
+    allow read: if f10Reader(storeId, productId)
+      && resource.data.get('productId','') == productId && resource.data.get('variantSchemaVersion',0) == 1;
+    allow write: if false;
+  }
+  match /stores/{storeId}/products/{productId}/commercialProfiles/{profileId} {
+    allow read: if f10Reader(storeId, productId)
+      && resource.data.identity.storeId == storeId && resource.data.identity.productId == productId
+      && resource.data.identity.variantId == null && resource.data.identity.kind == 'variantParent';
+    allow write: if false;
+  }
+  match /stores/{storeId}/products/{productId}/variants/{variantId}/commercialProfiles/{profileId} {
+    allow read: if f10Reader(storeId, productId) && f10Leaf(storeId, productId, variantId)
+      && resource.data.identity.storeId == storeId && resource.data.identity.productId == productId
+      && resource.data.identity.variantId == variantId && resource.data.identity.kind == 'variant';
+    allow write: if false;
+  }
+
+
+  
+    
+    // 1. Usuários: O próprio usuário pode ler/escrever OU o admin/gerente da mesma loja pode ler a lista
+    match /users/{userId} {
+
+  allow read: if request.auth != null && (
+    request.auth.uid == userId ||
+    resource.data.storeId == request.auth.token.storeId ||
+    (
+      exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+      get(/databases/$(database)/documents/users/$(request.auth.uid)).data.storeId
+        == resource.data.storeId
+    )
+  );
+
+  // Cadastro inicial por e-mail.
+  // O Flutter pode criar APENAS o próprio documento básico.
+  allow create: if request.auth != null
+    && request.auth.uid == userId
+    && request.resource.data.keys().hasOnly([
+      'username',
+      'email',
+      'storeId',
+      'createdAt'
+    ])
+    && request.resource.data.storeId == '';
+
+  // Depois de criado, o próprio usuário pode alterar
+  // apenas dados normais de perfil/aplicativo.
+  allow update: if request.auth != null
+    && request.auth.uid == userId
+    && request.resource.data
+        .diff(resource.data)
+        .affectedKeys()
+        .hasOnly([
+          'fullName',
+          'phone',
+          'lastUpdated',
+          'versao_app',
+          'ultimo_login'
+        ]);
+
+  // Exclusão de users/{uid} pertence ao backend.
+  allow delete: if false;
+}
+    
+    // 2. CPFs/CNPJs cadastrados
+// Coleção interna controlada exclusivamente pelo backend.
+match /cpfs_cadastrados/{cpf} {
+  allow read, write: if false;
+}
+
+     // 3. Documento principal da loja
+match /stores/{storeId} {
+
+  // Usuário só pode acessar a própria loja.
+  allow read: if request.auth != null
+    && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.storeId == storeId;
+
+  // A criação da loja pertence exclusivamente ao backend.
+  allow create: if false;
+
+  // Calendar/time/fixed-offset validation precedes every ISO conversion.
+  function trialIsoCalendar(v) {
+    let y=int(v[0:4]);
+    let m=int(v[5:7]);
+    let d=int(v[8:10]);
+    let leap=y%400==0 || (y%4==0 && y%100!=0);
+    let days=m==2 ? (leap ? 29 : 28) : (m in [4,6,9,11] ? 30 : 31);
+    return y>=1 && y<=9999 && m>=1 && m<=12 && d>=1 && d<=days &&
+      int(v[11:13])<24 && int(v[14:16])<60 && int(v[17:19])<60;
+  }
+  function trialIsoZoneStart(v) { return v[v.size()-1]=='Z' ? v.size()-1 : v.size()-6; }
+  function trialIsoZoneValid(v) {
+    let z=trialIsoZoneStart(v);
+    return v[z]=='Z' || (int(v[z+1:z+3])<=14 && int(v[z+4:z+6])<60 &&
+      (int(v[z+1:z+3])<14 || int(v[z+4:z+6])==0) && v[z:z+6]!='-00:00');
+  }
+  function trialIsoValid(v) {
+    return v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})') &&
+      trialIsoCalendar(v) && trialIsoZoneValid(v);
+  }
+  function trialIsoOffset(v,z) {
+    return v[z]=='Z' ? 0 : (int(v[z+1:z+3])*60+int(v[z+4:z+6]))*60*(v[z]=='+' ? 1 : -1);
+  }
+  function trialIsoTimestamp(v) {
+    let z=trialIsoZoneStart(v);
+    let fraction=z>19 ? (v[20:z]+'000')[0:3] : '000';
+    // Same millisecond truncation used by AuthGate for long ISO fractions.
+    return timestamp.date(int(v[0:4]),int(v[5:7]),int(v[8:10])) +
+      duration.value(int(v[11:13])*3600+int(v[14:16])*60+int(v[17:19])-trialIsoOffset(v,z),'s') +
+      duration.value(int(fraction),'ms');
+  }
+  function detailsNormalAccess(data) {
+    let status=data.get('subscriptionStatus','trial').trim().lower();
+    let type=data.get('subscriptionType','free').trim().lower();
+    let end=data.get('trialEndDate',null);
+    return status=='overdue' || (status=='active' && type in ['pro','business']) ||
+      ((status=='trial' || (status=='active' && !(type in ['pro','business']))) &&
+        ((end is timestamp && request.time<end) ||
+         (end is string && trialIsoValid(end.trim().upper()) && request.time<trialIsoTimestamp(end.trim().upper()))));
+  }
+  function detailsRole(storeId,roles) {
+    let user=get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    return request.auth!=null && user.storeId==storeId && user.get('role','') in roles &&
+      user.get('accessStatus','active').trim().lower()=='active';
+  }
+  function detailsAdmin(storeId) { return detailsRole(storeId,['admin']) && detailsNormalAccess(resource.data); }
+  function sharedFiscalKeys() { return ['razaoSocial','inscricaoEstadual','cep','logradouro','numero','complemento','bairro','municipio','uf']; }
+  function detailsTextChangedOK(changed,after,key,max) {
+    return !(key in changed) ||
+      (after[key] is string && after[key].size()<=max);
+  }
+  function detailsFiscalTextOK(changed,after) {
+    return detailsTextChangedOK(changed,after,'razaoSocial',200) && detailsTextChangedOK(changed,after,'inscricaoEstadual',24) &&
+      detailsTextChangedOK(changed,after,'cep',8) && detailsTextChangedOK(changed,after,'logradouro',200) &&
+      detailsTextChangedOK(changed,after,'numero',200) && detailsTextChangedOK(changed,after,'complemento',200) &&
+      detailsTextChangedOK(changed,after,'bairro',200) && detailsTextChangedOK(changed,after,'municipio',200) &&
+      detailsTextChangedOK(changed,after,'uf',2);
+  }
+  function businessFiscalAccess(storeId) {
+    return detailsRole(storeId,['admin','gerente']) && resource.data.get('subscriptionStatus','').trim().lower()=='active' &&
+      resource.data.get('subscriptionType','').trim().lower()=='business';
+  }
+  function businessFiscalValues(before,after) {
+    let changed=after.diff(before).affectedKeys();
+    let document=resource.data.get('document','');
+    return document is string && after.cnpj is string && after.cnpj.matches('[0-9]{14}') &&
+      after.cnpj==document.replace('[^0-9]','') &&
+      after.ambiente in ['homologacao','producao'] &&
+      after.regimeTributario in ['mei','simples_nacional','simples_excesso','regime_normal'] &&
+      after.configurado==true && after.razaoSocial is string && after.razaoSocial.size()>0 &&
+      after.inscricaoEstadual is string && after.inscricaoEstadual.size()>0 &&
+      after.nomeFantasia is string && after.nomeFantasia.size()<=200 &&
+      after.cep is string && after.cep.matches('[0-9]{8}') &&
+      after.logradouro is string && after.logradouro.size()>0 && after.numero is string && after.numero.size()>0 &&
+      after.bairro is string && after.bairro.size()>0 && after.municipio is string && after.municipio.size()>0 &&
+      after.uf in ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'] &&
+      after.codigoMunicipioIbge is string && after.codigoMunicipioIbge.matches('[0-9]{7}') &&
+      after.updatedAt is timestamp && (!changed.hasAny(['updatedAt']) || after.updatedAt==request.time) &&
+      (!changed.hasAny(['ambiente']) || after.ambiente!='producao' ||
+        (before.get('certificado',{}).get('vinculado',false)==true &&
+         before.get('focus',{}).get('credentials',{}).get('producao',{}).get('validado',false)==true));
+  }
+  function detailsRootFieldsOK(changed,after) {
+    return detailsTextChangedOK(changed,after,'name',200) &&
+      (!changed.hasAny(['name']) || after.name.size()>0) &&
+      detailsTextChangedOK(changed,after,'phone',13) && detailsTextChangedOK(changed,after,'whatsapp',13) &&
+      detailsTextChangedOK(changed,after,'logoUrl',2048) &&
+      (!changed.hasAny(['logoUrl']) || after.logoUrl=='' || after.logoUrl.matches('https://.*'));
+  }
+  function detailsFiscalMapOK(storeId,before,after,rootChanges) {
+    let changed=after.diff(before).affectedKeys();
+    return before is map && after is map && detailsFiscalTextOK(changed,after) &&
+      (changed.hasOnly(sharedFiscalKeys()) ? detailsAdmin(storeId) :
+       (changed.hasOnly(sharedFiscalKeys().concat(['ambiente','nomeFantasia','cnpj','regimeTributario','codigoMunicipioIbge','configurado','updatedAt'])) &&
+        businessFiscalAccess(storeId) && businessFiscalValues(before,after) &&
+        (!(changed.hasAny(sharedFiscalKeys()) || rootChanges.hasAny(['name','phone','whatsapp','logoUrl'])) || detailsRole(storeId,['admin']))));
+  }
+  function detailsDeltaAllowed(storeId) {
+    let before=resource.data;
+    let after=request.resource.data;
+    let changed=after.diff(before).affectedKeys();
+    return changed.hasAny(['perfilFiscal']) ?
+      (detailsRootFieldsOK(changed,after) && detailsFiscalMapOK(storeId,before.get('perfilFiscal',{}),after.get('perfilFiscal',{}),changed)) :
+      (changed.hasAny(['name','phone','whatsapp','logoUrl']) ?
+       (detailsAdmin(storeId) && detailsRootFieldsOK(changed,after)) : true);
+  }
+
+  // PIX: only the existing canonical triple is governed; unrelated updates preserve legacy URLs.
+  function pixRole(storeId) {
+    let u=get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    return request.auth!=null && u.get('storeId','')==storeId &&
+      u.get('role','').trim().lower() in ['admin','gerente'] &&
+      u.get('accessStatus','').trim().lower()=='active';
+  }
+  function pixPath(storeId,p) {
+    return p is string && p.size()<=300 && storeId.matches('[A-Za-z0-9_-]{1,128}') &&
+      p.split('/').size()==3 && p.split('/')[0]=='pix_qrcodes' && p.split('/')[1]==storeId &&
+      p.split('/')[2].lower().matches('[a-z0-9_-]{1,128}[.](jpg|jpeg|png|gif|webp)');
+  }
+  function pixUrl(url,p) {
+    let pieces=url.split('[?]');
+    return url is string && url.size()<=2048 && pieces.size()==2 &&
+      pieces[0].replace('%2f','%2F')=='https://firebasestorage.googleapis.com/v0/b/store-connect-app.firebasestorage.app/o/'+p.replace('/','%2F') &&
+      pieces[1].matches('(alt=media|alt=media&token=[A-Za-z0-9_-]{1,256}|token=[A-Za-z0-9_-]{1,256}&alt=media)');
+  }
+  function pixDeltaAllowed(storeId) {
+    let a=request.resource.data;
+    let changed=a.diff(resource.data).affectedKeys();
+    let removed=!a.keys().hasAny(['pixQrCodeUrl','pixQrCodePath','pixQrCodeUpdatedAt']);
+    let cleared=a.get('pixQrCodeUrl',null)=='' && a.get('pixQrCodePath',null)=='';
+    let reference=a.get('pixQrCodeUrl',null) is string && pixPath(storeId,a.get('pixQrCodePath',null)) && pixUrl(a.pixQrCodeUrl,a.pixQrCodePath);
+    return !changed.hasAny(['pixQrCodeUrl','pixQrCodePath','pixQrCodeUpdatedAt']) ||
+      (pixRole(storeId) && (removed || (a.get('pixQrCodeUpdatedAt',null)==request.time && (cleared || reference))));
+  }
+
+  // Atualização permitida somente na própria loja
+  // e sem alteração de campos sensíveis.
+  allow update: if pixDeltaAllowed(storeId) && detailsDeltaAllowed(storeId) && (!isPharmacy(storeId) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['pilotSimpleWriterContract'])) && request.auth != null
+    && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.storeId == storeId
+    && !request.resource.data
+        .diff(resource.data)
+        .affectedKeys()
+        .hasAny([
+          'ownerId',
+          'createdAt',
+          'document',
+
+          'asaasCustomerId',
+          'asaasSubscriptionId',
+          'asaasBindingEnvironment',
+          'asaasBindingProjectId',
+          'overdueSince',
+          'overdueDueDate',
+          'blockedAt',
+          'subscriptionInactiveReason',
+          'pendingPlanChange',
+          'pendingPlanChangeRequestedAt',
+          'subscriptionCreationStatus',
+          'subscriptionCreationStartedAt',
+
+          'subscriptionStatus',
+          'subscriptionType',
+          'subscriptionPlanPrice',
+          'subscriptionPlanChangedAt',
+          'subscriptionPriceSyncedAt',
+
+          'trialEndDate',
+          'lastPaymentDate',
+          'nextDueDate',
+
+          // Campos legados do antigo Google Play
+          'productId',
+          'purchaseDate'
+        ]);
+
+  // Exclusão da loja pelo cliente não é permitida.
+  allow delete: if false;
+}
+
+// 4. Subcoleções da loja — TEMPORÁRIO
+  
+// 4. VENDAS
+// Usuários da própria loja podem registrar e atualizar vendas.
+//
+// Depois que uma venda existe, alguns campos estruturais
+// não podem mais ser alterados pelo aplicativo:
+//
+// • storeId
+// • createdAt
+// • localSaleId
+// • syncOrigin
+//
+// Exclusão física não é permitida.
+// Futuro cancelamento será realizado pelo backend.
+
+match /stores/{storeId}/sales/{saleId} {
+
+  allow read: if request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId;
+
+   allow create: if pharmacyDirectAllowed(storeId) && request.auth != null
+  && exists(
+    /databases/$(database)/documents/users/$(request.auth.uid)
+  )
+  && get(
+    /databases/$(database)/documents/users/$(request.auth.uid)
+  ).data.storeId == storeId
+  && request.resource.data.storeId == storeId;
+
+  allow update: if pharmacyDirectAllowed(storeId) && request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId
+    && !request.resource.data
+        .diff(resource.data)
+        .affectedKeys()
+        .hasAny([
+          'storeId',
+          'createdAt',
+          'localSaleId',
+          'syncOrigin'
+        ]);
+
+// Venda nunca é apagada fisicamente pelo aplicativo.
+// Futuro cancelamento será realizado de forma segura pelo backend.
+
+ allow delete: if false;
+
+ } // fecha match /stores/{storeId}/sales/{saleId}
+  
+
+
+// 4.1 AUDITORIA
+// Usuários da própria loja podem consultar.
+// Escrita pertence exclusivamente ao backend.
+
+match /stores/{storeId}/auditLogs/{document=**} {
+
+  allow read: if request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId;
+
+  allow create, update, delete: if false;
+}
+
+// 4.2 PRODUTOS
+// Usuários da própria loja podem ler/criar/editar.
+// Campos de arquivamento são exclusivos do backend.
+// Campos taxonômicos não podem ser escritos diretamente pelo cliente.
+// Exclusão física não é permitida.
+
+match /stores/{storeId}/products/{productId} {
+
+  allow read: if request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId;
+
+  allow create: if pharmacyDirectAllowed(storeId)
+  && (!isPharmacy(storeId) || !isF10Structure(request.resource.data)) && request.auth != null
+  && exists(
+    /databases/$(database)/documents/users/$(request.auth.uid)
+  )
+  && get(
+    /databases/$(database)/documents/users/$(request.auth.uid)
+  ).data.storeId == storeId
+  && !request.resource.data.keys().hasAny([
+    'categoryIds',
+    'categoryId',
+    'categoryName',
+    'isArchived',
+    'archivedAt',
+    'archivedBy',
+    'archiveReason'
+  ]);
+
+  allow update: if pharmacyDirectAllowed(storeId)
+    && (!isPharmacy(storeId) || (!isF10Structure(resource.data) && !isF10Structure(request.resource.data))) && request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId
+    && !request.resource.data
+        .diff(resource.data)
+        .affectedKeys()
+        .hasAny([
+          'categoryIds',
+          'categoryId',
+          'categoryName',
+          'isArchived',
+          'archivedAt',
+          'archivedBy',
+          'archiveReason'
+        ]);
+
+  allow delete: if false;
+}
+
+
+// 4.3 CLIENTES
+// Usuários da própria loja podem ler/criar/editar.
+// Campos de arquivamento são exclusivos do backend.
+// Exclusão física não é permitida.
+
+match /stores/{storeId}/customers/{customerId} {
+
+  allow read: if request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId;
+
+  allow create: if request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId
+    && !request.resource.data.keys().hasAny([
+      'isArchived',
+      'archivedAt',
+      'archivedBy',
+      'archiveReason'
+    ]);
+
+  allow update: if request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId
+    && !request.resource.data
+        .diff(resource.data)
+        .affectedKeys()
+        .hasAny([
+          'isArchived',
+          'archivedAt',
+          'archivedBy',
+          'archiveReason'
+        ]);
+
+  allow delete: if false;
+}
+
+
+// 4.4 CATEGORIAS
+// Usuários da própria loja podem ler/criar/editar.
+// Exclusão pertence exclusivamente ao backend.
+
+match /stores/{storeId}/categories/{categoryId} {
+
+  allow read: if request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId;
+
+  allow create, update: if request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId;
+
+  allow delete: if false;
+}
+
+
+// 4.5 FLUXO DE CAIXA
+//
+// O aplicativo pode consultar e registrar lançamentos.
+// Depois de criado, um lançamento financeiro é imutável.
+// Exclusão física não é permitida.
+
+match /stores/{storeId}/cash_flow/{entryId} {
+
+  allow read: if request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId;
+
+  allow create: if pharmacyDirectAllowed(storeId) && request.auth != null
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId
+
+    && request.resource.data.keys().hasOnly([
+      'description',
+      'amount',
+      'type',
+      'createdAt'
+    ])
+
+    && request.resource.data.keys().hasAll([
+      'description',
+      'amount',
+      'type',
+      'createdAt'
+    ])
+
+    && request.resource.data.description is string
+    && request.resource.data.amount is number
+    && request.resource.data.amount > 0
+
+    && (
+      request.resource.data.type == 'Entrada'
+      ||
+      request.resource.data.type == 'Saída'
+    )
+
+    && request.resource.data.createdAt is timestamp;
+
+  // Lançamentos existentes não são alterados pelo cliente.
+  allow update: if false;
+
+  // Lançamentos financeiros não são apagados fisicamente.
+  allow delete: if false;
+}
+
+// 5. DEMAIS SUBCOLEÇÕES DA LOJA
+//
+// Mantém a política atual:
+// • mesma loja pode ler/criar/editar
+// • somente admin/gerente pode excluir
+//
+// "sales" possui regra própria.
+// "auditLogs" possui regra própria e é somente backend para escrita.
+
+match /stores/{storeId}/{subcollection}/{document=**} {
+
+  allow read: if request.auth != null
+    && subcollection != 'sales'
+    && subcollection != 'auditLogs'
+    && subcollection != 'products'
+    && (!isPharmacy(storeId) || subcollection != 'productCodes')
+    && subcollection != 'customers'
+    && subcollection != 'categories'
+    && subcollection != 'cash_flow'
+    && subcollection != 'catalogRequests'
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId;
+
+  allow create, update: if request.auth != null
+    && subcollection != 'sales'
+    && subcollection != 'auditLogs'
+    && subcollection != 'products'
+    && (!isPharmacy(storeId) || subcollection != 'productCodes')
+    && subcollection != 'customers'
+    && subcollection != 'categories'
+    && subcollection != 'cash_flow'
+    && subcollection != 'catalogRequests'
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId;
+
+  allow delete: if request.auth != null
+    && subcollection != 'sales'
+    && subcollection != 'auditLogs'
+    && subcollection != 'products'
+    && (!isPharmacy(storeId) || subcollection != 'productCodes')
+    && subcollection != 'customers'
+    && subcollection != 'categories'
+    && subcollection != 'cash_flow'
+    && subcollection != 'catalogRequests'
+    && exists(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    )
+    && get(
+      /databases/$(database)/documents/users/$(request.auth.uid)
+    ).data.storeId == storeId
+    && (
+      get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data.role == 'admin'
+      ||
+      get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data.role == 'gerente'
+    );
+}
+
+match /stores/{storeId}/catalogRequests/{document=**} {
+  allow read, write: if false;
+}
+  }
+}

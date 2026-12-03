@@ -1,3 +1,9 @@
+# Estado vigente F10 - consolidacao 03/12/2026
+
+Branch: feat/f10-android-1.0.9-53. Referencia de app: ef59c654. Backend PROD publicado e homologado na CONECT_FARMA: SHA68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688. Fontes canonicos das dez Functions: deploy/f10/prod/functions; HML separado em deploy/f10/hml/functions. Nao substituir o functions/index.js global pelo index seletivo.
+Web ambas lojas ativa; Android1.0.9(53) publicado pelo proprietario; CONECT_FARMA16 itens aprovados pelo proprietario; AMINAH Android4 habilitado, validacao comercial real pendente. Backlog de cinco melhorias somente para HML. Infraestrutura e dados nao sao alterados por esta consolidacao.
+Flutter3.32.6/Dart3.8.1, ambiente Windows e lock fixados. Ler AGENTS.md e deploy/f10/RECOVERY.txt. Documentos historicos abaixo nao substituem este estado atual.
+
 # Store&Connect — Contexto ativo do Codex
 
 Atualizado em: 15/09/2026

@@ -1,0 +1,94 @@
+{
+  "localBackend": {
+    "status": "PASS",
+    "project": "store-connect-hml",
+    "emulator": "127.0.0.1:8845",
+    "checks": [
+      "Android closed without separate admission; Web permission preserved",
+      "Controlled Android epoch4 grant preserves Web epochs1/2/3",
+      "Same catalog registration with Android token, colors/sizes and inherited photo",
+      "Attested app identity and frozen epochs prevent Web/Android permission substitution",
+      "Native epoch uses same atomic mixed sale and idempotent receipt without second debit",
+      "Gate blocks new Android effects while original result stays queryable",
+      "Unknown attestation and offline variant origin remain denied",
+      "Other HML store receives no Android grant"
+    ],
+    "productionWrites": 0,
+    "deviceActions": 0,
+    "realAppCheckAttestation": "NOT_EXECUTED"
+  },
+  "localManagement": {
+    "status": "PASS",
+    "checks": [
+      "Existing manager accepts separate Android epoch4",
+      "Same edit-parent contract persists photo and preserves variant policies",
+      "Management receipt replays without a second mutation"
+    ],
+    "project": "store-connect-hml",
+    "emulator": "127.0.0.1:8845",
+    "productionWrites": 0,
+    "deviceActions": 0
+  },
+  "hmlRemote": {
+    "status": "PASS",
+    "project": "store-connect-hml",
+    "checks": [
+      "Real remote Auth/App Check middleware and HML bootstrap",
+      "Published Android catalog and protected registration lookup",
+      "Published manager and scoped Rules reads",
+      "Remote unified online confirmation, result lookup, stock and history"
+    ],
+    "stores": [
+      {
+        "storeId": "android-f10-farma-hml",
+        "androidEpoch": 4,
+        "webEpoch": 3,
+        "authAccepted": true,
+        "registeredHmlDebugAppCheckAccepted": true,
+        "missingAppCheckDenied": true,
+        "missingAuthDenied": true,
+        "crossStoreDenied": true
+      },
+      {
+        "storeId": "android-f10-aminah-hml",
+        "androidEpoch": 4,
+        "webEpoch": 3,
+        "authAccepted": true,
+        "registeredHmlDebugAppCheckAccepted": true,
+        "missingAppCheckDenied": true,
+        "missingAuthDenied": true,
+        "crossStoreDenied": true
+      }
+    ],
+    "mode": "HML registered debug App Check; real Auth and remote callables/Rules",
+    "realPlayIntegrity": "NOT_EXECUTED",
+    "physicalPrint": "NOT_EXECUTED",
+    "devices": 0,
+    "productionWrites": 0
+  },
+  "originalLocalChecksApproved": 19,
+  "commercialTestsRerunDuringConsolidation": 0,
+  "flutterTestFiles": [
+    "test/android_f10_platform_test.dart",
+    "test/android_f10_presentation_test.dart",
+    "test/android_receipt_route_test.dart",
+    "test/consolidated_new_integration_test.dart",
+    "test/customer_debt_layout_test.dart",
+    "test/independent_activation_guard_test.dart",
+    "test/manager_variant_visibility_regression_test.dart",
+    "test/parent_photo_targeted_test.dart",
+    "test/payment_presentation_test.dart",
+    "test/pilot_web_checkout_test.dart",
+    "test/pilot_web_transport_test.dart",
+    "test/protected_completion_routes_test.dart",
+    "test/split_global_client_test.dart",
+    "test/split_global_support.dart",
+    "test/split_global_widget_test.dart",
+    "test/unified_checkout_targeted_test.dart",
+    "test/variant_catalog_display_test.dart",
+    "test/variant_sale_money_composition_test.dart",
+    "test/variant_sale_resource_lifetime_test.dart",
+    "test/variant_sales_release_targeted_test.dart"
+  ],
+  "fixtureNote": "Synthetic replacement: identifiers/dates/image URL replaced; the test helper now explicitly passes demo-f10-ui instead of the default PROD project. Existing assertions, including cross-store rejection, remain unchanged. Original production-derived fixture remains private."
+}

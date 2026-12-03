@@ -1,0 +1,39 @@
+STORE&CONNECT - AAB OFICIAL 1.0.9 (53) - VALIDADO - 03/12/2026
+
+RESULTADO: PASS
+Artefato definitivo: C:\Users\rodri\Projetos\store_connect\releases\android\1.0.9+53\storeconnect-prod-1.0.9+53.aab
+Tamanho: 63261417 bytes (60.3308 MiB; 63,261417 MB decimais).
+SHA-256: f386f009b13ad3f840218cf783a85481ee88bfef9b980e05d4ef07d5b47f8d01
+Origem intacta: C:\Users\rodri\Projetos\store_connect\build\app\outputs\bundle\prodRelease\app-prod-release.aab
+A copia definitiva foi comparada byte a byte por SHA-256; nao houve build, alteracao ou reassinatura do AAB.
+
+VERSAO E IDENTIDADE
+Manifesto do proprio bundle: applicationId com.storeeconnect.app, versionName1.0.9, versionCode53. Release, nao debuggable e nao testOnly.
+Recursos incorporados: Firebase store-connect-app, appId1:294766590074:android:f993b08bb3f300b2afe3c3. Identificacao HML ausente nos recursos conferidos.
+Assinatura criptografica verificada por jarsigner. SHA-256 do certificado de upload: b7ab1f3cb47a88aa728620011017fb0f81c728cbbbf68a86a930ba9db1ec25c7. Mesmo certificado oficial previamente aprovado na versao52. Nenhuma chave ou senha foi lida ou copiada nesta verificacao.
+
+ESTRUTURA, ARQUITETURAS E 16 KB
+bundletool1.18.3 (hash previamente aprovado) validate: PASS; ZIP CRC e nomes unicos: PASS;704 arquivos de conteudo cobertos pelos digests do manifesto de assinatura.
+Flutter libapp.so/libflutter.so presentes em armeabi-v7a, arm64-v8a e x86_64. Ha tambem uma biblioteca auxiliar x86 libdatastore_shared_counter.so; ela nao e uma quarta compilacao Flutter.
+BundleConfig PAGE_ALIGNMENT_16K confirmado. Todas as oito bibliotecas ELF de64 bits (ARM64 e x86_64) possuem segmentos LOAD com alinhamento >=16384 e offsets/enderecos congruentes modulo16384. Compatibilidade estrutural16KB aprovada; nao foi feito teste em aparelho nem gerado APK adicional.
+
+EVIDENCIAS DA COMPILACAO E F10
+Logs existentes do Android Studio/Gradle: inicio03/12/2026 01:08:55 e fim01:14:31, America/Sao_Paulo. BUILD SUCCESSFUL in5m36s;507 tarefas,435 executadas e72 atualizadas. JDK21 e Flutter3.32.6/Dart3.8.1.
+Comando real registrado: :app:bundleProdRelease, -Ptarget=lib/main_prod.dart, -Pdart-defines=RjEwX0FORFJPSURfT05MSU5FX0NBTkRJREFURT10cnVl, plataformas android-arm/android-arm64/android-x64. O define decodifica F10_ANDROID_ONLINE_CANDIDATE=true.
+As saidas Flutter correspondem aos intermediarios merged_native_libs; as bibliotecas empacotadas correspondem aos intermediarios stripped_native_libs finais. O define foi confirmado mediante evidencias de build, sem alegar extracao de uma flag textual do binario AOT.
+
+INTEGRIDADE DE FONTES E DEPENDENCIAS
+Os200 arquivos Dart atuais correspondem a ef59c654 (normalizados somente finais de linha); pubspec.lock corresponde byte a byte ao checkpoint. analysis_options, pubspec1.0.9+53, assinatura relativa, Firebase, Gradle wrapper8.12, settings e configuracao .run aprovados permanecem correspondentes.166 entradas locais do cache Flutter da compilacao conferidas pelo algoritmo exato usado pelo SDK3.32.6, sem nova compilacao.
+O comparador foi ajustado para diferenciar as tres ABIs Flutter da dependencia auxiliar x86, usar o intermediario posterior a remocao de simbolos e reproduzir o hash especifico do SDK em vez de presumir MD5 padrao. Os resultados iniciais dessas premissas foram preservados na pasta de evidencias; nenhum ajuste foi feito no aplicativo ou AAB para passar nas verificacoes.
+
+AVISOS DO VERIFICADOR DE ASSINATURA
+O jarsigner avisa certificado autoassinado/sem cadeia CA publica, ausencia de timestamp e ordenacao do manifesto na leitura JarInputStream. O certificado esperado foi fixado pelo fingerprint oficial, a verificacao criptografica por JarFile passou e todos os704 digests de conteudo conferem. bundletool validou a estrutura. Logs completos preservados; o arquivo nao foi reordenado ou reassinado. O certificado expira em07/10/2050, conforme keytool.
+
+REGISTRO DO AMBIENTE WINDOWS
+O proprietario informou ter desativado temporariamente o Smart App Control por conta propria, mantendo Microsoft Defender ativo. A compilacao manual bem-sucedida no Windows esta confirmada pelos logs. O agente nao inspecionou nem alterou controles de seguranca nesta etapa.
+Mantida a decisao de utilizar o projeto original no Windows, sem Linux/Ubuntu/WSL adicional/Docker/VM. A geracao no Windows foi concluida; o AAB esta preparado para publicacao MANUAL na Google Play. Nao foi consultada a numeracao atual da Play; disponibilidade53 confirmada anteriormente pelo proprietario.
+
+ESCOPO E PRESERVACAO
+Somente validacao do AAB existente e documentacao/copia identificada. Zero novos builds, deploys, publicacoes Play, instalacoes ou acessos a dispositivos. Nenhuma alteracao PROD/HML, Rules, IAM, gates, admissoes, operacoes protegidas, dados comerciais, fontes Dart, dependencias ou configuracoes comerciais.
+Backend e admissoes Android PROD permanecem inalterados. Esta verificacao do artefato nao substitui a futura validacao real de Play Integrity e impressao fisica.
+O indice staged preexistente foi preservado; nenhum commit ou push nesta etapa. AGENTS recebeu este resultado como atualizacao, preservando as decisoes e o conteudo anteriores.

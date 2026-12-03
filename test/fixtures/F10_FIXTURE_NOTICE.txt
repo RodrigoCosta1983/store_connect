@@ -1,0 +1,1 @@
+This fixture is synthetic. Production identifiers, dates and image-access URLs were not copied. Generic quantities/prices only exercise the existing UI assertions. It is not a Firestore dump or evidence of a real transaction.

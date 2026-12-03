@@ -1,0 +1,27 @@
+{
+  "project": "store-connect-hml",
+  "region": "us-central1",
+  "F10Environment": {
+    "F10_PILOT_PROJECT": "store-connect-hml",
+    "F10_INDEPENDENT_PROJECT": "store-connect-hml",
+    "F10_PILOT_WRITES": "disabled",
+    "F10_INDEPENDENT_WRITES": "disabled",
+    "F10_ANDROID_HML_CANDIDATE": "enabled",
+    "F10_PILOT_STORE_IDS": "[\"android-f10-farma-hml\",\"android-f10-aminah-hml\"]",
+    "F10_PILOT_RELEASE_SHA256": "453712a71d0958ab5d50130b6bedb64e9cc2c893835b9a928abf57fbd0975029",
+    "F10_CATALOG_WRITES": "enabled",
+    "F10_CATALOG_RELEASE_SHA256": "453712a71d0958ab5d50130b6bedb64e9cc2c893835b9a928abf57fbd0975029",
+    "F10_CATALOG_RULES_SHA256": "630db915f9d5c5480e21ae45696ee7c833de0ab09c03a163d1f00a8ddc70246e",
+    "F10_VARIANT_SALES_WRITES": "enabled",
+    "F10_VARIANT_SALES_RELEASE_SHA256": "453712a71d0958ab5d50130b6bedb64e9cc2c893835b9a928abf57fbd0975029",
+    "F10_UNIFIED_SALES_WRITES": "enabled",
+    "F10_UNIFIED_SALES_RELEASE_SHA256": "453712a71d0958ab5d50130b6bedb64e9cc2c893835b9a928abf57fbd0975029",
+    "F10_ANDROID_ONLINE_WRITES": "enabled",
+    "F10_ANDROID_ONLINE_RELEASE_SHA256": "453712a71d0958ab5d50130b6bedb64e9cc2c893835b9a928abf57fbd0975029"
+  },
+  "onlySyntheticStoreIds": [
+    "android-f10-farma-hml",
+    "android-f10-aminah-hml"
+  ],
+  "credentials": "NOT_INCLUDED"
+}

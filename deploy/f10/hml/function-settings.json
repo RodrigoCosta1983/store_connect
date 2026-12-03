@@ -1,0 +1,275 @@
+{
+  "project": "store-connect-hml",
+  "source": "Previously verified deployment snapshots; no new remote reads",
+  "functions": {
+    "getF10CapabilitiesV1": {
+      "entryPoint": "getF10CapabilitiesV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "324469869942-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "0.1666",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceRequestConcurrency": 1
+      },
+      "nonF10Environment": {
+        "FUNCTION_TARGET": "getF10CapabilitiesV1",
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "getf10capabilitiesv1-00003-dim"
+    },
+    "registerVariantProductV1": {
+      "entryPoint": "registerVariantProductV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "324469869942-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "1",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceRequestConcurrency": 80
+      },
+      "nonF10Environment": {
+        "F9_COMMERCIAL_CHECKOUT_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_FIADO_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_RECEIVABLES_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_CASH_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_OFFLINE_PROJECT": "store-connect-hml",
+        "FIREBASE_CONFIG": "{\"projectId\":\"store-connect-hml\",\"storageBucket\":\"store-connect-hml.firebasestorage.app\"}",
+        "GCLOUD_PROJECT": "store-connect-hml",
+        "EVENTARC_CLOUD_EVENT_SOURCE": "projects/store-connect-hml/locations/us-central1/services/registerVariantProductV1",
+        "FUNCTION_REGION": "us-central1",
+        "FUNCTION_TARGET": "registerVariantProductV1",
+        "LOG_EXECUTION_ID": "true",
+        "FUNCTION_SIGNATURE_TYPE": "http"
+      },
+      "recordedRevision": "registervariantproductv1-00004-tov"
+    },
+    "getVariantProductRegistrationResultV1": {
+      "entryPoint": "getVariantProductRegistrationResultV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "324469869942-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "1",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceRequestConcurrency": 80
+      },
+      "nonF10Environment": {
+        "F9_COMMERCIAL_CHECKOUT_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_FIADO_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_RECEIVABLES_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_CASH_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_OFFLINE_PROJECT": "store-connect-hml",
+        "FIREBASE_CONFIG": "{\"projectId\":\"store-connect-hml\",\"storageBucket\":\"store-connect-hml.firebasestorage.app\"}",
+        "GCLOUD_PROJECT": "store-connect-hml",
+        "EVENTARC_CLOUD_EVENT_SOURCE": "projects/store-connect-hml/locations/us-central1/services/getVariantProductRegistrationResultV1",
+        "FUNCTION_REGION": "us-central1",
+        "FUNCTION_TARGET": "getVariantProductRegistrationResultV1",
+        "LOG_EXECUTION_ID": "true",
+        "FUNCTION_SIGNATURE_TYPE": "http"
+      },
+      "recordedRevision": "getvariantproductregistrationresultv1-00004-sox"
+    },
+    "listRegisteredProductVariantsV1": {
+      "entryPoint": "listRegisteredProductVariantsV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "324469869942-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "1",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceRequestConcurrency": 80
+      },
+      "nonF10Environment": {
+        "F9_COMMERCIAL_CHECKOUT_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_FIADO_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_RECEIVABLES_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_CASH_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_OFFLINE_PROJECT": "store-connect-hml",
+        "FIREBASE_CONFIG": "{\"projectId\":\"store-connect-hml\",\"storageBucket\":\"store-connect-hml.firebasestorage.app\"}",
+        "GCLOUD_PROJECT": "store-connect-hml",
+        "EVENTARC_CLOUD_EVENT_SOURCE": "projects/store-connect-hml/locations/us-central1/services/listRegisteredProductVariantsV1",
+        "FUNCTION_REGION": "us-central1",
+        "FUNCTION_TARGET": "listRegisteredProductVariantsV1",
+        "LOG_EXECUTION_ID": "true",
+        "FUNCTION_SIGNATURE_TYPE": "http"
+      },
+      "recordedRevision": "listregisteredproductvariantsv1-00004-duw"
+    },
+    "manageVariantProductV1": {
+      "entryPoint": "manageVariantProductV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "324469869942-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "1",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceRequestConcurrency": 80
+      },
+      "nonF10Environment": {
+        "F9_COMMERCIAL_CHECKOUT_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_FIADO_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_RECEIVABLES_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_CASH_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_OFFLINE_PROJECT": "store-connect-hml",
+        "FIREBASE_CONFIG": "{\"projectId\":\"store-connect-hml\",\"storageBucket\":\"store-connect-hml.firebasestorage.app\"}",
+        "GCLOUD_PROJECT": "store-connect-hml",
+        "EVENTARC_CLOUD_EVENT_SOURCE": "projects/store-connect-hml/locations/us-central1/services/manageVariantProductV1",
+        "FUNCTION_REGION": "us-central1",
+        "FUNCTION_TARGET": "manageVariantProductV1",
+        "LOG_EXECUTION_ID": "true",
+        "FUNCTION_SIGNATURE_TYPE": "http"
+      },
+      "recordedRevision": "managevariantproductv1-00004-lij"
+    },
+    "getVariantProductManagementStateV1": {
+      "entryPoint": "getVariantProductManagementStateV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "324469869942-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "1",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceRequestConcurrency": 80
+      },
+      "nonF10Environment": {
+        "F9_COMMERCIAL_CHECKOUT_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_FIADO_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_RECEIVABLES_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_CASH_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_OFFLINE_PROJECT": "store-connect-hml",
+        "FIREBASE_CONFIG": "{\"projectId\":\"store-connect-hml\",\"storageBucket\":\"store-connect-hml.firebasestorage.app\"}",
+        "GCLOUD_PROJECT": "store-connect-hml",
+        "EVENTARC_CLOUD_EVENT_SOURCE": "projects/store-connect-hml/locations/us-central1/services/getVariantProductManagementStateV1",
+        "FUNCTION_REGION": "us-central1",
+        "FUNCTION_TARGET": "getVariantProductManagementStateV1",
+        "LOG_EXECUTION_ID": "true",
+        "FUNCTION_SIGNATURE_TYPE": "http"
+      },
+      "recordedRevision": "getvariantproductmanagementstatev1-00004-rez"
+    },
+    "getVariantProductManagementResultV1": {
+      "entryPoint": "getVariantProductManagementResultV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "324469869942-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "1",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceRequestConcurrency": 80
+      },
+      "nonF10Environment": {
+        "F9_COMMERCIAL_CHECKOUT_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_FIADO_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_RECEIVABLES_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_CASH_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_OFFLINE_PROJECT": "store-connect-hml",
+        "FIREBASE_CONFIG": "{\"projectId\":\"store-connect-hml\",\"storageBucket\":\"store-connect-hml.firebasestorage.app\"}",
+        "GCLOUD_PROJECT": "store-connect-hml",
+        "EVENTARC_CLOUD_EVENT_SOURCE": "projects/store-connect-hml/locations/us-central1/services/getVariantProductManagementResultV1",
+        "FUNCTION_REGION": "us-central1",
+        "FUNCTION_TARGET": "getVariantProductManagementResultV1",
+        "LOG_EXECUTION_ID": "true",
+        "FUNCTION_SIGNATURE_TYPE": "http"
+      },
+      "recordedRevision": "getvariantproductmanagementresultv1-00004-zef"
+    },
+    "getVariantSaleChoicesV1": {
+      "entryPoint": "getVariantSaleChoicesV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "324469869942-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "1",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceRequestConcurrency": 80
+      },
+      "nonF10Environment": {
+        "F9_COMMERCIAL_CHECKOUT_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_FIADO_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_RECEIVABLES_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_CASH_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_OFFLINE_PROJECT": "store-connect-hml",
+        "FIREBASE_CONFIG": "{\"projectId\":\"store-connect-hml\",\"storageBucket\":\"store-connect-hml.firebasestorage.app\"}",
+        "GCLOUD_PROJECT": "store-connect-hml",
+        "EVENTARC_CLOUD_EVENT_SOURCE": "projects/store-connect-hml/locations/us-central1/services/getVariantSaleChoicesV1",
+        "FUNCTION_REGION": "us-central1",
+        "FUNCTION_TARGET": "getVariantSaleChoicesV1",
+        "LOG_EXECUTION_ID": "true"
+      },
+      "recordedRevision": "getvariantsalechoicesv1-00004-wov"
+    },
+    "confirmVariantSaleV1": {
+      "entryPoint": "confirmVariantSaleV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "324469869942-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "1",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceRequestConcurrency": 80
+      },
+      "nonF10Environment": {
+        "F9_COMMERCIAL_CHECKOUT_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_FIADO_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_RECEIVABLES_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_CASH_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_OFFLINE_PROJECT": "store-connect-hml",
+        "FIREBASE_CONFIG": "{\"projectId\":\"store-connect-hml\",\"storageBucket\":\"store-connect-hml.firebasestorage.app\"}",
+        "GCLOUD_PROJECT": "store-connect-hml",
+        "EVENTARC_CLOUD_EVENT_SOURCE": "projects/store-connect-hml/locations/us-central1/services/confirmVariantSaleV1",
+        "FUNCTION_REGION": "us-central1",
+        "FUNCTION_TARGET": "confirmVariantSaleV1",
+        "LOG_EXECUTION_ID": "true",
+        "FUNCTION_SIGNATURE_TYPE": "http"
+      },
+      "recordedRevision": "confirmvariantsalev1-00004-jod"
+    },
+    "getVariantSaleResultV1": {
+      "entryPoint": "getVariantSaleResultV1",
+      "runtime": "nodejs22",
+      "serviceConfig": {
+        "serviceAccountEmail": "324469869942-compute@developer.gserviceaccount.com",
+        "availableMemory": "256Mi",
+        "availableCpu": "1",
+        "timeoutSeconds": 60,
+        "ingressSettings": "ALLOW_ALL",
+        "allTrafficOnLatestRevision": true,
+        "maxInstanceRequestConcurrency": 80
+      },
+      "nonF10Environment": {
+        "F9_COMMERCIAL_CHECKOUT_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_FIADO_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_RECEIVABLES_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_CASH_PROJECT": "store-connect-hml",
+        "F9_COMMERCIAL_OFFLINE_PROJECT": "store-connect-hml",
+        "FIREBASE_CONFIG": "{\"projectId\":\"store-connect-hml\",\"storageBucket\":\"store-connect-hml.firebasestorage.app\"}",
+        "GCLOUD_PROJECT": "store-connect-hml",
+        "EVENTARC_CLOUD_EVENT_SOURCE": "projects/store-connect-hml/locations/us-central1/services/getVariantSaleResultV1",
+        "FUNCTION_REGION": "us-central1",
+        "FUNCTION_TARGET": "getVariantSaleResultV1",
+        "LOG_EXECUTION_ID": "true",
+        "FUNCTION_SIGNATURE_TYPE": "http"
+      },
+      "recordedRevision": "getvariantsaleresultv1-00004-may"
+    }
+  }
+}

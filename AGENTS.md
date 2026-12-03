@@ -1,3 +1,62 @@
+## Consolidacao GitHub F10 - 03/12/2026
+
+Branch vigente: feat/f10-android-1.0.9-53 (as notas F7 abaixo sao historicas). Os fontes exatos das dez Functions F10 publicadas Web/Android ficam em deploy/f10/prod/functions, com manifests e configuracoes; HML aprovado fica separado em deploy/f10/hml/functions. Isso preserva o functions/ principal e seus outros modulos/trabalhos locais, sem sobrescrever seu index global. Nunca usar uma composicao antiga/geral para restaurar cegamente as dez Functions seletivas.
+Recuperacao: deploy/f10/RECOVERY.txt e scripts/f10/verify_published_sources.py. Preservar AAB/keystore/credenciais e .local-preservation privados fora do GitHub. Nenhuma limpeza e autorizada por esta consolidacao; trabalhos independentes staged/unstaged precisam de tratamento proprio.
+O relatorio final com SHA do commit e confirmacao do push e gerado apos o push em STORECONNECT_CONSOLIDACAO_GITHUB_F10_20261203.txt local; o escopo reprodutivel e versionado em docs/releases/f10/CONSOLIDACAO_20261203.txt.
+
+## F10 Android AMINAH habilitado e CONECT_FARMA homologada — 03/12/2026
+
+CONECT_FARMA: homologacao comercial Android1.0.9(53) APROVADA pelo proprietario no Motorola One Fusion, nos16 itens declarados, incluindo vendas simples/variantes/mistas, pagamentos, fiado, estoque, financeiro, relatorios e impressao. Nao foram testes executados pelo agente; nao repetir os ja aprovados.
+AMINAH yeq1EoG6PNUseAEojwa8: Android online enabled/epoch4, transicao unica pelo contrato existente em 03/12/2026 10:21:57 America/Sao_Paulo. Catalog1/VariantSales2/UnifiedWeb3/Writer1 preservados.
+Android CONECT_FARMA e contratos Web das duas lojas preservados. Dez Functions existentes e bindings inalterados; nenhuma republicacao. Gates piloto e independente continuam disabled. Sem alteracoes Rules/IAM/Hosting/Flutter, novo APK/AAB, vendas AMINAH, acesso a aparelhos ou operacoes protegidas.
+Relatorio: docs/releases/F10_ANDROID_AMINAH_E_HOMOLOGACAO_CONECT_FARMA_20261203.txt. Este registro atualiza as notas historicas de AMINAH Android pendente/nao habilitado e CONECT_FARMA aguardando homologacao.
+Melhorias futuras registradas somente para HML: abertura da gestao; selecao de variantes; abertura do pagamento/confirmacao; erros amigaveis sem stack trace; apresentacao monetaria. Nao implementar nesta etapa. Lista: docs/backlog/F10_ANDROID_MELHORIAS_HML_20261203.txt.
+Preservar todas as decisoes, configuracoes e registros anteriores, dados locais e as duas tentativas protegidas do Samsung. Execucao desta habilitacao encerrada.
+
+## F10 Android PROD CONECT_FARMA habilitado — 03/12/2026
+
+Ciclo expressamente autorizado concluido em 03/12/2026 08:24:49 America/Sao_Paulo: dez Functions F10 publicadas ACTIVE em store-connect-app/us-central1 com o pacote SHA-256 68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688.
+CONECT_FARMA MKbZSI6ncHYZAEmFvCv9: Android online enabled, epoch4, parent Web unified3/writer1. Catalog1/variantSales2/unifiedWeb3/writer1 preservados.
+AMINAH yeq1EoG6PNUseAEojwa8: Web preservada, Android NAO habilitado (androidOnline ausente). Nao ativar Android AMINAH sem nova autorizacao nominal.
+Gates Android enabled vinculados ao pacote aprovado; gates F10_PILOT_WRITES e F10_INDEPENDENT_WRITES continuam disabled. Rules/IAM/Hosting/Flutter/dados comerciais e operacoes protegidas inalterados.
+Transicao administrativa executada uma vez pelo contrato homologado, com audit real. Sem retry/replay/rollback, venda de teste ou acesso a aparelhos. Nenhum novo APK/AAB.
+Evidencias e revisoes: docs/releases/F10_ANDROID_PROD_CONECT_FARMA_20261203.txt. Homologacao manual no Motorola fica para o proprietario; nao declarar testes funcionais ainda nao realizados.
+Este registro atualiza as notas anteriores de backend/admissao Android PROD pendentes. Preservar todas as demais decisoes e os registros historicos abaixo.
+
+## AAB oficial 1.0.9 (53) validado no Windows — 03/12/2026
+
+Compilacao MANUAL do proprietario no projeto original: BUILD SUCCESSFUL in5m36s,507 tarefas(435 executadas/72 atualizadas), finalizada01:14:31 em America/Sao_Paulo. Logs existentes confirmados; nenhum novo build pelo agente.
+O proprietario informou Smart App Control temporariamente desativado por iniciativa propria, com Microsoft Defender ativo. Este registro atualiza o estado historico descrito abaixo; nao autoriza agentes a alterar politicas ou controles de seguranca.
+AAB validado: releases/android/1.0.9+53/storeconnect-prod-1.0.9+53.aab
+SHA-256: f386f009b13ad3f840218cf783a85481ee88bfef9b980e05d4ef07d5b47f8d01
+VersionName1.0.9, versionCode53, com.storeeconnect.app, FirebasePROD, assinatura oficial de upload, ABIs Flutter ARMv7/ARM64/x86_64, bundle e ELF64 alinhados16KB; define F10_ANDROID_ONLINE_CANDIDATE=true confirmado no comando real da compilacao.200 arquivos Dart e lock preservados em relacao a ef59c654.
+Relatorio: docs/releases/F10_AAB_1_0_9_53_VALIDADO_20261203.txt. Pronto para envio MANUAL do proprietario; nenhuma publicacao Play, instalacao ou alteracao de backend/admissoes PROD foi feita. Nao reconstruir o bundle validado sem necessidade e autorizacao.
+Mantida a decisao Windows/projeto original; nenhuma instalacao Linux/Ubuntu/WSL adicional/Docker/VM. Preservar configuracoes, dados locais, tentativas protegidas e dispositivos.
+
+## Decisao vigente — manter o ambiente Windows original (02/12/2026)
+
+Determinacao expressa do proprietario: manter C:\Users\rodri\Projetos\store_connect e o Windows restaurado, com Flutter 3.32.6 / Dart 3.8.1.
+Nao instalar Linux, Ubuntu, WSL adicional, Docker ou maquinas virtuais. Esta decisao substitui as instrucoes anteriores de retomada desses ambientes; nao executar os antigos roteiros de instalacao.
+O caminho escolhido para o bloqueio conhecido do Smart App Control e solicitar revisao dos executaveis oficiais Flutter no portal Microsoft Security Intelligence: https://www.microsoft.com/en-us/wdsi/filesubmission, produto Smart App Control.
+Reutilizar hashes, CodeIntegrity e procedencia ja coletados. Preparar somente os executaveis oficiais exatos e evidencias sanitizadas; nao enviar codigo Store&Connect, credenciais, chaves, configuracoes privadas ou dados comerciais. O envio inicial e manual; nao foi efetuado pelo agente.
+Nao repetir diagnosticos, fazer novos builds, atualizar SDK/dependencias ou desativar/enfraquecer controles de seguranca como parte dessa solicitacao. A revisao nao garante desbloqueio; aguardar resposta antes de nova decisao.
+Objetivo mantido: gerar APKs e AABs normalmente no Windows usando o projeto original e as configuracoes aprovadas. Preservar todos os dados locais, operacoes historicas/protegidas e dispositivos.
+
+## Ambiente oficial Store&Connect — configuracao fixada em 02/12/2026
+
+Referencia: checkpoint ef59c654; projeto C:\Users\rodri\Projetos\store_connect.
+Usar exclusivamente Flutter 3.32.6 / Dart 3.8.1 em C:\Users\rodri\develop\flutter_3.32.6.
+O Flutter 3.47.5 em C:\Users\rodri\develop\flutter pertence aos demais projetos: nao remover, atualizar, reconfigurar ou alterar o PATH global para esta tarefa.
+Abrir StoreConnect-Terminal.cmd para o PowerShell do projeto, ou dot-source tools/Enter-StoreConnect.ps1 no terminal deste projeto. O ambiente e restrito ao processo; flutter/dart passam pelo guard de SDK/lock e usam caminhos absolutos.
+Para iniciar a IDE com o mesmo PATH, usar StoreConnect-AndroidStudio.cmd. Uma instancia da IDE ja aberta conserva seu ambiente anterior: fechar/reabrir normalmente antes de utilizar esse launcher; nao encerrar automaticamente trabalho do usuario. Na IDE, manter o Dart SDK em flutter_3.32.6/bin/cache/dart-sdk e Gradle JDK 21; nao aceitar migracoes automaticas.
+pubspec.lock e analysis_options.yaml oficiais sao os de ef59c654. Nunca usar flutter upgrade, channel, downgrade, pub upgrade/add/remove ou resolver dependencias pelo SDK 3.47.5 neste projeto.
+Metadados: quando realmente necessario, usar o Flutter fixado com pub get --offline --enforce-lockfile (sem upgrade). Nao editar arquivos gerados manualmente para simular versoes.
+Os comandos de analyze/build/run/test no terminal fixado usam --no-pub. O guard Gradle existente tambem interrompe SDK ou lock divergente. Nao remover os guards para contornar incompatibilidade.
+Configuracao AAB preservada: prod; lib/main_prod.dart; F10_ANDROID_ONLINE_CANDIDATE=true; 1.0.9+53; applicationId com.storeeconnect.app; Firebase store-connect-app; assinatura oficial relativa; Gradle 8.12 / JDK 21 / SDK-NDK originais.
+As protecoes detectam deriva e impedem execucao pelos caminhos oficiais; nao bloqueiam uma edicao manual deliberada ou um executavel externo chamado por caminho absoluto. Nenhuma politica Windows ou SDK global deve ser alterado.
+Smart App Control continua ativo: restaurar configuracao nao remove o bloqueio AOT ja comprovado. Nao tentar build, instalar Linux ou repetir diagnostico sem instrucao especifica.
+Preservar os 200 arquivos Dart aprovados, dados locais, operacoes protegidas e dispositivos. Warnings/infos e copias antigas de diagnostico ficam intactos.
+
 # REGRA PRINCIPAL — PROD É A BASE, HML É O DESENVOLVIMENTO
 
 Esta é uma determinação expressa do proprietário do Store&Connect e tem prioridade sobre orientações anteriores conflitantes.
@@ -53,6 +112,19 @@ interromper Rodrigo.
 
 Pare e peça decisão somente quando houver ambiguidade real, mudança
 arquitetural, risco, produção ou alteração fora do combinado.
+
+**POLÍTICA DE BRANCHES — DESENVOLVIMENTO POR ETAPAS**
+
+O proprietário definiu que o Store&Connect deve utilizar um modelo simples de desenvolvimento Git, organizado por etapas do projeto.
+
+1. Manter uma branch ativa por etapa de desenvolvimento.
+2. Continuar trabalhando nessa branch até a conclusão e homologação da etapa, com commits de checkpoints.
+3. Criar uma nova branch apenas no início de outra etapa ou quando houver justificativa técnica concreta.
+4. Não criar automaticamente várias branches de review, release, preservação ou worktrees para uma única entrega.
+5. Preservar a main e todas as branches existentes até decisão expressa do proprietário.
+6. Não realizar merge, exclusão, force-push ou mudança de branch sem autorização.
+7. Priorizar a simplicidade, a rastreabilidade e a continuidade do trabalho.
+8. Manter a regra fundamental: PROD é a referência funcional; HML é o ambiente de desenvolvimento e homologação.
 
 ## Git
 

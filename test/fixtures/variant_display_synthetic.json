@@ -1,0 +1,110 @@
+{
+  "storeId": "synthetic-store",
+  "productId": "synthetic-shirt",
+  "parentProfile": {
+    "identity": {
+      "kind": "variantParent",
+      "storeId": "synthetic-store",
+      "variantId": null,
+      "projectId": "demo-f10-ui",
+      "productId": "synthetic-shirt"
+    },
+    "schemaVersion": 1,
+    "configuration": {
+      "priceCents": 1000,
+      "imageUrl": "https://example.invalid/synthetic-parent.webp"
+    }
+  },
+  "variants": {
+    "synthetic-variant-1": {
+      "lotes": [],
+      "productId": "synthetic-shirt",
+      "isArchived": false,
+      "variantSchemaVersion": 1,
+      "quantidade": 5,
+      "updatedAt": "2000-01-01T00:00:00.000Z",
+      "attributes": [
+        {
+          "attributeId": "attribute-1",
+          "valueId": "attribute-1-value-1"
+        },
+        {
+          "attributeId": "attribute-2",
+          "valueId": "attribute-2-value-1"
+        }
+      ],
+      "createdAt": "2000-01-01T00:00:00.000Z",
+      "name": "Variante"
+    },
+    "synthetic-variant-2": {
+      "productId": "synthetic-shirt",
+      "quantidade": 3,
+      "attributes": [
+        {
+          "attributeId": "attribute-1",
+          "valueId": "attribute-1-value-2"
+        },
+        {
+          "attributeId": "attribute-2",
+          "valueId": "attribute-2-value-2"
+        }
+      ],
+      "lotes": [],
+      "name": "Variante",
+      "isArchived": false,
+      "updatedAt": "2000-01-01T00:00:00.000Z",
+      "variantSchemaVersion": 1,
+      "createdAt": "2000-01-01T00:00:00.000Z"
+    }
+  },
+  "profiles": {
+    "synthetic-variant-1": {
+      "configuration": {
+        "fiscal": {
+          "mode": "inherit"
+        },
+        "costCents": {
+          "mode": "inherit"
+        },
+        "imageUrl": {
+          "mode": "inherit"
+        },
+        "priceCents": {
+          "mode": "inherit"
+        }
+      },
+      "schemaVersion": 1,
+      "identity": {
+        "storeId": "synthetic-store",
+        "kind": "variant",
+        "variantId": "synthetic-variant-1",
+        "projectId": "demo-f10-ui",
+        "productId": "synthetic-shirt"
+      }
+    },
+    "synthetic-variant-2": {
+      "identity": {
+        "projectId": "demo-f10-ui",
+        "variantId": "synthetic-variant-2",
+        "storeId": "synthetic-store",
+        "kind": "variant",
+        "productId": "synthetic-shirt"
+      },
+      "schemaVersion": 1,
+      "configuration": {
+        "costCents": {
+          "mode": "inherit"
+        },
+        "fiscal": {
+          "mode": "inherit"
+        },
+        "imageUrl": {
+          "mode": "inherit"
+        },
+        "priceCents": {
+          "mode": "inherit"
+        }
+      }
+    }
+  }
+}

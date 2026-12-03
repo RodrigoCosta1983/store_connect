@@ -1,0 +1,995 @@
+{
+  "project": "store-connect-hml",
+  "artifactSha256": "453712a71d0958ab5d50130b6bedb64e9cc2c893835b9a928abf57fbd0975029",
+  "artifactBytes": 146537,
+  "files": {
+    "categories/categoryHierarchyContract.js": "af44c14c079be28ac2c70761e65fc0dd18e3bea9f7a03bd5731cd5c485a3a4e5",
+    "contracts/productCommercialC5.js": "7667407c54b4db2f944f2956c1d06cb752b2e046b43b09c88a6e0176054bc0f1",
+    "contracts/productCommercialPersistenceC5.js": "72cb39dcfe55b1d0e25d00434a22588d88870aa1a574ef257d1b419fb1b7f39d",
+    "contracts/productEligibilityC5.js": "7481fb1ca77d7064ef16f2b57625a544be594179cd5af06073e7cdcd8997eb2d",
+    "contracts/productVariantsV1.js": "4ce0871c166da77b0b3f0bb3e3a2157cdc727d82b009543c72c47985e9aa8d96",
+    "index.js": "29e208e827457e0306ecfc778028f447beac86a3c7ded410610ed9baf0485fd5",
+    "package-lock.json": "ace6fec02dc2ef3d68a2334f1972af5808188b295e5a0bb5a2c1273a0610b19a",
+    "package.json": "1bdfe5f98babc913e2ab96559f5e203b77a9cad2cafc2c2f406ab515a994c204",
+    "pilot/firestoreBootstrap.js": "a5decebefda8f43b30c0873b830931e8e486483effa56402a99deef91411e360",
+    "pilot/legacyWriterBarrier.js": "c6f983a26447d058e0563a67d0bd413a3f385bf3b0cc16b53cc67ae5cea30345",
+    "pilot/pharmacyProductionTarget.js": "ea5f5bea724e25b76b4feb13f322e0a8cb9841e8361dfa15056fc2dc4a794916",
+    "pilot/pilotSimpleWriter.js": "374f5309e6277ed8a3c2fcf2e11212218479bf322d5e0aba69954ebe1cd1de92",
+    "pilot/pilotWriterPolicy.js": "bfbceb7589740c5b15a955a2c7241ae24a9bbf3eaaa9c21f40b929cf6671379c",
+    "products/createProduct.js": "08bf5d05efab95ae7bfbefc6ecb50da16cc23fd54d6f7d73dd59ad2fca95a0ed",
+    "products/createProductContract.js": "c4807365f3392a94c7edd8f801be7f4fc9def431665d70202b9f7cf552320c1d",
+    "products/f10Admission.js": "73d2ab38ece9b2577fdc610fc293d0852e02b0bbc57e0602e65b5dca8400faae",
+    "products/f10AndroidOnlineAdmission.js": "013aa915612d49a51987fffef8d78c5c856df6826e1fb22ed680ac04caad6dde",
+    "products/f10CatalogAdmission.js": "3e05e46e3fe868160534fcd1d8df0a8dfd643805ceee2153f8080a81c5558bc3",
+    "products/f10UnifiedSalesAdmission.js": "f309bb6cdb0290271a75b6afad77e8cf17af149fea37043ab687c7dfda34a288",
+    "products/f10VariantSalesAdmission.js": "a9fc6e9ebc29e61c3ffca230fe3294d74ee7993475e142b69284cd5925bd8dd7",
+    "products/manageVariantProductV1.js": "e3cef4d1da464ff907ef9a49d0b80e98de52f2ee0a976d98f8edacc94ec7321b",
+    "products/pilotProductAdapter.js": "6837b3cbff4cf4473295c56f5dabd7a7881071585a56e72e3c5b819dd06cbe78",
+    "products/productCategoryContract.js": "e3698441d3cb02986bf4653c833e03a87b8ef01267ccfafda6c0164d28e2340a",
+    "products/productCodeReservation.js": "39f231d0dea6b5b7491f1b6076372203c9609cd3a2a37683f4e6cbafd93075ed",
+    "products/productMutationContract.js": "13e5aaa8d4943994d577d46e3a79b9f7c56a047c8936e2ab6bffd8b6afc400ab",
+    "products/productVariantCodesC2.js": "be0ab6118c2fba44330c3356e73c29fa323b28f21e6826e53c00475c1c4167ab",
+    "products/productVariantsC1.js": "8fdaad4422da88a5ba14e2d65aa5612b4360afd4902f587dcf21a03e08ac4504",
+    "products/productVariantsC3.js": "650c3983056869ee642a1363a42bba88f2a65dc53aa4df806cf0d19d2e702c41",
+    "products/productVariantsReadB2A.js": "2a1caf52fd9282668536814a8de4ac831f0f3588efea29160cb90bd71438fbad",
+    "products/productVariantStockC3.js": "e42583d8901580b965a6ee07b92cf6e2ee6e7832ede599303935ad8dbd7bacd6",
+    "products/productVariantStructureC5.js": "b2cadc92605ad184b6a50b43afc41b62017153aaa722313a4f1247ed130debd1",
+    "products/registerVariantProductV1.js": "fce51ae8de68e3f89dee37af1a8125a0de3bf8a7e0daf22d165345373aafd2e6",
+    "products/simpleProductCommercialAccess.js": "259c6b43f9d46e4404060431842abce015004c125069fdc8b560a03679d0b285",
+    "products/simpleProductStockIntent.js": "1359960c91c38b7ce762095457899b78a9ca2f61c9eb1a7675df844b439597a3",
+    "products/updateProduct.js": "bf1e3b5b0cb6653b291101f7d0fed2d4f6524f1332f8dd5691052686fc735d45",
+    "products/updateProductContract.js": "5a1edb663a96cb99f9028ee2c600962d9bf52bfe7fde1ac65234687c578c3ed0",
+    "sales/commercialOperationContext.js": "9892eb6b44cf223da95804cdca41595aa5b518f3dcb27404eff8acc69ab59f74",
+    "sales/confirmSaleV2.js": "4da98ab7e3b3a38838e6df3ae98fda208a256ff89b5ccce9b765f700c688b3f7",
+    "sales/createDeferredSaleV1.js": "fed0b3b752b893b2c4a4170d2edd7b8ffb92dec5362639ce999b1430869e2281",
+    "sales/createManualCashV1.js": "ee527191f1581196d380a254ab58888ab21a11f34c6a6afa482fbbbcb5a279cb",
+    "sales/offlineSaleRecoveryPolicy.js": "236646102f69032b62d42e32a489c11f12dd9a895c6d48671d61922620a866fe",
+    "sales/receiveDebtPaymentV1.js": "17fe0e9fe6d3e112af582e7076247b57cc668ee75f0940404a5e6c499e630005",
+    "sales/saleV2Contract.js": "5725ec36b65d65bb6c7f1c68b6c8bb188b77002fc9d0443b16cedf50996dcded",
+    "sales/splitPaymentBreakdown.js": "ec042a8f06f89b0e377b6036b01bd2161c9001a58bf62c18fb848cfaede9a179",
+    "sales/storeWriterAdmission.js": "90c508669a98ea92d9d21553abc48510827679a1d74798ee7e01eff66323c825",
+    "sales/syncOfflineSaleV1.js": "2d03d692509215ede488e3387fd708a8dd833bcf3c66fb6dace39cac2a4bc6ee",
+    "sales/transactionalWriterAdmission.js": "55b1e9d631f3f79927facc2f98452a8b0f1b23d2a87329f06e023aa1050d8740",
+    "sales/unifiedVariantCommand.js": "5de6c8f78369c5bf94592993c98ba714f5903e46b6888ab293353f293e0601b8",
+    "sales/variantSaleV1.js": "0625995f123385d07f38458163608eed481ba575e82fc8e1cd7b180bf639cfa4"
+  },
+  "zipMetadata": {
+    "artifactSha256": "453712a71d0958ab5d50130b6bedb64e9cc2c893835b9a928abf57fbd0975029",
+    "artifactBytes": 146537,
+    "commentHex": "",
+    "entries": [
+      {
+        "name": "categories/categoryHierarchyContract.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "af44c14c079be28ac2c70761e65fc0dd18e3bea9f7a03bd5731cd5c485a3a4e5"
+      },
+      {
+        "name": "contracts/productCommercialC5.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "7667407c54b4db2f944f2956c1d06cb752b2e046b43b09c88a6e0176054bc0f1"
+      },
+      {
+        "name": "contracts/productCommercialPersistenceC5.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "72cb39dcfe55b1d0e25d00434a22588d88870aa1a574ef257d1b419fb1b7f39d"
+      },
+      {
+        "name": "contracts/productEligibilityC5.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "7481fb1ca77d7064ef16f2b57625a544be594179cd5af06073e7cdcd8997eb2d"
+      },
+      {
+        "name": "contracts/productVariantsV1.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "4ce0871c166da77b0b3f0bb3e3a2157cdc727d82b009543c72c47985e9aa8d96"
+      },
+      {
+        "name": "index.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "29e208e827457e0306ecfc778028f447beac86a3c7ded410610ed9baf0485fd5"
+      },
+      {
+        "name": "package-lock.json",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "ace6fec02dc2ef3d68a2334f1972af5808188b295e5a0bb5a2c1273a0610b19a"
+      },
+      {
+        "name": "package.json",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "1bdfe5f98babc913e2ab96559f5e203b77a9cad2cafc2c2f406ab515a994c204"
+      },
+      {
+        "name": "pilot/firestoreBootstrap.js",
+        "dateTime": [
+          2026,
+          12,
+          2,
+          16,
+          21,
+          8
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "a5decebefda8f43b30c0873b830931e8e486483effa56402a99deef91411e360"
+      },
+      {
+        "name": "pilot/legacyWriterBarrier.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "c6f983a26447d058e0563a67d0bd413a3f385bf3b0cc16b53cc67ae5cea30345"
+      },
+      {
+        "name": "pilot/pharmacyProductionTarget.js",
+        "dateTime": [
+          2026,
+          12,
+          2,
+          15,
+          54,
+          26
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "ea5f5bea724e25b76b4feb13f322e0a8cb9841e8361dfa15056fc2dc4a794916"
+      },
+      {
+        "name": "pilot/pilotSimpleWriter.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "374f5309e6277ed8a3c2fcf2e11212218479bf322d5e0aba69954ebe1cd1de92"
+      },
+      {
+        "name": "pilot/pilotWriterPolicy.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "bfbceb7589740c5b15a955a2c7241ae24a9bbf3eaaa9c21f40b929cf6671379c"
+      },
+      {
+        "name": "products/createProduct.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "08bf5d05efab95ae7bfbefc6ecb50da16cc23fd54d6f7d73dd59ad2fca95a0ed"
+      },
+      {
+        "name": "products/createProductContract.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "c4807365f3392a94c7edd8f801be7f4fc9def431665d70202b9f7cf552320c1d"
+      },
+      {
+        "name": "products/f10Admission.js",
+        "dateTime": [
+          2026,
+          12,
+          2,
+          15,
+          54,
+          26
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "73d2ab38ece9b2577fdc610fc293d0852e02b0bbc57e0602e65b5dca8400faae"
+      },
+      {
+        "name": "products/f10AndroidOnlineAdmission.js",
+        "dateTime": [
+          2026,
+          12,
+          2,
+          15,
+          54,
+          26
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "013aa915612d49a51987fffef8d78c5c856df6826e1fb22ed680ac04caad6dde"
+      },
+      {
+        "name": "products/f10CatalogAdmission.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "3e05e46e3fe868160534fcd1d8df0a8dfd643805ceee2153f8080a81c5558bc3"
+      },
+      {
+        "name": "products/f10UnifiedSalesAdmission.js",
+        "dateTime": [
+          2026,
+          12,
+          2,
+          15,
+          54,
+          26
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "f309bb6cdb0290271a75b6afad77e8cf17af149fea37043ab687c7dfda34a288"
+      },
+      {
+        "name": "products/f10VariantSalesAdmission.js",
+        "dateTime": [
+          2026,
+          12,
+          2,
+          15,
+          54,
+          26
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "a9fc6e9ebc29e61c3ffca230fe3294d74ee7993475e142b69284cd5925bd8dd7"
+      },
+      {
+        "name": "products/manageVariantProductV1.js",
+        "dateTime": [
+          2026,
+          12,
+          2,
+          15,
+          54,
+          26
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "e3cef4d1da464ff907ef9a49d0b80e98de52f2ee0a976d98f8edacc94ec7321b"
+      },
+      {
+        "name": "products/pilotProductAdapter.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "6837b3cbff4cf4473295c56f5dabd7a7881071585a56e72e3c5b819dd06cbe78"
+      },
+      {
+        "name": "products/productCategoryContract.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "e3698441d3cb02986bf4653c833e03a87b8ef01267ccfafda6c0164d28e2340a"
+      },
+      {
+        "name": "products/productCodeReservation.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "39f231d0dea6b5b7491f1b6076372203c9609cd3a2a37683f4e6cbafd93075ed"
+      },
+      {
+        "name": "products/productMutationContract.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "13e5aaa8d4943994d577d46e3a79b9f7c56a047c8936e2ab6bffd8b6afc400ab"
+      },
+      {
+        "name": "products/productVariantCodesC2.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "be0ab6118c2fba44330c3356e73c29fa323b28f21e6826e53c00475c1c4167ab"
+      },
+      {
+        "name": "products/productVariantsC1.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "8fdaad4422da88a5ba14e2d65aa5612b4360afd4902f587dcf21a03e08ac4504"
+      },
+      {
+        "name": "products/productVariantsC3.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "650c3983056869ee642a1363a42bba88f2a65dc53aa4df806cf0d19d2e702c41"
+      },
+      {
+        "name": "products/productVariantsReadB2A.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "2a1caf52fd9282668536814a8de4ac831f0f3588efea29160cb90bd71438fbad"
+      },
+      {
+        "name": "products/productVariantStockC3.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "e42583d8901580b965a6ee07b92cf6e2ee6e7832ede599303935ad8dbd7bacd6"
+      },
+      {
+        "name": "products/productVariantStructureC5.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "b2cadc92605ad184b6a50b43afc41b62017153aaa722313a4f1247ed130debd1"
+      },
+      {
+        "name": "products/registerVariantProductV1.js",
+        "dateTime": [
+          2026,
+          12,
+          2,
+          15,
+          54,
+          26
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "fce51ae8de68e3f89dee37af1a8125a0de3bf8a7e0daf22d165345373aafd2e6"
+      },
+      {
+        "name": "products/simpleProductCommercialAccess.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "259c6b43f9d46e4404060431842abce015004c125069fdc8b560a03679d0b285"
+      },
+      {
+        "name": "products/simpleProductStockIntent.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "1359960c91c38b7ce762095457899b78a9ca2f61c9eb1a7675df844b439597a3"
+      },
+      {
+        "name": "products/updateProduct.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "bf1e3b5b0cb6653b291101f7d0fed2d4f6524f1332f8dd5691052686fc735d45"
+      },
+      {
+        "name": "products/updateProductContract.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "5a1edb663a96cb99f9028ee2c600962d9bf52bfe7fde1ac65234687c578c3ed0"
+      },
+      {
+        "name": "sales/commercialOperationContext.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "9892eb6b44cf223da95804cdca41595aa5b518f3dcb27404eff8acc69ab59f74"
+      },
+      {
+        "name": "sales/confirmSaleV2.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "4da98ab7e3b3a38838e6df3ae98fda208a256ff89b5ccce9b765f700c688b3f7"
+      },
+      {
+        "name": "sales/createDeferredSaleV1.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "fed0b3b752b893b2c4a4170d2edd7b8ffb92dec5362639ce999b1430869e2281"
+      },
+      {
+        "name": "sales/createManualCashV1.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "ee527191f1581196d380a254ab58888ab21a11f34c6a6afa482fbbbcb5a279cb"
+      },
+      {
+        "name": "sales/offlineSaleRecoveryPolicy.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "236646102f69032b62d42e32a489c11f12dd9a895c6d48671d61922620a866fe"
+      },
+      {
+        "name": "sales/receiveDebtPaymentV1.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "17fe0e9fe6d3e112af582e7076247b57cc668ee75f0940404a5e6c499e630005"
+      },
+      {
+        "name": "sales/saleV2Contract.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "5725ec36b65d65bb6c7f1c68b6c8bb188b77002fc9d0443b16cedf50996dcded"
+      },
+      {
+        "name": "sales/splitPaymentBreakdown.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "ec042a8f06f89b0e377b6036b01bd2161c9001a58bf62c18fb848cfaede9a179"
+      },
+      {
+        "name": "sales/storeWriterAdmission.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "90c508669a98ea92d9d21553abc48510827679a1d74798ee7e01eff66323c825"
+      },
+      {
+        "name": "sales/syncOfflineSaleV1.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "2d03d692509215ede488e3387fd708a8dd833bcf3c66fb6dace39cac2a4bc6ee"
+      },
+      {
+        "name": "sales/transactionalWriterAdmission.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "55b1e9d631f3f79927facc2f98452a8b0f1b23d2a87329f06e023aa1050d8740"
+      },
+      {
+        "name": "sales/unifiedVariantCommand.js",
+        "dateTime": [
+          2026,
+          12,
+          1,
+          23,
+          43,
+          40
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "5de6c8f78369c5bf94592993c98ba714f5903e46b6888ab293353f293e0601b8"
+      },
+      {
+        "name": "sales/variantSaleV1.js",
+        "dateTime": [
+          2026,
+          12,
+          2,
+          16,
+          0,
+          52
+        ],
+        "compressType": 8,
+        "createSystem": 0,
+        "externalAttr": 2176188416,
+        "internalAttr": 0,
+        "flagBits": 0,
+        "extraHex": "",
+        "commentHex": "",
+        "sha256": "0625995f123385d07f38458163608eed481ba575e82fc8e1cd7b180bf639cfa4"
+      }
+    ]
+  },
+  "provenance": "Published source bytes verified in completed stages; no new remote reads in consolidation."
+}

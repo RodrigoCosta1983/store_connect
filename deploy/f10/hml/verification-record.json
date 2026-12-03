@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "project": "store-connect-hml",
+  "checks": [
+    "Real remote Auth/App Check middleware and HML bootstrap",
+    "Published Android catalog and protected registration lookup",
+    "Published manager and scoped Rules reads",
+    "Remote unified online confirmation, result lookup, stock and history"
+  ],
+  "stores": [
+    {
+      "storeId": "android-f10-farma-hml",
+      "androidEpoch": 4,
+      "webEpoch": 3,
+      "authAccepted": true,
+      "registeredHmlDebugAppCheckAccepted": true,
+      "missingAppCheckDenied": true,
+      "missingAuthDenied": true,
+      "crossStoreDenied": true
+    },
+    {
+      "storeId": "android-f10-aminah-hml",
+      "androidEpoch": 4,
+      "webEpoch": 3,
+      "authAccepted": true,
+      "registeredHmlDebugAppCheckAccepted": true,
+      "missingAppCheckDenied": true,
+      "missingAuthDenied": true,
+      "crossStoreDenied": true
+    }
+  ],
+  "mode": "HML registered debug App Check; real Auth and remote callables/Rules",
+  "realPlayIntegrity": "NOT_EXECUTED",
+  "physicalPrint": "NOT_EXECUTED",
+  "devices": 0,
+  "productionWrites": 0
+}

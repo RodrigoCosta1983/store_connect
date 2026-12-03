@@ -1,0 +1,12 @@
+{
+  "status": "RECORDED_NOT_IMPLEMENTED",
+  "environmentForFutureDevelopment": "HML",
+  "items": [
+    "Otimização da abertura da gestão de variantes",
+    "Otimização da seleção de variantes na venda",
+    "Otimização da abertura do pagamento e confirmação da venda",
+    "Mensagens de erro amigáveis, sem exposição de stack trace",
+    "Padronização da apresentação dos valores monetários"
+  ],
+  "implementationAuthorizedInThisCycle": false
+}

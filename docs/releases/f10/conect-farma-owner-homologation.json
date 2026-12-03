@@ -1,0 +1,27 @@
+{
+  "status": "APPROVED_BY_OWNER",
+  "storeId": "MKbZSI6ncHYZAEmFvCv9",
+  "appVersion": "1.0.9 (53)",
+  "device": "Motorola One Fusion",
+  "evidenceSource": "Owner explicit report in this chat; not tests performed or repeated by agent",
+  "items": [
+    "Gestão de variantes",
+    "Ajuste de estoque",
+    "Estoque agregado",
+    "Seleção de variantes",
+    "Inclusão no carrinho",
+    "Venda com variantes",
+    "Venda simples",
+    "Venda mista",
+    "Baixa de estoque",
+    "Histórico de vendas",
+    "Geração do cupom",
+    "Impressão do cupom",
+    "Pagamento dividido",
+    "Venda fiado e parcelamento",
+    "Financeiro e contas a receber",
+    "Relatórios de vendas"
+  ],
+  "agentDeviceAccesses": 0,
+  "agentCommercialTests": 0
+}
