@@ -63,6 +63,11 @@
 // lib/screens/sales/new_sale_screen.dart
 
 import 'dart:async';
+import 'dart:convert';
+import '../../widgets/product_code_scan_button.dart';
+import '../../services/product_cod_service.dart';
+import '../../services/sale_product_search.dart';
+import '../../services/sale_variant_search_reader.dart';
 import '../../services/android_checkout_cart.dart';
 import '../../widgets/variant_sale_widgets.dart';
 import '../../services/product_variants_form_draft.dart';
@@ -105,8 +110,14 @@ class NewSaleScreen extends StatefulWidget {
   final Future<bool> Function()? connectivityCheck;
   final Stream<InternetStatus>? connectivityEvents;
 
-  const NewSaleScreen({super.key, required this.storeId, this.variantSaleFactory,
-    this.offlineRepository, this.connectivityCheck, this.connectivityEvents});
+  const NewSaleScreen({
+    super.key,
+    required this.storeId,
+    this.variantSaleFactory,
+    this.offlineRepository,
+    this.connectivityCheck,
+    this.connectivityEvents,
+  });
 
   @override
   State<NewSaleScreen> createState() => _NewSaleScreenState();
@@ -118,6 +129,86 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  bool _searchWasUsed = false;
+  String? _cameraSearchScope() {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (!mounted ||
+        !saleCodSearchEnabledForStore(widget.storeId) ||
+        uid == null)
+      return null;
+    return jsonEncode([
+      FirebaseFirestore.instance.app.options.projectId,
+      uid,
+      widget.storeId,
+      _searchController.text,
+    ]);
+  }
+
+  void _onProductSearchChanged(String value) {
+    setState(() {
+      _searchQuery = value;
+      if (saleCodSearchEnabledForStore(widget.storeId) &&
+          value.trim().isNotEmpty)
+        _searchWasUsed = true;
+    });
+  }
+
+  void _applyScannedCod(String code) {
+    if (mounted)
+      fillCodSearch(_searchController, code, _onProductSearchChanged);
+  }
+
+  SaleProductSearch? _saleSearch;
+  Stream<QuerySnapshot>? _hmlProductSearchStream;
+  StreamSubscription<User?>? _searchAuthSubscription;
+
+  void _openHmlSearch() {
+    if (!saleCodSearchEnabledForStore(widget.storeId)) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    _hmlProductSearchStream = FirebaseFirestore.instance
+        .collection('stores')
+        .doc(widget.storeId)
+        .collection('products')
+        .snapshots(includeMetadataChanges: true);
+    _saleSearch = SaleProductSearch(
+      storeId: widget.storeId,
+      reader: (id) => watchSaleVariantSearch(widget.storeId, id),
+    );
+    _saleSearch!.addListener(_searchChanged);
+    _searchAuthSubscription = FirebaseAuth.instance.authStateChanges().listen((
+      user,
+    ) {
+      if (user?.uid != uid) {
+        _saleSearch?.dispose();
+        _saleSearch = null;
+        if (mounted)
+          setState(() {
+            _searchQuery = '';
+            _searchController.clear();
+          });
+      }
+    });
+  }
+
+  void _searchChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void didUpdateWidget(covariant NewSaleScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.storeId != widget.storeId) {
+      _saleSearch?.dispose();
+      _saleSearch = null;
+      _searchAuthSubscription?.cancel();
+      _hmlProductSearchStream = null;
+      _searchQuery = '';
+      _searchWasUsed = false;
+      _searchController.clear();
+      _openHmlSearch();
+    }
+  }
+
   // --- NOVA VARIÁVEL PARA CONTROLAR O ESTADO DA LUPA ---
   bool _isSearching = false;
 
@@ -164,12 +255,14 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
   @override
   void initState() {
     super.initState();
+    _openHmlSearch();
 
     if (kIsWeb) {
       // A versão Web opera online e não inicializa o banco SQLite local.
       _waitingSalesCountStream = Stream<int>.value(0);
     } else {
-      _offlineSalesRepository = widget.offlineRepository ?? OfflineSalesRepository();
+      _offlineSalesRepository =
+          widget.offlineRepository ?? OfflineSalesRepository();
 
       _offlineSalesSyncService = OfflineSalesSyncService(
         repository: _offlineSalesRepository!,
@@ -185,6 +278,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
   @override
   void dispose() {
+    _searchAuthSubscription?.cancel();
+    _saleSearch?.dispose();
     _offlineClaimRetryTimer?.cancel();
     _internetSubscription?.cancel();
 
@@ -198,7 +293,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
   Future<void> _startConnectivityMonitoring() async {
     try {
-      final hasInternet = await (widget.connectivityCheck?.call() ?? _internetConnection.hasInternetAccess);
+      final hasInternet =
+          await (widget.connectivityCheck?.call() ??
+              _internetConnection.hasInternetAccess);
 
       if (!mounted) {
         return;
@@ -218,39 +315,41 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
       await _internetSubscription?.cancel();
 
-      _internetSubscription = (widget.connectivityEvents ?? _internetConnection.onStatusChange).listen(
-        (InternetStatus status) {
-          final online = status == InternetStatus.connected;
+      _internetSubscription =
+          (widget.connectivityEvents ?? _internetConnection.onStatusChange)
+              .listen(
+                (InternetStatus status) {
+                  final online = status == InternetStatus.connected;
 
-          debugPrint('🌐 INTERNET: ${online ? "ONLINE" : "OFFLINE"}');
+                  debugPrint('🌐 INTERNET: ${online ? "ONLINE" : "OFFLINE"}');
 
-          if (!mounted) {
-            return;
-          }
+                  if (!mounted) {
+                    return;
+                  }
 
-          final wasOnline = _isOnline;
+                  final wasOnline = _isOnline;
 
-          if (online != _isOnline) {
-            setState(() {
-              _isOnline = online;
-            });
-          }
+                  if (online != _isOnline) {
+                    setState(() {
+                      _isOnline = online;
+                    });
+                  }
 
-          // Sincroniza somente na transição real OFFLINE -> ONLINE.
-          if (!wasOnline && online) {
-            unawaited(_syncPendingOfflineSales());
-          }
-        },
-        onError: (Object error) {
-          debugPrint('⚠️ Erro ao monitorar Internet: $error');
+                  // Sincroniza somente na transição real OFFLINE -> ONLINE.
+                  if (!wasOnline && online) {
+                    unawaited(_syncPendingOfflineSales());
+                  }
+                },
+                onError: (Object error) {
+                  debugPrint('⚠️ Erro ao monitorar Internet: $error');
 
-          if (mounted && _isOnline) {
-            setState(() {
-              _isOnline = false;
-            });
-          }
-        },
-      );
+                  if (mounted && _isOnline) {
+                    setState(() {
+                      _isOnline = false;
+                    });
+                  }
+                },
+              );
     } catch (error) {
       debugPrint('⚠️ Erro ao verificar Internet: $error');
 
@@ -293,9 +392,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
           : await syncService.syncPendingSales();
       if ((result.hasBusyClaims || result.retryAutomatically) && mounted) {
         _offlineClaimRetryTimer?.cancel();
-        final retryDelay = result.hasBusyClaims ? const Duration(seconds: 125) : const Duration(seconds: 15);
+        final retryDelay = result.hasBusyClaims
+            ? const Duration(seconds: 125)
+            : const Duration(seconds: 15);
         _offlineClaimRetryTimer = Timer(retryDelay, () {
-          if (mounted) unawaited(_syncPendingOfflineSales(recoveryOnly: recoveryOnly));
+          if (mounted)
+            unawaited(_syncPendingOfflineSales(recoveryOnly: recoveryOnly));
         });
       }
 
@@ -321,8 +423,13 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
       }
 
       if (result.heldCount > 0) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
-          '${result.heldCount} tentativas preservadas para revisão. Nenhum processamento dessas tentativas foi realizado.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${result.heldCount} tentativas preservadas para revisão. Nenhum processamento dessas tentativas foi realizado.',
+            ),
+          ),
+        );
       }
 
       if (result.hasFailures && !result.stoppedBecauseNetworkUnavailable) {
@@ -381,42 +488,45 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
             : (online ? 'Internet disponível' : 'Sem acesso à Internet'),
         child: GestureDetector(
           child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: foregroundColor.withValues(alpha: 0.35)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_isSyncingOfflineSales)
-                SizedBox(
-                  width: 13,
-                  height: 13,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: foregroundColor.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_isSyncingOfflineSales)
+                  SizedBox(
+                    width: 13,
+                    height: 13,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: foregroundColor,
+                    ),
+                  )
+                else
+                  Icon(
+                    online ? Icons.circle : Icons.cloud_off_outlined,
+                    size: online ? 9 : 15,
                     color: foregroundColor,
                   ),
-                )
-              else
-                Icon(
-                  online ? Icons.circle : Icons.cloud_off_outlined,
-                  size: online ? 9 : 15,
-                  color: foregroundColor,
+                const SizedBox(width: 5),
+                Text(
+                  indicatorText,
+                  style: TextStyle(
+                    color: foregroundColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              const SizedBox(width: 5),
-              Text(
-                indicatorText,
-                style: TextStyle(
-                  color: foregroundColor,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        )),
+        ),
       ),
     );
   }
@@ -478,6 +588,23 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        bottom: saleCodSearchEnabledForStore(widget.storeId) && _isSearching
+            ? PreferredSize(
+                preferredSize: const Size.fromHeight(64),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    !_searchWasUsed
+                        ? 'Digite nome ou COD. A pesquisa não adiciona itens automaticamente.'
+                        : _saleSearch?.partial != false
+                        ? 'Pesquisa parcial: variantes ainda não confirmadas. Ausência de resultado não confirma inexistência.'
+                        : 'Pesquisa nos dados consultados. COD não é barcode de fabricante. Selecione manualmente; códigos iguais podem ter vários resultados.',
+                    style: const TextStyle(fontSize: 12),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              )
+            : null,
         centerTitle: false,
         titleSpacing: 0,
         // --- LÓGICA DO TÍTULO VS BARRA DE PESQUISA ---
@@ -498,17 +625,21 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                         fontSize: 18,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Pesquisar produtos...',
+                        suffixIcon: productCodeScanAction(
+                          storeId: widget.storeId,
+                          currentScope: _cameraSearchScope,
+                          onCode: _applyScannedCod,
+                        ),
+                        hintText: saleCodSearchEnabledForStore(widget.storeId)
+                            ? 'Pesquisar por nome ou COD...'
+                            : 'Pesquisar produtos...',
                         hintStyle: TextStyle(
                           color: isDarkMode ? Colors.white54 : Colors.black54,
                         ),
-                        border: InputBorder.none, // Remove a linha de baixo do campo
+                        border: InputBorder
+                            .none, // Remove a linha de baixo do campo
                       ),
-                      onChanged: (value) {
-                        setState(() {
-                          _searchQuery = value;
-                        });
-                      },
+                      onChanged: _onProductSearchChanged,
                     )
                   : const Text(
                       'Nova Venda',
@@ -532,12 +663,17 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                 return ConstrainedBox(
                   constraints: BoxConstraints(
                     // Reserva Menu, Home, título e os dois botões à direita.
-                    maxWidth: (MediaQuery.sizeOf(context).width - 264)
-                        .clamp(48.0, double.infinity),
+                    maxWidth: (MediaQuery.sizeOf(context).width - 264).clamp(
+                      48.0,
+                      double.infinity,
+                    ),
                   ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: _buildConnectivityIndicator(isDarkMode, pendingCount),
+                    child: _buildConnectivityIndicator(
+                      isDarkMode,
+                      pendingCount,
+                    ),
                   ),
                 );
               },
@@ -577,9 +713,14 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (ctx) => CartScreen(storeId: widget.storeId,
+                      builder: (ctx) => CartScreen(
+                        storeId: widget.storeId,
                         variantSaleFactory: widget.variantSaleFactory,
-                        localV2Checkout: Provider.of<AndroidCheckoutCart?>(context, listen: false)),
+                        localV2Checkout: Provider.of<AndroidCheckoutCart?>(
+                          context,
+                          listen: false,
+                        ),
+                      ),
                     ),
                   );
                 },
@@ -662,33 +803,70 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                         'store_logos/${widget.storeId}/logo.jpg',
                                       );
                                       if (kIsWeb) {
-                                        final imageBytes = await pickedImage.readAsBytes();
+                                        final imageBytes = await pickedImage
+                                            .readAsBytes();
                                         bool hasSignature(List<int> signature) {
-                                          if (imageBytes.length < signature.length) return false;
-                                          for (var index = 0; index < signature.length; index++) {
-                                            if (imageBytes[index] != signature[index]) return false;
+                                          if (imageBytes.length <
+                                              signature.length)
+                                            return false;
+                                          for (
+                                            var index = 0;
+                                            index < signature.length;
+                                            index++
+                                          ) {
+                                            if (imageBytes[index] !=
+                                                signature[index])
+                                              return false;
                                           }
                                           return true;
                                         }
 
                                         final String contentType;
-                                        if (hasSignature(const [0xff, 0xd8, 0xff])) {
+                                        if (hasSignature(const [
+                                          0xff,
+                                          0xd8,
+                                          0xff,
+                                        ])) {
                                           contentType = 'image/jpeg';
-                                        } else if (hasSignature(
-                                          const [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
-                                        )) {
+                                        } else if (hasSignature(const [
+                                          0x89,
+                                          0x50,
+                                          0x4e,
+                                          0x47,
+                                          0x0d,
+                                          0x0a,
+                                          0x1a,
+                                          0x0a,
+                                        ])) {
                                           contentType = 'image/png';
-                                        } else if (
-                                          hasSignature(const [0x47, 0x49, 0x46, 0x38, 0x37, 0x61]) ||
-                                          hasSignature(const [0x47, 0x49, 0x46, 0x38, 0x39, 0x61])
-                                        ) {
+                                        } else if (hasSignature(const [
+                                              0x47,
+                                              0x49,
+                                              0x46,
+                                              0x38,
+                                              0x37,
+                                              0x61,
+                                            ]) ||
+                                            hasSignature(const [
+                                              0x47,
+                                              0x49,
+                                              0x46,
+                                              0x38,
+                                              0x39,
+                                              0x61,
+                                            ])) {
                                           contentType = 'image/gif';
-                                        } else if (
-                                          imageBytes.length >= 12 &&
-                                          hasSignature(const [0x52, 0x49, 0x46, 0x46]) &&
-                                          imageBytes[8] == 0x57 && imageBytes[9] == 0x45 &&
-                                          imageBytes[10] == 0x42 && imageBytes[11] == 0x50
-                                        ) {
+                                        } else if (imageBytes.length >= 12 &&
+                                            hasSignature(const [
+                                              0x52,
+                                              0x49,
+                                              0x46,
+                                              0x46,
+                                            ]) &&
+                                            imageBytes[8] == 0x57 &&
+                                            imageBytes[9] == 0x45 &&
+                                            imageBytes[10] == 0x42 &&
+                                            imageBytes[11] == 0x50) {
                                           contentType = 'image/webp';
                                         } else {
                                           throw const FormatException(
@@ -698,10 +876,14 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
                                         await ref.putData(
                                           imageBytes,
-                                          SettableMetadata(contentType: contentType),
+                                          SettableMetadata(
+                                            contentType: contentType,
+                                          ),
                                         );
                                       } else {
-                                        await ref.putFile(File(pickedImage.path));
+                                        await ref.putFile(
+                                          File(pickedImage.path),
+                                        );
                                       }
                                       final newUrl = await ref.getDownloadURL();
                                       await FirebaseFirestore.instance
@@ -836,9 +1018,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                 Navigator.of(context).pop();
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (context) => CatalogsScreen(
-                      storeId: widget.storeId,
-                    ),
+                    builder: (context) =>
+                        CatalogsScreen(storeId: widget.storeId),
                   ),
                 );
               },
@@ -866,40 +1047,38 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                   builder: (context) => AlertDialog(
                     title: const Text("Sobre"),
                     content: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: 520,
-                      ),
+                      constraints: const BoxConstraints(maxWidth: 520),
                       child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "O Store Connect é o motor do seu negócio. Um PDV inteligente e sistema de gestão completo, criado para simplificar suas vendas, controlar seu estoque e impulsionar o seu crescimento em um só lugar.",
-                        ),
-                        const SizedBox(height: 20),
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.link),
-                          title: const Text("Store&Connect"),
-                          onTap: () =>
-                              _launchURL('https://www.storeconnect.com.br'),
-                        ),
-                        Center(
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 12.0),
-                            child: Text(
-                              'Versão do App: $_appVersion+$_buildNumber',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: isDarkMode
-                                    ? Colors.white70
-                                    : Colors.black54,
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            "O Store Connect é o motor do seu negócio. Um PDV inteligente e sistema de gestão completo, criado para simplificar suas vendas, controlar seu estoque e impulsionar o seu crescimento em um só lugar.",
+                          ),
+                          const SizedBox(height: 20),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.link),
+                            title: const Text("Store&Connect"),
+                            onTap: () =>
+                                _launchURL('https://www.storeconnect.com.br'),
+                          ),
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 12.0),
+                              child: Text(
+                                'Versão do App: $_appVersion+$_buildNumber',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: isDarkMode
+                                      ? Colors.white70
+                                      : Colors.black54,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                     ),
                     actions: [
                       TextButton(
@@ -966,11 +1145,13 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
                     Expanded(
                       child: StreamBuilder<QuerySnapshot>(
-                        stream: FirebaseFirestore.instance
-                            .collection('stores')
-                            .doc(widget.storeId)
-                            .collection('products')
-                            .snapshots(),
+                        stream:
+                            _hmlProductSearchStream ??
+                            FirebaseFirestore.instance
+                                .collection('stores')
+                                .doc(widget.storeId)
+                                .collection('products')
+                                .snapshots(),
                         builder: (ctx, productSnapshot) {
                           if (productSnapshot.connectionState ==
                               ConnectionState.waiting) {
@@ -1008,15 +1189,37 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
                           final allProductDocs =
                               productSnapshot.data?.docs ?? [];
+                          if (_searchWasUsed)
+                            _saleSearch?.syncParents(
+                              {
+                                for (final doc in allProductDocs)
+                                  doc.id: Map<String, dynamic>.from(
+                                    doc.data() as Map,
+                                  ),
+                              },
+                              confirmed:
+                                  productSnapshot.data != null &&
+                                  !productSnapshot.data!.metadata.isFromCache &&
+                                  !productSnapshot
+                                      .data!
+                                      .metadata
+                                      .hasPendingWrites,
+                            );
 
-                          final activeProductDocs = allProductDocs.where((doc) {
-                            final productData =
-                                doc.data() as Map<String, dynamic>;
+                          final activeProductDocs =
+                              allProductDocs.where((doc) {
+                                final productData =
+                                    doc.data() as Map<String, dynamic>;
 
-                            return productData['isArchived'] != true;
-                          }).toList()..sort((a, b) =>
-                            '${(a.data() as Map)['name'] ?? ''}'.toLowerCase().compareTo(
-                              '${(b.data() as Map)['name'] ?? ''}'.toLowerCase()));
+                                return productData['isArchived'] != true;
+                              }).toList()..sort(
+                                (a, b) => '${(a.data() as Map)['name'] ?? ''}'
+                                    .toLowerCase()
+                                    .compareTo(
+                                      '${(b.data() as Map)['name'] ?? ''}'
+                                          .toLowerCase(),
+                                    ),
+                              );
 
                           if (activeProductDocs.isEmpty) {
                             return const Center(
@@ -1039,18 +1242,27 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             final productData =
                                 doc.data() as Map<String, dynamic>;
 
-
                             // ------------------------------------------------------------------------
                             // 1. PESQUISA
                             // ------------------------------------------------------------------------
 
-                            final productName = '${productData['name'] ?? ''}'.toLowerCase();
+                            final productName = '${productData['name'] ?? ''}'
+                                .toLowerCase();
 
                             final searchLower = _searchQuery.toLowerCase();
 
-                            final matchesSearch = productName.contains(
-                              searchLower,
-                            );
+                            final matchesSearch =
+                                saleCodSearchEnabledForStore(widget.storeId)
+                                ? (_saleSearch?.matches(
+                                        doc.id,
+                                        productData,
+                                        _searchQuery,
+                                      ) ??
+                                      matchesProductSearch(
+                                        productData,
+                                        _searchQuery,
+                                      ))
+                                : productName.contains(searchLower);
 
                             // ------------------------------------------------------------------------
                             // 2. CATEGORIA
@@ -1136,21 +1348,52 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             itemBuilder: (ctx, i) {
                               final productData =
                                   productDocs[i].data() as Map<String, dynamic>;
-                              if (productData['productKind'] == 'variantParent') {
-                                return VariantParentSaleCard(storeId: widget.storeId, productId: productDocs[i].id,
-                                  name: '${productData['name'] ?? 'Produto com variantes'}', factory: widget.variantSaleFactory,
+                              if (productData['productKind'] ==
+                                  'variantParent') {
+                                return VariantParentSaleCard(
+                                  storeId: widget.storeId,
+                                  productId: productDocs[i].id,
+                                  searchLabels:
+                                      _saleSearch?.selectionFilter(
+                                        productDocs[i].id,
+                                        productData,
+                                        _searchQuery,
+                                      ) ??
+                                      const {},
+                                  name:
+                                      '${productData['name'] ?? 'Produto com variantes'}',
+                                  factory: widget.variantSaleFactory,
                                   onSelected: (choice) {
                                     // A grid card may be recycled while the selector is open.
-                                    if (!mounted || choice.scope['storeId'] != widget.storeId ||
-                                        !identical(this.context.read<CartProvider>(), cartProvider)) {
+                                    if (!mounted ||
+                                        choice.scope['storeId'] !=
+                                            widget.storeId ||
+                                        !identical(
+                                          this.context.read<CartProvider>(),
+                                          cartProvider,
+                                        )) {
                                       return;
                                     }
-                                    try { cartProvider.addVariant(choice); }
-                                    catch (e) { ScaffoldMessenger.of(this.context).showSnackBar(SnackBar(content: Text('$e'))); }
-                                  });
+                                    try {
+                                      cartProvider.addVariant(choice);
+                                    } catch (e) {
+                                      ScaffoldMessenger.of(
+                                        this.context,
+                                      ).showSnackBar(
+                                        SnackBar(content: Text('$e')),
+                                      );
+                                    }
+                                  },
+                                );
                               }
                               if (hasVariantProductMetadata(productData)) {
-                                return const Card(child: Center(child: Text('Cadastro inconsistente. Venda bloqueada.')));
+                                return const Card(
+                                  child: Center(
+                                    child: Text(
+                                      'Cadastro inconsistente. Venda bloqueada.',
+                                    ),
+                                  ),
+                                );
                               }
                               final product = Product.fromMap(
                                 productDocs[i].id,
@@ -1249,15 +1492,30 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                             horizontal: 8.0,
                                             vertical: 4.0,
                                           ),
-                                          child: Text(
-                                            product.name,
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              color: textColor,
+                                          child: Tooltip(
+                                            message:
+                                                saleCodSearchEnabledForStore(
+                                                  widget.storeId,
+                                                )
+                                                ? '${product.name} · COD ${productData['cod'] ?? ''} · Produto ${productDocs[i].id}'
+                                                : product.name,
+                                            child: Text(
+                                              saleCodSearchEnabledForStore(
+                                                        widget.storeId,
+                                                      ) &&
+                                                      _searchQuery
+                                                          .trim()
+                                                          .isNotEmpty
+                                                  ? '${product.name}\nCOD ${productData['cod'] ?? ''} · ${productDocs[i].id}'
+                                                  : product.name,
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                color: textColor,
+                                              ),
+                                              textAlign: TextAlign.center,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
                                             ),
-                                            textAlign: TextAlign.center,
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
                                         Padding(
@@ -1293,8 +1551,19 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                             onPressed: isOutOfStock
                                                 ? null
                                                 : () {
-                                                    try { cartProvider.addItem(product); }
-                                                    catch (e) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e'))); }
+                                                    try {
+                                                      cartProvider.addItem(
+                                                        product,
+                                                      );
+                                                    } catch (e) {
+                                                      ScaffoldMessenger.of(
+                                                        context,
+                                                      ).showSnackBar(
+                                                        SnackBar(
+                                                          content: Text('$e'),
+                                                        ),
+                                                      );
+                                                    }
                                                   },
                                           ),
                                         ),
@@ -1399,10 +1668,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                           : Colors.grey.shade300,
                     ),
                   ),
-                  onPressed: () => _showCategoriesModal(
-                    context,
-                    categories,
-                  ),
+                  onPressed: () => _showCategoriesModal(context, categories),
                 ),
               ),
 
@@ -1426,9 +1692,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                       position.maxScrollExtent,
                     );
 
-                    _categoryScrollController.jumpTo(
-                      target.toDouble(),
-                    );
+                    _categoryScrollController.jumpTo(target.toDouble());
                   },
                   child: ScrollConfiguration(
                     behavior: ScrollConfiguration.of(context).copyWith(
@@ -1449,16 +1713,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                           child: ChoiceChip(
                             label: const Text(
                               'Todos',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                             selected: _selectedCategoryId.isEmpty,
                             onSelected: (selected) {
                               if (selected) {
-                                setState(
-                                  () => _selectedCategoryId = '',
-                                );
+                                setState(() => _selectedCategoryId = '');
                               }
                             },
                             selectedColor: Colors.deepPurple.shade100,
@@ -1472,8 +1732,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
                         // Categorias dinamicas do Firebase.
                         ...categories.map((doc) {
-                          final isSelected =
-                              _selectedCategoryId == doc.id;
+                          final isSelected = _selectedCategoryId == doc.id;
 
                           return Padding(
                             padding: const EdgeInsets.only(right: 8),
@@ -1482,12 +1741,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                               selected: isSelected,
                               onSelected: (selected) {
                                 setState(() {
-                                  _selectedCategoryId =
-                                      selected ? doc.id : '';
+                                  _selectedCategoryId = selected ? doc.id : '';
                                 });
                               },
-                              selectedColor:
-                                  Colors.deepPurple.shade100,
+                              selectedColor: Colors.deepPurple.shade100,
                               labelStyle: TextStyle(
                                 color: isSelected
                                     ? Colors.deepPurple.shade900
@@ -1507,6 +1764,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
       },
     );
   }
+
   void _showCategoriesModal(
     BuildContext context,
     List<QueryDocumentSnapshot> categories,

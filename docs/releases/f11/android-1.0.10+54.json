@@ -1,0 +1,73 @@
+{
+  "bytes": 63023081,
+  "sha256": "06e26e936a726a6d3f94e9c40c892b8f00079965249e68ae9dcb4aed33d76302",
+  "applicationId": "com.storeeconnect.app",
+  "versionName": "1.0.10",
+  "versionCode": 54,
+  "uploadCertificateSha256": "b7ab1f3cb47a88aa728620011017fb0f81c728cbbbf68a86a930ba9db1ec25c7",
+  "signatureCryptographicallyVerified": true,
+  "firebaseProject": "store-connect-app",
+  "firebaseAppId": "1:294766590074:android:f993b08bb3f300b2afe3c3",
+  "architectures": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "googleCodeScanner": "16.1.0 confirmed in actual manifest merge dependency report",
+  "bundletoolValidation": "PASS",
+  "signedContentEntries": 714,
+  "bundlePageAlignment16KB": true,
+  "elf64Alignment16KB": "PASS",
+  "nativeLibraries": [
+    {
+      "path": "base/lib/arm64-v8a/libapp.so",
+      "minimumLoadAlignment": 65536,
+      "loadSegments": 3,
+      "offsetVirtualAddressCongruence16KB": true
+    },
+    {
+      "path": "base/lib/arm64-v8a/libdatastore_shared_counter.so",
+      "minimumLoadAlignment": 16384,
+      "loadSegments": 3,
+      "offsetVirtualAddressCongruence16KB": true
+    },
+    {
+      "path": "base/lib/arm64-v8a/libflutter.so",
+      "minimumLoadAlignment": 65536,
+      "loadSegments": 4,
+      "offsetVirtualAddressCongruence16KB": true
+    },
+    {
+      "path": "base/lib/arm64-v8a/libsqlite3.so",
+      "minimumLoadAlignment": 16384,
+      "loadSegments": 3,
+      "offsetVirtualAddressCongruence16KB": true
+    },
+    {
+      "path": "base/lib/x86_64/libapp.so",
+      "minimumLoadAlignment": 65536,
+      "loadSegments": 3,
+      "offsetVirtualAddressCongruence16KB": true
+    },
+    {
+      "path": "base/lib/x86_64/libdatastore_shared_counter.so",
+      "minimumLoadAlignment": 16384,
+      "loadSegments": 2,
+      "offsetVirtualAddressCongruence16KB": true
+    },
+    {
+      "path": "base/lib/x86_64/libflutter.so",
+      "minimumLoadAlignment": 65536,
+      "loadSegments": 4,
+      "offsetVirtualAddressCongruence16KB": true
+    },
+    {
+      "path": "base/lib/x86_64/libsqlite3.so",
+      "minimumLoadAlignment": 16384,
+      "loadSegments": 3,
+      "offsetVirtualAddressCongruence16KB": true
+    }
+  ],
+  "buildInputHashesVerified": 172,
+  "hmlConfigurationInNativeResources": false
+}

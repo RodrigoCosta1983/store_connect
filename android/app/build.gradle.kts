@@ -110,5 +110,7 @@ flutter {
 }
 
 dependencies {
+    add("prodImplementation", "com.google.android.gms:play-services-code-scanner:16.1.0")
+    add("hmlImplementation", "com.google.android.gms:play-services-code-scanner:16.1.0")
     implementation("androidx.multidex:multidex:2.0.1")
 }

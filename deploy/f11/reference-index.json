@@ -1,0 +1,18 @@
+{
+  "rootComposition": "prod/android",
+  "baseCommit": "ade2c94ea0bb59514a494ecda118b9f296b962ec",
+  "references": [
+    "prod/android",
+    "prod/web",
+    "hml/web",
+    "hml/android"
+  ],
+  "platformHelperWarning": "Never copy Web prod_f10_target.dart over Android: official helper SHA30b44aa1f67767fd486d5a71af77c299b3dc7596da69e1cd94ba4e44508819cd preserves Android admission functions.",
+  "privateArtifactsExcluded": true,
+  "buildsPerformed": 0,
+  "unpublishedResolverExcluded": [
+    "lib/services/f11_catalog_source.dart",
+    "lib/services/product_code_lookup.dart",
+    "lib/widgets/product_code_entry.dart"
+  ]
+}

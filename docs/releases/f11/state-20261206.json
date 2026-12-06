@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-06",
+  "ownerDeclaration": {
+    "development": "COMPLETE",
+    "webHmlManual": "APPROVED",
+    "androidHmlPhysicalCamera": "APPROVED",
+    "googlePlay54": "OWNER_UPLOADED_UNDER_REVIEW"
+  },
+  "technical": {
+    "webProd": {
+      "version": "cd8adcfe5530718b",
+      "release": "1796527627441000",
+      "sha256": "0d3ed3a6905ecfa4b4f77e95814b22818422f2bf96e61c58a10d765606c37982"
+    },
+    "android54": "BUILT_SIGNED_STATICALLY_VALIDATED",
+    "sixteenKB": "STATIC_PASS_PHYSICAL_NOT_PROVEN"
+  },
+  "pending": [
+    "Android PROD54 commercial homologation",
+    "Consolidated Web PROD manual confirmation in both stores",
+    "Physical label printing on AMINAH printer"
+  ],
+  "stores": {
+    "MKbZSI6ncHYZAEmFvCv9": "CONECT_FARMA",
+    "yeq1EoG6PNUseAEojwa8": "AMINAH"
+  },
+  "authoritativeResolver": "UNPUBLISHED_INACTIVE; original checkout and local previous reports/tests preserved; not part of active F11"
+}

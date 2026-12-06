@@ -1,0 +1,6 @@
+# F11 — recuperação das referências seletivas
+
+A raiz desta branch é Android PROD 54. Os quatro manifests listados em reference-index.json identificam todos os fontes versionados necessários e seus overrides, sem arquivos de assinatura ou artefatos. Escolha apenas uma composição e materialize os caminhos listados em checkout isolado; não sobreponha uma composição à outra. Os registros são evidências, não autorização de build/deploy/admissão.
+Web PROD cd8adcfe5530718b preserva sua versão visual e componentes comerciais; Android54 preserva o helper Android oficial SHA-256 30b44aa1f67767fd486d5a71af77c299b3dc7596da69e1cd94ba4e44508819cd. APK HML53 não contém o QR ampliado posterior. As diferenças são intencionais, não arquivos para copiar indiscriminadamente.
+Verificação offline: python scripts/f11/verify_references.py. Procedimento, comandos, toolchain e limites: [release F11](../../docs/releases/f11/RELEASE_1_0_10_54.md). Backend F10 publicado permanece em deploy/f10; consulte seu RECOVERY.txt, nunca replique o functions/index.js local inteiro.
+AAB 53/54, APKs, chaves, key.properties, ADC, bancos e backups são privados/locais, não parte do GitHub. Não recuperar/sincronizar operações pendentes ou alterar dispositivos a partir deste snapshot.

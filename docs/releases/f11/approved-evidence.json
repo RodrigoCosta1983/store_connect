@@ -1,0 +1,80 @@
+{
+  "promotion": {
+    "analysis": {
+      "errors": 0,
+      "infos": 67,
+      "warnings": 0
+    },
+    "targets": 18,
+    "testsPassed": 4,
+    "buildExitCode": 0
+  },
+  "webRelease": {
+    "status": "PASS_STATIC_RELEASE",
+    "project": "store-connect-app",
+    "baseline": "sites/store-connect-app/versions/546188698454debe",
+    "at": "2026-12-06T03:26:57.949Z",
+    "releaseAttempts": 1,
+    "buildsInPublication": 0,
+    "applicationFiles": 54,
+    "configSha256": "63083462cf45b0dcc83e7e53f26a9311eb7036dafd8754fc5a95ddbcf8582719",
+    "stage": "AWAIT_ISOLATED_LIVE_UI",
+    "version": "sites/store-connect-app/versions/cd8adcfe5530718b",
+    "reservedBeforePopulate": [
+      {
+        "path": "/__/firebase/init.js",
+        "hash": "6ab11f80a9903a742795b326d86d60a9dbb33f6433925a4ac99f1f4b188c302f",
+        "status": "ACTIVE"
+      },
+      {
+        "path": "/__/firebase/init.json",
+        "hash": "376458b809ad5afad2acfb983d168ccf28cbf8b99c4780f47e00ba54ac38a325",
+        "status": "ACTIVE"
+      }
+    ],
+    "requiredHashes": [
+      "edc5a775b34660e5c8e349bfd5fa6528d704113ee7841d6b338776ece3a23ca1",
+      "423aed0ada535d5c14f3d6405fab81c4cbe71b116e84e921ee036afdfd633064",
+      "f17d880a4bf0e828b470e5dbdcb06d7fa593773010731e5142039e10eb47f3f7"
+    ],
+    "uploaded": 3,
+    "remotePathsHashesStatesVerified": true,
+    "releaseConfirmed": true,
+    "releaseName": "sites/store-connect-app/releases/1796527627441000",
+    "releaseTime": "2026-12-06T03:27:07.441Z",
+    "liveVersion": "sites/store-connect-app/versions/cd8adcfe5530718b",
+    "configAndRoutesPreserved": true,
+    "publicArtifacts": [
+      {
+        "path": "/index.html",
+        "sha256": "917ac5a4818f7cb2a150c6b029c72783b51675afaf0359664f0e8bdaee326258"
+      },
+      {
+        "path": "/main.dart.js",
+        "sha256": "0d3ed3a6905ecfa4b4f77e95814b22818422f2bf96e61c58a10d765606c37982"
+      },
+      {
+        "path": "/flutter_bootstrap.js",
+        "sha256": "7faeb8e3ca28bbc50a9d027d930c1945d26d7982e945a239f26c060794304877"
+      }
+    ],
+    "finishedAt": "2026-12-06T03:27:11.250Z"
+  },
+  "qrLayout": {
+    "testsPassed": 5,
+    "pdfDocuments": 132,
+    "pdfPages": 264,
+    "independentDecodings": 264,
+    "dpi": [
+      203,
+      406
+    ],
+    "code128": "Exact prior PDF vectors and raster comparison PASS"
+  },
+  "hmlAndroidApk": {
+    "sha256": "f0e1579e655c2f9ce940b1d474686a5cadd02a21afd60816c64abe3b4e65d033",
+    "lastWebLayoutIncluded": false
+  },
+  "buildsDuringConsolidation": 0,
+  "remotePublicationDuringConsolidation": 0
+}

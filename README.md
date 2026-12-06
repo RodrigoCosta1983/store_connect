@@ -8,6 +8,12 @@
 
 **Store&Connect** é um sistema de Ponto de Venda (PDV) e gestão completo, desenvolvido em Flutter, projetado para otimizar as operações de pequenas e médias lojas e distribuidoras. A aplicação é focada em uma arquitetura multi-loja, permitindo que um único sistema gerencie múltiplos estabelecimentos de forma segura e centralizada, com dados armazenados e sincronizados em tempo real através do Firebase.
 
+## F11 — entrega controlada de 06/12/2026
+
+Etiquetagem Web com Code 128 preferencial ou QR estático contendo somente o COD; formatos 40/50/60/70×30mm, preço opcional,1–100 cópias, prévia/PDF/impressão. Pesquisa nome/COD e COD de variantes com seleção manual; câmera Android Code 128/QR apenas preenche a pesquisa (Google Code Scanner 16.1.0).
+Inicialmente disponível em PROD somente para CONECT_FARMA e AMINAH, por IDs canônicos; HML preservado. Web LIVE cd8adcfe5530718b; AAB Android1.0.10 (54) validado e enviado pelo proprietário à Play, em análise. Homologação comercial Android54, confirmação Web consolidada nas duas lojas e impressão física AMINAH continuam pendentes.
+Consulte a [especificação F11](docs/etiquetagem/F11_ETIQUETAGEM_E_IDENTIFICACAO_DE_PRODUTOS.md), o [estado/release e procedimento reproduzível](docs/releases/f11/RELEASE_1_0_10_54.md) e as [referências separadas de plataforma](deploy/f11/RECOVERY.md). A raiz corresponde ao Android PROD 54; não compilar Web/HML sem aplicar a composição correspondente. Use Flutter 3.32.6/Dart 3.8.1 e o lock aprovado; os exemplos genéricos históricos abaixo não autorizam atualizar dependências, gerar configuração Firebase ou publicar.
+
 ## ✨ Funcionalidades Principais
 
 O aplicativo foi construído com uma base sólida, focando em funcionalidades essenciais para a gestão de um negócio:
@@ -137,7 +143,7 @@ O aplicativo foi construído com uma base sólida, focando em funcionalidades es
 
 Com a arquitetura SaaS e o gateway de pagamento (Asaas) já estabelecidos, os próximos objetivos focam em expansão de plataforma:
 
-- **Versão Web (Dashboard Administrativo):** Adaptar a aplicação Flutter para funcionar perfeitamente em navegadores, permitindo que os lojistas gerenciem seus estoques e vejam relatórios diretamente do computador, com um layout responsivo focado em desktop.
+- **Web:** já publicada; melhorias futuras dependem de escopo próprio. A liberação F11 permanece controlada às duas lojas autorizadas.
 
 - **Backup / Snapshot Geral:** Criar uma camada de recuperação global para cenários extraordinários, complementando a restauração individual já disponível para clientes e produtos.
 
@@ -288,7 +294,7 @@ The application was built on a solid foundation, focusing on essential features 
 
 With the SaaS architecture and payment gateway (Asaas) already established, the next objectives focus on platform expansion:
 
-- **Web Version (Admin Dashboard):** Adapt the Flutter application to work seamlessly in browsers, allowing store owners to manage their inventory and view reports directly from their computers, with a responsive desktop-focused layout.
+- **Web:** already published. F11 remains controlled to the two authorized stores; further work requires its own scope.
 
 - **Full Backup / Snapshot Layer:** Add global recovery for extraordinary incidents, complementing the individual customer and product restoration already available.
 

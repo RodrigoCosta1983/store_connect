@@ -1,0 +1,1983 @@
+{
+  "branch": "feat/f11-consolidacao-prod-54",
+  "base": "ade2c94ea0bb59514a494ecda118b9f296b962ec",
+  "selection": "Only approved F11 sources, exact references, tests and official documentation; no independent staged work",
+  "files": {
+    ".gitattributes": {
+      "sha256": "cd17102ce1b9878db19667ab1b051de1c77ae7bcadcb09c454a2a2e28191f29e",
+      "bytes": 640,
+      "workingTreeSha256": "5d3cc1eeae20ac0238036332fffa2645616f3661ee49be3f4cc45a5dca8762ab",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "AGENTS.md": {
+      "sha256": "dd382f7d78c6bbb18761f1004601f174387f26a5b45a99f1d97c95aecc7c3067",
+      "bytes": 20253,
+      "workingTreeSha256": "dd382f7d78c6bbb18761f1004601f174387f26a5b45a99f1d97c95aecc7c3067",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "README.md": {
+      "sha256": "59928286975a1cc42cee8f1719e00babcbaf46523a4773719e9f247ceb53f4bd",
+      "bytes": 25130,
+      "workingTreeSha256": "59928286975a1cc42cee8f1719e00babcbaf46523a4773719e9f247ceb53f4bd",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "android/app/build.gradle.kts": {
+      "sha256": "27a2cada49eddc0434a153708bcb899d051c80d81223411b0802c2ea3a926753",
+      "bytes": 4170,
+      "workingTreeSha256": "27a2cada49eddc0434a153708bcb899d051c80d81223411b0802c2ea3a926753",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "android/app/src/main/kotlin/com/storeeconnect/app/MainActivity.kt": {
+      "sha256": "ab8d93174dfaad647d63725100bf122a7fb7f11f377bcc31282515cb00f2282d",
+      "bytes": 1805,
+      "workingTreeSha256": "ab8d93174dfaad647d63725100bf122a7fb7f11f377bcc31282515cb00f2282d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "android/app/src/main/kotlin/com/storeeconnect/app/ProductCodeScannerChannel.kt": {
+      "sha256": "0d9ec4ceebd0aaee56606759bc57ab7111d19dce483aa200230403e248318fa0",
+      "bytes": 1840,
+      "workingTreeSha256": "0d9ec4ceebd0aaee56606759bc57ab7111d19dce483aa200230403e248318fa0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "android/app/src/prod/AndroidManifest.xml": {
+      "sha256": "c08089e48dccd0b8c4f384caf1643365b99a0fce1ee3cddc2150829e0677be74",
+      "bytes": 200,
+      "workingTreeSha256": "c08089e48dccd0b8c4f384caf1643365b99a0fce1ee3cddc2150829e0677be74",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "android/app/src/prod/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt": {
+      "sha256": "afab5d27923d62e448012a2318f190f79275b30539304e16dff49fde4c3d2da3",
+      "bytes": 1909,
+      "workingTreeSha256": "afab5d27923d62e448012a2318f190f79275b30539304e16dff49fde4c3d2da3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/RECOVERY.md": {
+      "sha256": "393f41c2a1b79b80b1af8df5da9e623bdb362e81b3980874cf36d05805ba37c3",
+      "bytes": 1292,
+      "workingTreeSha256": "393f41c2a1b79b80b1af8df5da9e623bdb362e81b3980874cf36d05805ba37c3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/analysis_options.yaml": {
+      "sha256": "e0ea485cfdbc3e12b93efb8679a5ea73ebfe20ea4ca0c473dc594fc2fb274ed5",
+      "bytes": 1420,
+      "workingTreeSha256": "e0ea485cfdbc3e12b93efb8679a5ea73ebfe20ea4ca0c473dc594fc2fb274ed5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/build.gradle.kts": {
+      "sha256": "3e00845c6b67220df19a47805df82c7912af487122d5683da687f48f01bd16f6",
+      "bytes": 4080,
+      "workingTreeSha256": "3e00845c6b67220df19a47805df82c7912af487122d5683da687f48f01bd16f6",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/debug/AndroidManifest.xml": {
+      "sha256": "7c54f0850a2b5ee8b4aa26e40e6bf6715550683065bda6833d3182eedf8f6d12",
+      "bytes": 1214,
+      "workingTreeSha256": "7c54f0850a2b5ee8b4aa26e40e6bf6715550683065bda6833d3182eedf8f6d12",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/hml/AndroidManifest.xml": {
+      "sha256": "7c16f295ea4ef6ae90d4f2e497cf3a9079e5cc408d9eb66c66fd9aed8af56711",
+      "bytes": 335,
+      "workingTreeSha256": "7c16f295ea4ef6ae90d4f2e497cf3a9079e5cc408d9eb66c66fd9aed8af56711",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/hml/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt": {
+      "sha256": "afab5d27923d62e448012a2318f190f79275b30539304e16dff49fde4c3d2da3",
+      "bytes": 1909,
+      "workingTreeSha256": "afab5d27923d62e448012a2318f190f79275b30539304e16dff49fde4c3d2da3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/main/AndroidManifest.xml": {
+      "sha256": "d25be81e8b2cd89d27ec9e504fd3380ba7830044dee686e590c7f62096dbd2c6",
+      "bytes": 1975,
+      "workingTreeSha256": "d25be81e8b2cd89d27ec9e504fd3380ba7830044dee686e590c7f62096dbd2c6",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/main/kotlin/com/storeeconnect/app/ProductCodeScannerChannel.kt": {
+      "sha256": "d404fcba53e5c22d0c888f856f67b5aac3a328f492c88e3d19cf7fa15dd22c8e",
+      "bytes": 1710,
+      "workingTreeSha256": "d404fcba53e5c22d0c888f856f67b5aac3a328f492c88e3d19cf7fa15dd22c8e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/main/res/drawable-v21/launch_background.xml": {
+      "sha256": "dca312ec77de83e43ef70a825c299b51451247286c29167d62f19165750b8793",
+      "bytes": 450,
+      "workingTreeSha256": "dca312ec77de83e43ef70a825c299b51451247286c29167d62f19165750b8793",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/main/res/drawable/launch_background.xml": {
+      "sha256": "2df60e2cfbee873ce2858088cf003e6b93498f2f568476da437610467ea1a9d7",
+      "bytes": 446,
+      "workingTreeSha256": "2df60e2cfbee873ce2858088cf003e6b93498f2f568476da437610467ea1a9d7",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/main/res/values-night/styles.xml": {
+      "sha256": "270b6ccd10691c193fb04e9bca1ab5c2e41da9a3df591625e3251ec2c2303410",
+      "bytes": 1012,
+      "workingTreeSha256": "270b6ccd10691c193fb04e9bca1ab5c2e41da9a3df591625e3251ec2c2303410",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/main/res/values/styles.xml": {
+      "sha256": "e69b30393d6dcec4dd0ebcf8ff7e82c4a18fc8059e2c029e16ef246ec52f214c",
+      "bytes": 1091,
+      "workingTreeSha256": "e69b30393d6dcec4dd0ebcf8ff7e82c4a18fc8059e2c029e16ef246ec52f214c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/preview/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt": {
+      "sha256": "501ffe4a18cd775a26bd37ecde9314a4084a3bf48036a2db57dcf562dd3d3ee7",
+      "bytes": 290,
+      "workingTreeSha256": "501ffe4a18cd775a26bd37ecde9314a4084a3bf48036a2db57dcf562dd3d3ee7",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/preview/kotlin/com/storeeconnect/app/preview/PreviewActivity.kt": {
+      "sha256": "e85db40923f997ba282472cb294def485b302b9229b12f3ca13adfc8ef95c980",
+      "bytes": 693,
+      "workingTreeSha256": "e85db40923f997ba282472cb294def485b302b9229b12f3ca13adfc8ef95c980",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/preview/res/drawable/ic_f10_preview.xml": {
+      "sha256": "7e801022b6a2872ac9d9f339444bc079e2f1d6292a220c1a5241af37aa510ea3",
+      "bytes": 388,
+      "workingTreeSha256": "7e801022b6a2872ac9d9f339444bc079e2f1d6292a220c1a5241af37aa510ea3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/preview/res/values/unconfigured.xml": {
+      "sha256": "185174745e3732f39b41fda6b14e7421b7289f3e2510ea59a60e9a11cbd10c5d",
+      "bytes": 251,
+      "workingTreeSha256": "185174745e3732f39b41fda6b14e7421b7289f3e2510ea59a60e9a11cbd10c5d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/prod/google-services.json": {
+      "sha256": "08ecc4ec4a09295e6f73f34a1815d8226dff86b04f69b036175fed3f45e13449",
+      "bytes": 1989,
+      "workingTreeSha256": "08ecc4ec4a09295e6f73f34a1815d8226dff86b04f69b036175fed3f45e13449",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/prod/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt": {
+      "sha256": "2e1651023af98d63c259a4fcc8f9232ca63da3036df91acda45e26df95b69b9d",
+      "bytes": 304,
+      "workingTreeSha256": "2e1651023af98d63c259a4fcc8f9232ca63da3036df91acda45e26df95b69b9d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/android/app/src/profile/AndroidManifest.xml": {
+      "sha256": "b01a4541a8144c15bc617bab7eb267c99fa1476368fbbda5a12cdbf4e316a34c",
+      "bytes": 385,
+      "workingTreeSha256": "b01a4541a8144c15bc617bab7eb267c99fa1476368fbbda5a12cdbf4e316a34c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/app_bootstrap.dart": {
+      "sha256": "57202631d0bbb4158069d309aeda2800c1e4fcd483dd617aaccc8d97a0abb98d",
+      "bytes": 8078,
+      "workingTreeSha256": "57202631d0bbb4158069d309aeda2800c1e4fcd483dd617aaccc8d97a0abb98d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/data/local/app_database.dart": {
+      "sha256": "f0eab897dcf4d70831984c050c06a64a5cf2f1a1cbdc266c705bfedf0f2cc62c",
+      "bytes": 31731,
+      "workingTreeSha256": "f0eab897dcf4d70831984c050c06a64a5cf2f1a1cbdc266c705bfedf0f2cc62c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/data/local/app_database.g.dart": {
+      "sha256": "559a84c52ddd989d40115324362c4ea16bcc90d745991a52ab4067f6f1dbe6b6",
+      "bytes": 43092,
+      "workingTreeSha256": "559a84c52ddd989d40115324362c4ea16bcc90d745991a52ab4067f6f1dbe6b6",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/data/local/offline_sales_repository.dart": {
+      "sha256": "c1c164cd9b14f649dd7bf0eb556c80b453d6925019e9d98776e8885fdcb55b12",
+      "bytes": 16121,
+      "workingTreeSha256": "c1c164cd9b14f649dd7bf0eb556c80b453d6925019e9d98776e8885fdcb55b12",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/models/abc_product_model.dart": {
+      "sha256": "1ab291057597cb0101717773c14dde9ae99ce4a214feeda97da4478807c2acc9",
+      "bytes": 393,
+      "workingTreeSha256": "1ab291057597cb0101717773c14dde9ae99ce4a214feeda97da4478807c2acc9",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/models/business_insight.dart": {
+      "sha256": "8a8b80fa292fcd2632a82fccf5dc5a57f138c17c1dfbedb43076928cf4280805",
+      "bytes": 1977,
+      "workingTreeSha256": "8a8b80fa292fcd2632a82fccf5dc5a57f138c17c1dfbedb43076928cf4280805",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/models/cart_item_model.dart": {
+      "sha256": "799c1e99a4525cb707405389c320b3f24e69ab0f59ccffbd3bc9e1ca1811ed0b",
+      "bytes": 2663,
+      "workingTreeSha256": "799c1e99a4525cb707405389c320b3f24e69ab0f59ccffbd3bc9e1ca1811ed0b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/models/customer_model.dart": {
+      "sha256": "abaa388bbddebf23567cab732379889598728d0bba2c48667eb861aa964bda9a",
+      "bytes": 1968,
+      "workingTreeSha256": "abaa388bbddebf23567cab732379889598728d0bba2c48667eb861aa964bda9a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/models/installment_model.dart": {
+      "sha256": "6152e7f6ffefa67cf08376410d7a919270ab7404d5930645f7066828a7e5762c",
+      "bytes": 1010,
+      "workingTreeSha256": "6152e7f6ffefa67cf08376410d7a919270ab7404d5930645f7066828a7e5762c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/models/product_import_item.dart": {
+      "sha256": "e2ba9302afad04200d5959be670ff18db993715da3e0f087820858ac06a07bcb",
+      "bytes": 1842,
+      "workingTreeSha256": "e2ba9302afad04200d5959be670ff18db993715da3e0f087820858ac06a07bcb",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/models/product_model.dart": {
+      "sha256": "573ba2c71d45918f1b3c66ee307bed5937a01f9b7ad0f0b461363a0ad98dc137",
+      "bytes": 1572,
+      "workingTreeSha256": "573ba2c71d45918f1b3c66ee307bed5937a01f9b7ad0f0b461363a0ad98dc137",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/models/sale_order_model.dart": {
+      "sha256": "b1b99cecac011c7e1ee54a7becb259eb5fd9de018a4ff1dd60b8cdcda4654fc3",
+      "bytes": 3528,
+      "workingTreeSha256": "b1b99cecac011c7e1ee54a7becb259eb5fd9de018a4ff1dd60b8cdcda4654fc3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/providers/cart_provider.dart": {
+      "sha256": "7b5d1a2bb36e0ddfb6b2049dc97d617be6aca1c30cdccf598583365915ab9840",
+      "bytes": 4632,
+      "workingTreeSha256": "7b5d1a2bb36e0ddfb6b2049dc97d617be6aca1c30cdccf598583365915ab9840",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/providers/cash_flow_provider.dart": {
+      "sha256": "1510dcb7db16bef25ad925ee40414d1caf1255b08d2cf770e7cc3b86070ca5ae",
+      "bytes": 4508,
+      "workingTreeSha256": "1510dcb7db16bef25ad925ee40414d1caf1255b08d2cf770e7cc3b86070ca5ae",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/providers/sales_provider.dart": {
+      "sha256": "d931bc4dea2119e5053239da9d325049b8b53e6259ca978374944f75e8edc95b",
+      "bytes": 15620,
+      "workingTreeSha256": "d931bc4dea2119e5053239da9d325049b8b53e6259ca978374944f75e8edc95b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/providers/theme_provider.dart": {
+      "sha256": "d50a54266583f2c4d00d71b49407d826b7bc34ef5586b4358f50ee733f8292a5",
+      "bytes": 1327,
+      "workingTreeSha256": "d50a54266583f2c4d00d71b49407d826b7bc34ef5586b4358f50ee733f8292a5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/providers/user_role_provider.dart": {
+      "sha256": "c54d5b31e14ff1dee9ab7b39be77fd5b951edbb4eeaa01043ca92e728942e702",
+      "bytes": 10065,
+      "workingTreeSha256": "c54d5b31e14ff1dee9ab7b39be77fd5b951edbb4eeaa01043ca92e728942e702",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/auth/auth_gate.dart": {
+      "sha256": "b1a3d2a0d7d4e3d1d62161a2a909a8c43b5a1a606b4fb6d6899de532e21079eb",
+      "bytes": 16120,
+      "workingTreeSha256": "b1a3d2a0d7d4e3d1d62161a2a909a8c43b5a1a606b4fb6d6899de532e21079eb",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/auth/create_store_screen.dart": {
+      "sha256": "39b7ac00a1508df0171f1ad6c998b3decdc34b1de4e749e44b9ec32b16728ccd",
+      "bytes": 12999,
+      "workingTreeSha256": "39b7ac00a1508df0171f1ad6c998b3decdc34b1de4e749e44b9ec32b16728ccd",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/auth/email_verification_screen.dart": {
+      "sha256": "a8c526f6fef150da3222b070b199f3562c5bca168e1b3ac7bc2e9730f8639677",
+      "bytes": 5807,
+      "workingTreeSha256": "a8c526f6fef150da3222b070b199f3562c5bca168e1b3ac7bc2e9730f8639677",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/auth/login_screen.dart": {
+      "sha256": "bf3b0a2b847163faeca710702a64c48758c27c7457bf431afd05c77b502a1ccf",
+      "bytes": 20303,
+      "workingTreeSha256": "bf3b0a2b847163faeca710702a64c48758c27c7457bf431afd05c77b502a1ccf",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/auth/register_screen.dart": {
+      "sha256": "0d4bea2c70990ae155ee30e683ec606d4b54c78728c389f56d27f8f3cd82dba5",
+      "bytes": 15055,
+      "workingTreeSha256": "0d4bea2c70990ae155ee30e683ec606d4b54c78728c389f56d27f8f3cd82dba5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/auth/signup_screen_DELET.dart": {
+      "sha256": "2e74654768aab77b76a9867029cb1bbb95a2dec5f4a563a102ab994465a51f9e",
+      "bytes": 11501,
+      "workingTreeSha256": "2e74654768aab77b76a9867029cb1bbb95a2dec5f4a563a102ab994465a51f9e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/cart/cart_screen.dart": {
+      "sha256": "1fd88f72749c0f8ab2e916d04cb4e14fe078ab394dd35e254c17fde965d38f27",
+      "bytes": 18997,
+      "workingTreeSha256": "1fd88f72749c0f8ab2e916d04cb4e14fe078ab394dd35e254c17fde965d38f27",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/dashboard_screen.dart": {
+      "sha256": "8afeffcd16903b187c8d64e2cab56221d28f4750f759777882804283d1892470",
+      "bytes": 12133,
+      "workingTreeSha256": "8afeffcd16903b187c8d64e2cab56221d28f4750f759777882804283d1892470",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/employees/employees_screen.dart": {
+      "sha256": "6d953d06fe15ed082dc82c95d69ecbda9d9c5dc5473d08ae09a5d9764ba51039",
+      "bytes": 28595,
+      "workingTreeSha256": "6d953d06fe15ed082dc82c95d69ecbda9d9c5dc5473d08ae09a5d9764ba51039",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/finance/invoices_screen.dart": {
+      "sha256": "2788e4d89ca96b71208a5a16dd8ade50f33e502207d9344f398c69d867d4560d",
+      "bytes": 32570,
+      "workingTreeSha256": "2788e4d89ca96b71208a5a16dd8ade50f33e502207d9344f398c69d867d4560d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/fiscal/fiscal_settings_screen.dart": {
+      "sha256": "3bf64a8fbc7428b757ae915b0e13e8ccf8ea931cdd8dc8bc1456ed1be7dd0c60",
+      "bytes": 51819,
+      "workingTreeSha256": "3bf64a8fbc7428b757ae915b0e13e8ccf8ea931cdd8dc8bc1456ed1be7dd0c60",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/fiscal/widgets/ncm_search_dialog.dart": {
+      "sha256": "5dd02e953292d09d7fb2a530c112ef21d0cf8483e86ec0ecd1e65abebabdb66b",
+      "bytes": 25372,
+      "workingTreeSha256": "5dd02e953292d09d7fb2a530c112ef21d0cf8483e86ec0ecd1e65abebabdb66b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/home_screen.dart": {
+      "sha256": "9161d24daed050403674940dd0b80b28038db726a181439295d9f2feb2883554",
+      "bytes": 12365,
+      "workingTreeSha256": "9161d24daed050403674940dd0b80b28038db726a181439295d9f2feb2883554",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/archived_customers_screen.dart": {
+      "sha256": "8eebe5daa30d4c1e22d3bbbbad70225ab64775169ea9acdd6115b8cef824f37b",
+      "bytes": 27167,
+      "workingTreeSha256": "8eebe5daa30d4c1e22d3bbbbad70225ab64775169ea9acdd6115b8cef824f37b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/archived_products_screen.dart": {
+      "sha256": "e8b58fbe1dcae8e41fffebc8f854df882a5ae0f04fa56e58e014334e570106c7",
+      "bytes": 32447,
+      "workingTreeSha256": "e8b58fbe1dcae8e41fffebc8f854df882a5ae0f04fa56e58e014334e570106c7",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/catalog_request_detail_screen.dart": {
+      "sha256": "0b62fae3ca993e8705161c1d827d2ddac994a59b72e1bcb7df49dab6b8f4451f",
+      "bytes": 31048,
+      "workingTreeSha256": "0b62fae3ca993e8705161c1d827d2ddac994a59b72e1bcb7df49dab6b8f4451f",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/catalog_requests_screen.dart": {
+      "sha256": "d47ad94b2fa2158500aa7ede5c63de4167e7baf4d754a6c52e4f89a1db89b7c7",
+      "bytes": 28495,
+      "workingTreeSha256": "d47ad94b2fa2158500aa7ede5c63de4167e7baf4d754a6c52e4f89a1db89b7c7",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/catalogs_screen.dart": {
+      "sha256": "fe3e0bd83cac30a135760b639f5637e0352411a406eb73c75b63611b6511358a",
+      "bytes": 24000,
+      "workingTreeSha256": "fe3e0bd83cac30a135760b639f5637e0352411a406eb73c75b63611b6511358a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/category_management_screen.dart": {
+      "sha256": "2908eecfd53d0ad0b83417c8a1c4f09fa635705787933d2849422b29c970fd6e",
+      "bytes": 36028,
+      "workingTreeSha256": "2908eecfd53d0ad0b83417c8a1c4f09fa635705787933d2849422b29c970fd6e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/customer_receivables_screen.dart": {
+      "sha256": "875847fd506cb9a35e7eb267cd5b330b5b66eb4487cdc57fce0254c405cdc5c4",
+      "bytes": 20923,
+      "workingTreeSha256": "875847fd506cb9a35e7eb267cd5b330b5b66eb4487cdc57fce0254c405cdc5c4",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/manage_customers_screen.dart": {
+      "sha256": "dcc35e7da897503313ccefcdd30ce7c2b6c2b2b51dfb8b8dbe66f80b70d4f554",
+      "bytes": 35407,
+      "workingTreeSha256": "dcc35e7da897503313ccefcdd30ce7c2b6c2b2b51dfb8b8dbe66f80b70d4f554",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/manage_products_screen.dart": {
+      "sha256": "80e967cb2223ee4901d1fb168cb185a49353b109ee098df1487957e71a8e9827",
+      "bytes": 165017,
+      "workingTreeSha256": "80e967cb2223ee4901d1fb168cb185a49353b109ee098df1487957e71a8e9827",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/product_import_confirmation_screen.dart": {
+      "sha256": "bdd44d07d9ca6da2edd215f85944643c16a871c6a5b0c259444c86643e1d234c",
+      "bytes": 21326,
+      "workingTreeSha256": "bdd44d07d9ca6da2edd215f85944643c16a871c6a5b0c259444c86643e1d234c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/product_import_mapping_screen.dart": {
+      "sha256": "8440c3919d8255ad862a118f37869a8f8fd315dc8afec965bf3fa89c9a2aa4b1",
+      "bytes": 26132,
+      "workingTreeSha256": "8440c3919d8255ad862a118f37869a8f8fd315dc8afec965bf3fa89c9a2aa4b1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/product_import_validation_screen.dart": {
+      "sha256": "0645e12d790e494c1ea2b7556a72c83e1116f723b0a6d3b2c8185a9a037bb6a8",
+      "bytes": 39225,
+      "workingTreeSha256": "0645e12d790e494c1ea2b7556a72c83e1116f723b0a6d3b2c8185a9a037bb6a8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/management/widgets/catalog_created_dialog.dart": {
+      "sha256": "db8bfc1f1391ef24316d608027c8af2144667a845f7516816d04b719010ad2d5",
+      "bytes": 2630,
+      "workingTreeSha256": "db8bfc1f1391ef24316d608027c8af2144667a845f7516816d04b719010ad2d5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/payment_waiting_screen.dart": {
+      "sha256": "24d37e6e7782ec8df87b461ed85dc1f7de2aaae4f61b2bdf5a3f32a41b63a3ac",
+      "bytes": 7087,
+      "workingTreeSha256": "24d37e6e7782ec8df87b461ed85dc1f7de2aaae4f61b2bdf5a3f32a41b63a3ac",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/products/import/product_import_screen.dart": {
+      "sha256": "eb451ffb3971b1987e83b77f61d8dcf57d6c0202a27dd51958ca5d1e37f98225",
+      "bytes": 28014,
+      "workingTreeSha256": "eb451ffb3971b1987e83b77f61d8dcf57d6c0202a27dd51958ca5d1e37f98225",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/profile/profile_screen.dart": {
+      "sha256": "2fd709582b876108441fac06de8fbe040d0eb2c12d502da0915c5402ebd57da0",
+      "bytes": 35174,
+      "workingTreeSha256": "2fd709582b876108441fac06de8fbe040d0eb2c12d502da0915c5402ebd57da0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/reports/abc_report_screen.dart": {
+      "sha256": "50ab9f80d8f79a80dc2386162ea7f0acf9cf1d234f19717696dbf5b433cdc33b",
+      "bytes": 6743,
+      "workingTreeSha256": "50ab9f80d8f79a80dc2386162ea7f0acf9cf1d234f19717696dbf5b433cdc33b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/reports/accounts_receivable_screen.dart": {
+      "sha256": "b56b93ae20716a199de09754342be72b6e84ef0e4b6cb931956a5b7174ea4cd3",
+      "bytes": 5741,
+      "workingTreeSha256": "b56b93ae20716a199de09754342be72b6e84ef0e4b6cb931956a5b7174ea4cd3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/reports/customer_debt_detail_screen.dart": {
+      "sha256": "9f69348ce776acfd82874515156b474d247ed9ec38c59ec67dee330990c612b2",
+      "bytes": 10585,
+      "workingTreeSha256": "9f69348ce776acfd82874515156b474d247ed9ec38c59ec67dee330990c612b2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/reports/expiring_products_screen.dart": {
+      "sha256": "1764f1340fa041d98a7327f90721760bd932f6f3b3e6159aac3745c3d17f7f8e",
+      "bytes": 4758,
+      "workingTreeSha256": "1764f1340fa041d98a7327f90721760bd932f6f3b3e6159aac3745c3d17f7f8e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/reports/low_stock_report_screen.dart": {
+      "sha256": "d713e4f856b51a7a265657148163b6364d0f36621cd21e3b5a25006e1dfa23d1",
+      "bytes": 3930,
+      "workingTreeSha256": "d713e4f856b51a7a265657148163b6364d0f36621cd21e3b5a25006e1dfa23d1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/reports/reports_hub_screen.dart": {
+      "sha256": "26e4efb3221083e626600ef9247705a7af30c90edfa0f358b00710a6da9b2343",
+      "bytes": 6644,
+      "workingTreeSha256": "26e4efb3221083e626600ef9247705a7af30c90edfa0f358b00710a6da9b2343",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/reports/sales_by_period_screen.dart": {
+      "sha256": "f0b3c5af12bd0f8fa09322481e0e66b5aec92109167a423a3702b3b04d318d5d",
+      "bytes": 5689,
+      "workingTreeSha256": "f0b3c5af12bd0f8fa09322481e0e66b5aec92109167a423a3702b3b04d318d5d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/sales/new_sale_screen.dart": {
+      "sha256": "e95637e981670eb8b3a81bf77978ba1a05f5e98b536b19292712f03310aee0c2",
+      "bytes": 78178,
+      "workingTreeSha256": "e95637e981670eb8b3a81bf77978ba1a05f5e98b536b19292712f03310aee0c2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/sales/sales_history_screen.dart": {
+      "sha256": "3e5ee04f666c60e4a2d3deab94482311b74cf2693df7f2eae04c5be06880dbe2",
+      "bytes": 5509,
+      "workingTreeSha256": "3e5ee04f666c60e4a2d3deab94482311b74cf2693df7f2eae04c5be06880dbe2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/settings_screen.dart": {
+      "sha256": "f112388d3b91ec00f5d3f40168eb0e4d662c545e8ad85b38fc46c8e2cad12f0e",
+      "bytes": 55480,
+      "workingTreeSha256": "f112388d3b91ec00f5d3f40168eb0e4d662c545e8ad85b38fc46c8e2cad12f0e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/subscription/subscription_screen.dart": {
+      "sha256": "1abdf4744ba62ba357eb1a370fb75904642166f5856db44112b143234d330772",
+      "bytes": 16079,
+      "workingTreeSha256": "1abdf4744ba62ba357eb1a370fb75904642166f5856db44112b143234d330772",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/screens/subscription_screen.dart": {
+      "sha256": "031a4c21ed75813e0f84d7ed291507e9893245fc049b1952c60eddf5728b9abc",
+      "bytes": 20818,
+      "workingTreeSha256": "031a4c21ed75813e0f84d7ed291507e9893245fc049b1952c60eddf5728b9abc",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/business_insights_service.dart": {
+      "sha256": "9d88a93a082d2360957b129671ee27fafd5a02c2642cef9df391c06afc48c39d",
+      "bytes": 18341,
+      "workingTreeSha256": "9d88a93a082d2360957b129671ee27fafd5a02c2642cef9df391c06afc48c39d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/home/radar_preferences_screen.dart": {
+      "sha256": "5e6026f4b5d89a3410bdd9debbca2f25787dd6a320616b005bf34f16dee949a0",
+      "bytes": 9093,
+      "workingTreeSha256": "5e6026f4b5d89a3410bdd9debbca2f25787dd6a320616b005bf34f16dee949a0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/home/smart_home_screen.dart": {
+      "sha256": "2f42b1bbac4a607cd02760b990a2c0b9409de6f64fe63baad146468dd70a8b6a",
+      "bytes": 22463,
+      "workingTreeSha256": "2f42b1bbac4a607cd02760b990a2c0b9409de6f64fe63baad146468dd70a8b6a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/navigation_service.dart": {
+      "sha256": "090543ac8d7516ccee5df06e0676540a69e0ffc6ba07506d0c3f08a4c6739399",
+      "bytes": 726,
+      "workingTreeSha256": "090543ac8d7516ccee5df06e0676540a69e0ffc6ba07506d0c3f08a4c6739399",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/pdf_receipt_service.dart": {
+      "sha256": "973d296ccfb234ff7afe16f8b87f90c96d84b48ae2c2c38c3b4cfd2dfc90a2a1",
+      "bytes": 58991,
+      "workingTreeSha256": "973d296ccfb234ff7afe16f8b87f90c96d84b48ae2c2c38c3b4cfd2dfc90a2a1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/product_code_scanner.dart": {
+      "sha256": "1faaba0f87175a4f0a45a41e124fee70e2fc1b48dcdf8ea58ed3d6c2d657e154",
+      "bytes": 4289,
+      "workingTreeSha256": "1faaba0f87175a4f0a45a41e124fee70e2fc1b48dcdf8ea58ed3d6c2d657e154",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/product_import_service.dart": {
+      "sha256": "0424bcc7af32393eda1dca8b2dce509e3dbc07012f6235e99598df1e5ff4dbe1",
+      "bytes": 26131,
+      "workingTreeSha256": "0424bcc7af32393eda1dca8b2dce509e3dbc07012f6235e99598df1e5ff4dbe1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/product_label_access.dart": {
+      "sha256": "52cd294b2849255179f099cb04fb30cd10993ba20a390d059510af7cb71ed53c",
+      "bytes": 6052,
+      "workingTreeSha256": "52cd294b2849255179f099cb04fb30cd10993ba20a390d059510af7cb71ed53c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/product_label_data.dart": {
+      "sha256": "c9f43e6f1edc9b5eec71e186a75563e046250fc25ddaf6d115a3228935ca4182",
+      "bytes": 6782,
+      "workingTreeSha256": "c9f43e6f1edc9b5eec71e186a75563e046250fc25ddaf6d115a3228935ca4182",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/product_label_document.dart": {
+      "sha256": "a42eae2a2e33eb113a5527526f982d570914a7b534801a2fa704122eda4e58f8",
+      "bytes": 11029,
+      "workingTreeSha256": "a42eae2a2e33eb113a5527526f982d570914a7b534801a2fa704122eda4e58f8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/product_update_service.dart": {
+      "sha256": "5e1cb4975eb35bfcf44aaa9ef405dc921bdffa44a73d3f8133ccc765754302a6",
+      "bytes": 3243,
+      "workingTreeSha256": "5e1cb4975eb35bfcf44aaa9ef405dc921bdffa44a73d3f8133ccc765754302a6",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/sale_receipt_document.dart": {
+      "sha256": "1429e2e616eb300f26b4ca1e20e1023a9c1cbac568b96645df78a7b663b23a96",
+      "bytes": 21988,
+      "workingTreeSha256": "1429e2e616eb300f26b4ca1e20e1023a9c1cbac568b96645df78a7b663b23a96",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/services/sale_variant_search_reader.dart": {
+      "sha256": "1820ccf06c0fe1e31d67751e4ed7ada03731efe772f5cfd93ec6dc838f978b7d",
+      "bytes": 1287,
+      "workingTreeSha256": "1820ccf06c0fe1e31d67751e4ed7ada03731efe772f5cfd93ec6dc838f978b7d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/themes/app_theme.dart": {
+      "sha256": "da539bb12816f262d46b3f258cb966af31a23e0061a2af3343ef63d0f8630360",
+      "bytes": 1854,
+      "workingTreeSha256": "da539bb12816f262d46b3f258cb966af31a23e0061a2af3343ef63d0f8630360",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/utils/payment/payment_mobile.dart": {
+      "sha256": "5a6dc2284131ed77277ecd52d4153f66e4caf16b834dd6b90757ad8204ba4b4c",
+      "bytes": 727,
+      "workingTreeSha256": "5a6dc2284131ed77277ecd52d4153f66e4caf16b834dd6b90757ad8204ba4b4c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/KpiCard.dart": {
+      "sha256": "e0cf5d76285d0cef1c22a0f217737b6280ca40d9d2706ae8dbef9dacbe0d78e8",
+      "bytes": 2561,
+      "workingTreeSha256": "e0cf5d76285d0cef1c22a0f217737b6280ca40d9d2706ae8dbef9dacbe0d78e8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/app_drawer.dart": {
+      "sha256": "3950ffe39e58918aa28f65bab6af17fd86528f5aa6f8b675b94ee3b40f85b5b5",
+      "bytes": 12717,
+      "workingTreeSha256": "3950ffe39e58918aa28f65bab6af17fd86528f5aa6f8b675b94ee3b40f85b5b5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/cart_item_widget.dart": {
+      "sha256": "727ce72303a4a6e02c4b91ee9e55c3d6a25ce896bc25820e4cc6da11dcd96aad",
+      "bytes": 10252,
+      "workingTreeSha256": "727ce72303a4a6e02c4b91ee9e55c3d6a25ce896bc25820e4cc6da11dcd96aad",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/confirm_fiado_dialog.dart": {
+      "sha256": "c96dfef0630da10714b254e194b594acf65e836e9cf623bac02e5255d7799865",
+      "bytes": 14970,
+      "workingTreeSha256": "c96dfef0630da10714b254e194b594acf65e836e9cf623bac02e5255d7799865",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/dynamic_background.dart": {
+      "sha256": "8b625b90eaa7cefd7dad8f40c085b054372ba333f7dfa66dd8d703ec1cd72500",
+      "bytes": 773,
+      "workingTreeSha256": "8b625b90eaa7cefd7dad8f40c085b054372ba333f7dfa66dd8d703ec1cd72500",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/dynamic_background_.dart": {
+      "sha256": "32365c90bd615b50e84c3fd1de3e2c0bdaed39b102770280998ae21509081ad2",
+      "bytes": 1144,
+      "workingTreeSha256": "32365c90bd615b50e84c3fd1de3e2c0bdaed39b102770280998ae21509081ad2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/monthly_sales_chart.dart": {
+      "sha256": "dce199f528c0baf404580036a2ff0914a9c207d2cbc72fe7a885ebfe71b0c0d8",
+      "bytes": 3824,
+      "workingTreeSha256": "dce199f528c0baf404580036a2ff0914a9c207d2cbc72fe7a885ebfe71b0c0d8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/order_item_widget.dart": {
+      "sha256": "b0592783ed99fe6d14ad04d6791e51c155cc55b06199de15272a6295b658c0c3",
+      "bytes": 21515,
+      "workingTreeSha256": "b0592783ed99fe6d14ad04d6791e51c155cc55b06199de15272a6295b658c0c3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/payment_options_sheet.dart": {
+      "sha256": "42dcc3efccb4110071c59bff308cb9f1a727dd8cabfc25e4e3ffdf94a0801495",
+      "bytes": 67717,
+      "workingTreeSha256": "42dcc3efccb4110071c59bff308cb9f1a727dd8cabfc25e4e3ffdf94a0801495",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/product_code_scan_button.dart": {
+      "sha256": "c17896e63e48a66d80fe83c82ec23c4dfd33231b030e75c454264e0422ca6502",
+      "bytes": 2393,
+      "workingTreeSha256": "c17896e63e48a66d80fe83c82ec23c4dfd33231b030e75c454264e0422ca6502",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/product_label_dialog.dart": {
+      "sha256": "564126ea5e290290587dcb3eb79d102e7309d0d732328552731e138059768b83",
+      "bytes": 12358,
+      "workingTreeSha256": "564126ea5e290290587dcb3eb79d102e7309d0d732328552731e138059768b83",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/sales_chart.dart": {
+      "sha256": "3e92ea88db8131dec75dc53a3c04966b317020a356ad80f63bc34aacd47b77a0",
+      "bytes": 3560,
+      "workingTreeSha256": "3e92ea88db8131dec75dc53a3c04966b317020a356ad80f63bc34aacd47b77a0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/variant_product_management_dialog.dart": {
+      "sha256": "68738120c0dbc8538a40cee166109117316562d0b34a2ee94a374c98f3010410",
+      "bytes": 23910,
+      "workingTreeSha256": "68738120c0dbc8538a40cee166109117316562d0b34a2ee94a374c98f3010410",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/variant_sale_widgets.dart": {
+      "sha256": "8b3b56ddcd620944ff35a380104aaa6cb334e8dad80dc799742047bafde5cf18",
+      "bytes": 20315,
+      "workingTreeSha256": "8b3b56ddcd620944ff35a380104aaa6cb334e8dad80dc799742047bafde5cf18",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/lib/widgets/warning_banner.dart": {
+      "sha256": "bae5954575f1ff1d3a7a205add3aef928a13d6a167e7165ed94f04dc328d8e27",
+      "bytes": 14721,
+      "workingTreeSha256": "bae5954575f1ff1d3a7a205add3aef928a13d6a167e7165ed94f04dc328d8e27",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/overrides/pubspec.yaml": {
+      "sha256": "c715d0ca61bbf3ba5dd7516728806f1d8fbe49d89d0af9a3f1798a4c5fb7f36b",
+      "bytes": 5425,
+      "workingTreeSha256": "c715d0ca61bbf3ba5dd7516728806f1d8fbe49d89d0af9a3f1798a4c5fb7f36b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/android/source-manifest.json": {
+      "sha256": "e6468ceae4f37742455b312f30cc9f849010b66b2ba51db717a61c01b2440800",
+      "bytes": 54533,
+      "workingTreeSha256": "e6468ceae4f37742455b312f30cc9f849010b66b2ba51db717a61c01b2440800",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/analysis_options.yaml": {
+      "sha256": "e0ea485cfdbc3e12b93efb8679a5ea73ebfe20ea4ca0c473dc594fc2fb274ed5",
+      "bytes": 1420,
+      "workingTreeSha256": "e0ea485cfdbc3e12b93efb8679a5ea73ebfe20ea4ca0c473dc594fc2fb274ed5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/app_bootstrap.dart": {
+      "sha256": "57202631d0bbb4158069d309aeda2800c1e4fcd483dd617aaccc8d97a0abb98d",
+      "bytes": 8078,
+      "workingTreeSha256": "57202631d0bbb4158069d309aeda2800c1e4fcd483dd617aaccc8d97a0abb98d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/data/local/app_database.dart": {
+      "sha256": "f0eab897dcf4d70831984c050c06a64a5cf2f1a1cbdc266c705bfedf0f2cc62c",
+      "bytes": 31731,
+      "workingTreeSha256": "f0eab897dcf4d70831984c050c06a64a5cf2f1a1cbdc266c705bfedf0f2cc62c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/data/local/app_database.g.dart": {
+      "sha256": "559a84c52ddd989d40115324362c4ea16bcc90d745991a52ab4067f6f1dbe6b6",
+      "bytes": 43092,
+      "workingTreeSha256": "559a84c52ddd989d40115324362c4ea16bcc90d745991a52ab4067f6f1dbe6b6",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/data/local/offline_sales_repository.dart": {
+      "sha256": "c1c164cd9b14f649dd7bf0eb556c80b453d6925019e9d98776e8885fdcb55b12",
+      "bytes": 16121,
+      "workingTreeSha256": "c1c164cd9b14f649dd7bf0eb556c80b453d6925019e9d98776e8885fdcb55b12",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/models/abc_product_model.dart": {
+      "sha256": "1ab291057597cb0101717773c14dde9ae99ce4a214feeda97da4478807c2acc9",
+      "bytes": 393,
+      "workingTreeSha256": "1ab291057597cb0101717773c14dde9ae99ce4a214feeda97da4478807c2acc9",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/models/business_insight.dart": {
+      "sha256": "8a8b80fa292fcd2632a82fccf5dc5a57f138c17c1dfbedb43076928cf4280805",
+      "bytes": 1977,
+      "workingTreeSha256": "8a8b80fa292fcd2632a82fccf5dc5a57f138c17c1dfbedb43076928cf4280805",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/models/cart_item_model.dart": {
+      "sha256": "799c1e99a4525cb707405389c320b3f24e69ab0f59ccffbd3bc9e1ca1811ed0b",
+      "bytes": 2663,
+      "workingTreeSha256": "799c1e99a4525cb707405389c320b3f24e69ab0f59ccffbd3bc9e1ca1811ed0b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/models/customer_model.dart": {
+      "sha256": "abaa388bbddebf23567cab732379889598728d0bba2c48667eb861aa964bda9a",
+      "bytes": 1968,
+      "workingTreeSha256": "abaa388bbddebf23567cab732379889598728d0bba2c48667eb861aa964bda9a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/models/installment_model.dart": {
+      "sha256": "6152e7f6ffefa67cf08376410d7a919270ab7404d5930645f7066828a7e5762c",
+      "bytes": 1010,
+      "workingTreeSha256": "6152e7f6ffefa67cf08376410d7a919270ab7404d5930645f7066828a7e5762c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/models/product_import_item.dart": {
+      "sha256": "e2ba9302afad04200d5959be670ff18db993715da3e0f087820858ac06a07bcb",
+      "bytes": 1842,
+      "workingTreeSha256": "e2ba9302afad04200d5959be670ff18db993715da3e0f087820858ac06a07bcb",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/models/product_model.dart": {
+      "sha256": "573ba2c71d45918f1b3c66ee307bed5937a01f9b7ad0f0b461363a0ad98dc137",
+      "bytes": 1572,
+      "workingTreeSha256": "573ba2c71d45918f1b3c66ee307bed5937a01f9b7ad0f0b461363a0ad98dc137",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/models/sale_order_model.dart": {
+      "sha256": "b1b99cecac011c7e1ee54a7becb259eb5fd9de018a4ff1dd60b8cdcda4654fc3",
+      "bytes": 3528,
+      "workingTreeSha256": "b1b99cecac011c7e1ee54a7becb259eb5fd9de018a4ff1dd60b8cdcda4654fc3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/providers/cart_provider.dart": {
+      "sha256": "7b5d1a2bb36e0ddfb6b2049dc97d617be6aca1c30cdccf598583365915ab9840",
+      "bytes": 4632,
+      "workingTreeSha256": "7b5d1a2bb36e0ddfb6b2049dc97d617be6aca1c30cdccf598583365915ab9840",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/providers/cash_flow_provider.dart": {
+      "sha256": "1510dcb7db16bef25ad925ee40414d1caf1255b08d2cf770e7cc3b86070ca5ae",
+      "bytes": 4508,
+      "workingTreeSha256": "1510dcb7db16bef25ad925ee40414d1caf1255b08d2cf770e7cc3b86070ca5ae",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/providers/sales_provider.dart": {
+      "sha256": "d931bc4dea2119e5053239da9d325049b8b53e6259ca978374944f75e8edc95b",
+      "bytes": 15620,
+      "workingTreeSha256": "d931bc4dea2119e5053239da9d325049b8b53e6259ca978374944f75e8edc95b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/providers/theme_provider.dart": {
+      "sha256": "d50a54266583f2c4d00d71b49407d826b7bc34ef5586b4358f50ee733f8292a5",
+      "bytes": 1327,
+      "workingTreeSha256": "d50a54266583f2c4d00d71b49407d826b7bc34ef5586b4358f50ee733f8292a5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/providers/user_role_provider.dart": {
+      "sha256": "c54d5b31e14ff1dee9ab7b39be77fd5b951edbb4eeaa01043ca92e728942e702",
+      "bytes": 10065,
+      "workingTreeSha256": "c54d5b31e14ff1dee9ab7b39be77fd5b951edbb4eeaa01043ca92e728942e702",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/auth/auth_gate.dart": {
+      "sha256": "b1a3d2a0d7d4e3d1d62161a2a909a8c43b5a1a606b4fb6d6899de532e21079eb",
+      "bytes": 16120,
+      "workingTreeSha256": "b1a3d2a0d7d4e3d1d62161a2a909a8c43b5a1a606b4fb6d6899de532e21079eb",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/auth/create_store_screen.dart": {
+      "sha256": "39b7ac00a1508df0171f1ad6c998b3decdc34b1de4e749e44b9ec32b16728ccd",
+      "bytes": 12999,
+      "workingTreeSha256": "39b7ac00a1508df0171f1ad6c998b3decdc34b1de4e749e44b9ec32b16728ccd",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/auth/email_verification_screen.dart": {
+      "sha256": "a8c526f6fef150da3222b070b199f3562c5bca168e1b3ac7bc2e9730f8639677",
+      "bytes": 5807,
+      "workingTreeSha256": "a8c526f6fef150da3222b070b199f3562c5bca168e1b3ac7bc2e9730f8639677",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/auth/login_screen.dart": {
+      "sha256": "bf3b0a2b847163faeca710702a64c48758c27c7457bf431afd05c77b502a1ccf",
+      "bytes": 20303,
+      "workingTreeSha256": "bf3b0a2b847163faeca710702a64c48758c27c7457bf431afd05c77b502a1ccf",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/auth/register_screen.dart": {
+      "sha256": "0d4bea2c70990ae155ee30e683ec606d4b54c78728c389f56d27f8f3cd82dba5",
+      "bytes": 15055,
+      "workingTreeSha256": "0d4bea2c70990ae155ee30e683ec606d4b54c78728c389f56d27f8f3cd82dba5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/auth/signup_screen_DELET.dart": {
+      "sha256": "2e74654768aab77b76a9867029cb1bbb95a2dec5f4a563a102ab994465a51f9e",
+      "bytes": 11501,
+      "workingTreeSha256": "2e74654768aab77b76a9867029cb1bbb95a2dec5f4a563a102ab994465a51f9e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/cart/cart_screen.dart": {
+      "sha256": "1fd88f72749c0f8ab2e916d04cb4e14fe078ab394dd35e254c17fde965d38f27",
+      "bytes": 18997,
+      "workingTreeSha256": "1fd88f72749c0f8ab2e916d04cb4e14fe078ab394dd35e254c17fde965d38f27",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/dashboard_screen.dart": {
+      "sha256": "8afeffcd16903b187c8d64e2cab56221d28f4750f759777882804283d1892470",
+      "bytes": 12133,
+      "workingTreeSha256": "8afeffcd16903b187c8d64e2cab56221d28f4750f759777882804283d1892470",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/employees/employees_screen.dart": {
+      "sha256": "6d953d06fe15ed082dc82c95d69ecbda9d9c5dc5473d08ae09a5d9764ba51039",
+      "bytes": 28595,
+      "workingTreeSha256": "6d953d06fe15ed082dc82c95d69ecbda9d9c5dc5473d08ae09a5d9764ba51039",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/finance/invoices_screen.dart": {
+      "sha256": "2788e4d89ca96b71208a5a16dd8ade50f33e502207d9344f398c69d867d4560d",
+      "bytes": 32570,
+      "workingTreeSha256": "2788e4d89ca96b71208a5a16dd8ade50f33e502207d9344f398c69d867d4560d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/fiscal/fiscal_settings_screen.dart": {
+      "sha256": "3bf64a8fbc7428b757ae915b0e13e8ccf8ea931cdd8dc8bc1456ed1be7dd0c60",
+      "bytes": 51819,
+      "workingTreeSha256": "3bf64a8fbc7428b757ae915b0e13e8ccf8ea931cdd8dc8bc1456ed1be7dd0c60",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/fiscal/widgets/ncm_search_dialog.dart": {
+      "sha256": "5dd02e953292d09d7fb2a530c112ef21d0cf8483e86ec0ecd1e65abebabdb66b",
+      "bytes": 25372,
+      "workingTreeSha256": "5dd02e953292d09d7fb2a530c112ef21d0cf8483e86ec0ecd1e65abebabdb66b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/home_screen.dart": {
+      "sha256": "9161d24daed050403674940dd0b80b28038db726a181439295d9f2feb2883554",
+      "bytes": 12365,
+      "workingTreeSha256": "9161d24daed050403674940dd0b80b28038db726a181439295d9f2feb2883554",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/archived_customers_screen.dart": {
+      "sha256": "8eebe5daa30d4c1e22d3bbbbad70225ab64775169ea9acdd6115b8cef824f37b",
+      "bytes": 27167,
+      "workingTreeSha256": "8eebe5daa30d4c1e22d3bbbbad70225ab64775169ea9acdd6115b8cef824f37b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/archived_products_screen.dart": {
+      "sha256": "e8b58fbe1dcae8e41fffebc8f854df882a5ae0f04fa56e58e014334e570106c7",
+      "bytes": 32447,
+      "workingTreeSha256": "e8b58fbe1dcae8e41fffebc8f854df882a5ae0f04fa56e58e014334e570106c7",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/catalog_request_detail_screen.dart": {
+      "sha256": "0b62fae3ca993e8705161c1d827d2ddac994a59b72e1bcb7df49dab6b8f4451f",
+      "bytes": 31048,
+      "workingTreeSha256": "0b62fae3ca993e8705161c1d827d2ddac994a59b72e1bcb7df49dab6b8f4451f",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/catalog_requests_screen.dart": {
+      "sha256": "d47ad94b2fa2158500aa7ede5c63de4167e7baf4d754a6c52e4f89a1db89b7c7",
+      "bytes": 28495,
+      "workingTreeSha256": "d47ad94b2fa2158500aa7ede5c63de4167e7baf4d754a6c52e4f89a1db89b7c7",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/catalogs_screen.dart": {
+      "sha256": "fe3e0bd83cac30a135760b639f5637e0352411a406eb73c75b63611b6511358a",
+      "bytes": 24000,
+      "workingTreeSha256": "fe3e0bd83cac30a135760b639f5637e0352411a406eb73c75b63611b6511358a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/category_management_screen.dart": {
+      "sha256": "2908eecfd53d0ad0b83417c8a1c4f09fa635705787933d2849422b29c970fd6e",
+      "bytes": 36028,
+      "workingTreeSha256": "2908eecfd53d0ad0b83417c8a1c4f09fa635705787933d2849422b29c970fd6e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/customer_receivables_screen.dart": {
+      "sha256": "875847fd506cb9a35e7eb267cd5b330b5b66eb4487cdc57fce0254c405cdc5c4",
+      "bytes": 20923,
+      "workingTreeSha256": "875847fd506cb9a35e7eb267cd5b330b5b66eb4487cdc57fce0254c405cdc5c4",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/manage_customers_screen.dart": {
+      "sha256": "dcc35e7da897503313ccefcdd30ce7c2b6c2b2b51dfb8b8dbe66f80b70d4f554",
+      "bytes": 35407,
+      "workingTreeSha256": "dcc35e7da897503313ccefcdd30ce7c2b6c2b2b51dfb8b8dbe66f80b70d4f554",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/manage_products_screen.dart": {
+      "sha256": "80e967cb2223ee4901d1fb168cb185a49353b109ee098df1487957e71a8e9827",
+      "bytes": 165017,
+      "workingTreeSha256": "80e967cb2223ee4901d1fb168cb185a49353b109ee098df1487957e71a8e9827",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/product_import_confirmation_screen.dart": {
+      "sha256": "bdd44d07d9ca6da2edd215f85944643c16a871c6a5b0c259444c86643e1d234c",
+      "bytes": 21326,
+      "workingTreeSha256": "bdd44d07d9ca6da2edd215f85944643c16a871c6a5b0c259444c86643e1d234c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/product_import_mapping_screen.dart": {
+      "sha256": "8440c3919d8255ad862a118f37869a8f8fd315dc8afec965bf3fa89c9a2aa4b1",
+      "bytes": 26132,
+      "workingTreeSha256": "8440c3919d8255ad862a118f37869a8f8fd315dc8afec965bf3fa89c9a2aa4b1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/product_import_validation_screen.dart": {
+      "sha256": "0645e12d790e494c1ea2b7556a72c83e1116f723b0a6d3b2c8185a9a037bb6a8",
+      "bytes": 39225,
+      "workingTreeSha256": "0645e12d790e494c1ea2b7556a72c83e1116f723b0a6d3b2c8185a9a037bb6a8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/management/widgets/catalog_created_dialog.dart": {
+      "sha256": "db8bfc1f1391ef24316d608027c8af2144667a845f7516816d04b719010ad2d5",
+      "bytes": 2630,
+      "workingTreeSha256": "db8bfc1f1391ef24316d608027c8af2144667a845f7516816d04b719010ad2d5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/payment_waiting_screen.dart": {
+      "sha256": "24d37e6e7782ec8df87b461ed85dc1f7de2aaae4f61b2bdf5a3f32a41b63a3ac",
+      "bytes": 7087,
+      "workingTreeSha256": "24d37e6e7782ec8df87b461ed85dc1f7de2aaae4f61b2bdf5a3f32a41b63a3ac",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/products/import/product_import_screen.dart": {
+      "sha256": "eb451ffb3971b1987e83b77f61d8dcf57d6c0202a27dd51958ca5d1e37f98225",
+      "bytes": 28014,
+      "workingTreeSha256": "eb451ffb3971b1987e83b77f61d8dcf57d6c0202a27dd51958ca5d1e37f98225",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/profile/profile_screen.dart": {
+      "sha256": "2fd709582b876108441fac06de8fbe040d0eb2c12d502da0915c5402ebd57da0",
+      "bytes": 35174,
+      "workingTreeSha256": "2fd709582b876108441fac06de8fbe040d0eb2c12d502da0915c5402ebd57da0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/reports/abc_report_screen.dart": {
+      "sha256": "50ab9f80d8f79a80dc2386162ea7f0acf9cf1d234f19717696dbf5b433cdc33b",
+      "bytes": 6743,
+      "workingTreeSha256": "50ab9f80d8f79a80dc2386162ea7f0acf9cf1d234f19717696dbf5b433cdc33b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/reports/accounts_receivable_screen.dart": {
+      "sha256": "b56b93ae20716a199de09754342be72b6e84ef0e4b6cb931956a5b7174ea4cd3",
+      "bytes": 5741,
+      "workingTreeSha256": "b56b93ae20716a199de09754342be72b6e84ef0e4b6cb931956a5b7174ea4cd3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/reports/customer_debt_detail_screen.dart": {
+      "sha256": "9f69348ce776acfd82874515156b474d247ed9ec38c59ec67dee330990c612b2",
+      "bytes": 10585,
+      "workingTreeSha256": "9f69348ce776acfd82874515156b474d247ed9ec38c59ec67dee330990c612b2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/reports/expiring_products_screen.dart": {
+      "sha256": "1764f1340fa041d98a7327f90721760bd932f6f3b3e6159aac3745c3d17f7f8e",
+      "bytes": 4758,
+      "workingTreeSha256": "1764f1340fa041d98a7327f90721760bd932f6f3b3e6159aac3745c3d17f7f8e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/reports/low_stock_report_screen.dart": {
+      "sha256": "d713e4f856b51a7a265657148163b6364d0f36621cd21e3b5a25006e1dfa23d1",
+      "bytes": 3930,
+      "workingTreeSha256": "d713e4f856b51a7a265657148163b6364d0f36621cd21e3b5a25006e1dfa23d1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/reports/reports_hub_screen.dart": {
+      "sha256": "26e4efb3221083e626600ef9247705a7af30c90edfa0f358b00710a6da9b2343",
+      "bytes": 6644,
+      "workingTreeSha256": "26e4efb3221083e626600ef9247705a7af30c90edfa0f358b00710a6da9b2343",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/reports/sales_by_period_screen.dart": {
+      "sha256": "f0b3c5af12bd0f8fa09322481e0e66b5aec92109167a423a3702b3b04d318d5d",
+      "bytes": 5689,
+      "workingTreeSha256": "f0b3c5af12bd0f8fa09322481e0e66b5aec92109167a423a3702b3b04d318d5d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/sales/new_sale_screen.dart": {
+      "sha256": "e95637e981670eb8b3a81bf77978ba1a05f5e98b536b19292712f03310aee0c2",
+      "bytes": 78178,
+      "workingTreeSha256": "e95637e981670eb8b3a81bf77978ba1a05f5e98b536b19292712f03310aee0c2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/sales/sales_history_screen.dart": {
+      "sha256": "3e5ee04f666c60e4a2d3deab94482311b74cf2693df7f2eae04c5be06880dbe2",
+      "bytes": 5509,
+      "workingTreeSha256": "3e5ee04f666c60e4a2d3deab94482311b74cf2693df7f2eae04c5be06880dbe2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/settings_screen.dart": {
+      "sha256": "f112388d3b91ec00f5d3f40168eb0e4d662c545e8ad85b38fc46c8e2cad12f0e",
+      "bytes": 55480,
+      "workingTreeSha256": "f112388d3b91ec00f5d3f40168eb0e4d662c545e8ad85b38fc46c8e2cad12f0e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/subscription/subscription_screen.dart": {
+      "sha256": "1abdf4744ba62ba357eb1a370fb75904642166f5856db44112b143234d330772",
+      "bytes": 16079,
+      "workingTreeSha256": "1abdf4744ba62ba357eb1a370fb75904642166f5856db44112b143234d330772",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/screens/subscription_screen.dart": {
+      "sha256": "031a4c21ed75813e0f84d7ed291507e9893245fc049b1952c60eddf5728b9abc",
+      "bytes": 20818,
+      "workingTreeSha256": "031a4c21ed75813e0f84d7ed291507e9893245fc049b1952c60eddf5728b9abc",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/business_insights_service.dart": {
+      "sha256": "9d88a93a082d2360957b129671ee27fafd5a02c2642cef9df391c06afc48c39d",
+      "bytes": 18341,
+      "workingTreeSha256": "9d88a93a082d2360957b129671ee27fafd5a02c2642cef9df391c06afc48c39d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/home/radar_preferences_screen.dart": {
+      "sha256": "5e6026f4b5d89a3410bdd9debbca2f25787dd6a320616b005bf34f16dee949a0",
+      "bytes": 9093,
+      "workingTreeSha256": "5e6026f4b5d89a3410bdd9debbca2f25787dd6a320616b005bf34f16dee949a0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/home/smart_home_screen.dart": {
+      "sha256": "2f42b1bbac4a607cd02760b990a2c0b9409de6f64fe63baad146468dd70a8b6a",
+      "bytes": 22463,
+      "workingTreeSha256": "2f42b1bbac4a607cd02760b990a2c0b9409de6f64fe63baad146468dd70a8b6a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/navigation_service.dart": {
+      "sha256": "090543ac8d7516ccee5df06e0676540a69e0ffc6ba07506d0c3f08a4c6739399",
+      "bytes": 726,
+      "workingTreeSha256": "090543ac8d7516ccee5df06e0676540a69e0ffc6ba07506d0c3f08a4c6739399",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/pdf_receipt_service.dart": {
+      "sha256": "973d296ccfb234ff7afe16f8b87f90c96d84b48ae2c2c38c3b4cfd2dfc90a2a1",
+      "bytes": 58991,
+      "workingTreeSha256": "973d296ccfb234ff7afe16f8b87f90c96d84b48ae2c2c38c3b4cfd2dfc90a2a1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/product_code_scanner.dart": {
+      "sha256": "1faaba0f87175a4f0a45a41e124fee70e2fc1b48dcdf8ea58ed3d6c2d657e154",
+      "bytes": 4289,
+      "workingTreeSha256": "1faaba0f87175a4f0a45a41e124fee70e2fc1b48dcdf8ea58ed3d6c2d657e154",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/product_import_service.dart": {
+      "sha256": "0424bcc7af32393eda1dca8b2dce509e3dbc07012f6235e99598df1e5ff4dbe1",
+      "bytes": 26131,
+      "workingTreeSha256": "0424bcc7af32393eda1dca8b2dce509e3dbc07012f6235e99598df1e5ff4dbe1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/product_label_access.dart": {
+      "sha256": "52cd294b2849255179f099cb04fb30cd10993ba20a390d059510af7cb71ed53c",
+      "bytes": 6052,
+      "workingTreeSha256": "52cd294b2849255179f099cb04fb30cd10993ba20a390d059510af7cb71ed53c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/product_label_data.dart": {
+      "sha256": "c9f43e6f1edc9b5eec71e186a75563e046250fc25ddaf6d115a3228935ca4182",
+      "bytes": 6782,
+      "workingTreeSha256": "c9f43e6f1edc9b5eec71e186a75563e046250fc25ddaf6d115a3228935ca4182",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/product_label_document.dart": {
+      "sha256": "0e9238244e984cbe359a3caaa8f5f5ea27cde8341f0d0782682381a6ad6cc72a",
+      "bytes": 11743,
+      "workingTreeSha256": "0e9238244e984cbe359a3caaa8f5f5ea27cde8341f0d0782682381a6ad6cc72a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/product_update_service.dart": {
+      "sha256": "5e1cb4975eb35bfcf44aaa9ef405dc921bdffa44a73d3f8133ccc765754302a6",
+      "bytes": 3243,
+      "workingTreeSha256": "5e1cb4975eb35bfcf44aaa9ef405dc921bdffa44a73d3f8133ccc765754302a6",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/sale_receipt_document.dart": {
+      "sha256": "1429e2e616eb300f26b4ca1e20e1023a9c1cbac568b96645df78a7b663b23a96",
+      "bytes": 21988,
+      "workingTreeSha256": "1429e2e616eb300f26b4ca1e20e1023a9c1cbac568b96645df78a7b663b23a96",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/services/sale_variant_search_reader.dart": {
+      "sha256": "1820ccf06c0fe1e31d67751e4ed7ada03731efe772f5cfd93ec6dc838f978b7d",
+      "bytes": 1287,
+      "workingTreeSha256": "1820ccf06c0fe1e31d67751e4ed7ada03731efe772f5cfd93ec6dc838f978b7d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/themes/app_theme.dart": {
+      "sha256": "da539bb12816f262d46b3f258cb966af31a23e0061a2af3343ef63d0f8630360",
+      "bytes": 1854,
+      "workingTreeSha256": "da539bb12816f262d46b3f258cb966af31a23e0061a2af3343ef63d0f8630360",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/utils/payment/payment_mobile.dart": {
+      "sha256": "5a6dc2284131ed77277ecd52d4153f66e4caf16b834dd6b90757ad8204ba4b4c",
+      "bytes": 727,
+      "workingTreeSha256": "5a6dc2284131ed77277ecd52d4153f66e4caf16b834dd6b90757ad8204ba4b4c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/KpiCard.dart": {
+      "sha256": "e0cf5d76285d0cef1c22a0f217737b6280ca40d9d2706ae8dbef9dacbe0d78e8",
+      "bytes": 2561,
+      "workingTreeSha256": "e0cf5d76285d0cef1c22a0f217737b6280ca40d9d2706ae8dbef9dacbe0d78e8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/app_drawer.dart": {
+      "sha256": "3950ffe39e58918aa28f65bab6af17fd86528f5aa6f8b675b94ee3b40f85b5b5",
+      "bytes": 12717,
+      "workingTreeSha256": "3950ffe39e58918aa28f65bab6af17fd86528f5aa6f8b675b94ee3b40f85b5b5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/cart_item_widget.dart": {
+      "sha256": "727ce72303a4a6e02c4b91ee9e55c3d6a25ce896bc25820e4cc6da11dcd96aad",
+      "bytes": 10252,
+      "workingTreeSha256": "727ce72303a4a6e02c4b91ee9e55c3d6a25ce896bc25820e4cc6da11dcd96aad",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/confirm_fiado_dialog.dart": {
+      "sha256": "c96dfef0630da10714b254e194b594acf65e836e9cf623bac02e5255d7799865",
+      "bytes": 14970,
+      "workingTreeSha256": "c96dfef0630da10714b254e194b594acf65e836e9cf623bac02e5255d7799865",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/dynamic_background.dart": {
+      "sha256": "8b625b90eaa7cefd7dad8f40c085b054372ba333f7dfa66dd8d703ec1cd72500",
+      "bytes": 773,
+      "workingTreeSha256": "8b625b90eaa7cefd7dad8f40c085b054372ba333f7dfa66dd8d703ec1cd72500",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/dynamic_background_.dart": {
+      "sha256": "32365c90bd615b50e84c3fd1de3e2c0bdaed39b102770280998ae21509081ad2",
+      "bytes": 1144,
+      "workingTreeSha256": "32365c90bd615b50e84c3fd1de3e2c0bdaed39b102770280998ae21509081ad2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/monthly_sales_chart.dart": {
+      "sha256": "dce199f528c0baf404580036a2ff0914a9c207d2cbc72fe7a885ebfe71b0c0d8",
+      "bytes": 3824,
+      "workingTreeSha256": "dce199f528c0baf404580036a2ff0914a9c207d2cbc72fe7a885ebfe71b0c0d8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/order_item_widget.dart": {
+      "sha256": "b0592783ed99fe6d14ad04d6791e51c155cc55b06199de15272a6295b658c0c3",
+      "bytes": 21515,
+      "workingTreeSha256": "b0592783ed99fe6d14ad04d6791e51c155cc55b06199de15272a6295b658c0c3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/payment_options_sheet.dart": {
+      "sha256": "42dcc3efccb4110071c59bff308cb9f1a727dd8cabfc25e4e3ffdf94a0801495",
+      "bytes": 67717,
+      "workingTreeSha256": "42dcc3efccb4110071c59bff308cb9f1a727dd8cabfc25e4e3ffdf94a0801495",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/product_code_scan_button.dart": {
+      "sha256": "c17896e63e48a66d80fe83c82ec23c4dfd33231b030e75c454264e0422ca6502",
+      "bytes": 2393,
+      "workingTreeSha256": "c17896e63e48a66d80fe83c82ec23c4dfd33231b030e75c454264e0422ca6502",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/product_label_dialog.dart": {
+      "sha256": "564126ea5e290290587dcb3eb79d102e7309d0d732328552731e138059768b83",
+      "bytes": 12358,
+      "workingTreeSha256": "564126ea5e290290587dcb3eb79d102e7309d0d732328552731e138059768b83",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/sales_chart.dart": {
+      "sha256": "3e92ea88db8131dec75dc53a3c04966b317020a356ad80f63bc34aacd47b77a0",
+      "bytes": 3560,
+      "workingTreeSha256": "3e92ea88db8131dec75dc53a3c04966b317020a356ad80f63bc34aacd47b77a0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/variant_product_management_dialog.dart": {
+      "sha256": "68738120c0dbc8538a40cee166109117316562d0b34a2ee94a374c98f3010410",
+      "bytes": 23910,
+      "workingTreeSha256": "68738120c0dbc8538a40cee166109117316562d0b34a2ee94a374c98f3010410",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/variant_sale_widgets.dart": {
+      "sha256": "8b3b56ddcd620944ff35a380104aaa6cb334e8dad80dc799742047bafde5cf18",
+      "bytes": 20315,
+      "workingTreeSha256": "8b3b56ddcd620944ff35a380104aaa6cb334e8dad80dc799742047bafde5cf18",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/lib/widgets/warning_banner.dart": {
+      "sha256": "bae5954575f1ff1d3a7a205add3aef928a13d6a167e7165ed94f04dc328d8e27",
+      "bytes": 14721,
+      "workingTreeSha256": "bae5954575f1ff1d3a7a205add3aef928a13d6a167e7165ed94f04dc328d8e27",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/overrides/pubspec.yaml": {
+      "sha256": "c715d0ca61bbf3ba5dd7516728806f1d8fbe49d89d0af9a3f1798a4c5fb7f36b",
+      "bytes": 5425,
+      "workingTreeSha256": "c715d0ca61bbf3ba5dd7516728806f1d8fbe49d89d0af9a3f1798a4c5fb7f36b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/hml/web/source-manifest.json": {
+      "sha256": "2a63b42200d088c321338856f05ee78088689e863838e48239e7df3f31830510",
+      "bytes": 51376,
+      "workingTreeSha256": "2a63b42200d088c321338856f05ee78088689e863838e48239e7df3f31830510",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/android/overrides/android/build.gradle.kts": {
+      "sha256": "e704c38144ab59a5b51375447918d81d386d9ff49afd6c648b233bca8d759ed2",
+      "bytes": 515,
+      "workingTreeSha256": "e704c38144ab59a5b51375447918d81d386d9ff49afd6c648b233bca8d759ed2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/android/source-manifest.json": {
+      "sha256": "400371beb08dcb4e96a1553095cd3267fafe053692f1a42624f1acc29528dc59",
+      "bytes": 49107,
+      "workingTreeSha256": "400371beb08dcb4e96a1553095cd3267fafe053692f1a42624f1acc29528dc59",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/analysis_options.yaml": {
+      "sha256": "e0ea485cfdbc3e12b93efb8679a5ea73ebfe20ea4ca0c473dc594fc2fb274ed5",
+      "bytes": 1420,
+      "workingTreeSha256": "e0ea485cfdbc3e12b93efb8679a5ea73ebfe20ea4ca0c473dc594fc2fb274ed5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/app_bootstrap.dart": {
+      "sha256": "57202631d0bbb4158069d309aeda2800c1e4fcd483dd617aaccc8d97a0abb98d",
+      "bytes": 8078,
+      "workingTreeSha256": "57202631d0bbb4158069d309aeda2800c1e4fcd483dd617aaccc8d97a0abb98d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/data/local/app_database.dart": {
+      "sha256": "f0eab897dcf4d70831984c050c06a64a5cf2f1a1cbdc266c705bfedf0f2cc62c",
+      "bytes": 31731,
+      "workingTreeSha256": "f0eab897dcf4d70831984c050c06a64a5cf2f1a1cbdc266c705bfedf0f2cc62c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/data/local/app_database.g.dart": {
+      "sha256": "559a84c52ddd989d40115324362c4ea16bcc90d745991a52ab4067f6f1dbe6b6",
+      "bytes": 43092,
+      "workingTreeSha256": "559a84c52ddd989d40115324362c4ea16bcc90d745991a52ab4067f6f1dbe6b6",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/data/local/offline_sales_repository.dart": {
+      "sha256": "c1c164cd9b14f649dd7bf0eb556c80b453d6925019e9d98776e8885fdcb55b12",
+      "bytes": 16121,
+      "workingTreeSha256": "c1c164cd9b14f649dd7bf0eb556c80b453d6925019e9d98776e8885fdcb55b12",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/models/abc_product_model.dart": {
+      "sha256": "1ab291057597cb0101717773c14dde9ae99ce4a214feeda97da4478807c2acc9",
+      "bytes": 393,
+      "workingTreeSha256": "1ab291057597cb0101717773c14dde9ae99ce4a214feeda97da4478807c2acc9",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/models/business_insight.dart": {
+      "sha256": "8a8b80fa292fcd2632a82fccf5dc5a57f138c17c1dfbedb43076928cf4280805",
+      "bytes": 1977,
+      "workingTreeSha256": "8a8b80fa292fcd2632a82fccf5dc5a57f138c17c1dfbedb43076928cf4280805",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/models/cart_item_model.dart": {
+      "sha256": "799c1e99a4525cb707405389c320b3f24e69ab0f59ccffbd3bc9e1ca1811ed0b",
+      "bytes": 2663,
+      "workingTreeSha256": "799c1e99a4525cb707405389c320b3f24e69ab0f59ccffbd3bc9e1ca1811ed0b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/models/customer_model.dart": {
+      "sha256": "abaa388bbddebf23567cab732379889598728d0bba2c48667eb861aa964bda9a",
+      "bytes": 1968,
+      "workingTreeSha256": "abaa388bbddebf23567cab732379889598728d0bba2c48667eb861aa964bda9a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/models/installment_model.dart": {
+      "sha256": "6152e7f6ffefa67cf08376410d7a919270ab7404d5930645f7066828a7e5762c",
+      "bytes": 1010,
+      "workingTreeSha256": "6152e7f6ffefa67cf08376410d7a919270ab7404d5930645f7066828a7e5762c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/models/product_import_item.dart": {
+      "sha256": "e2ba9302afad04200d5959be670ff18db993715da3e0f087820858ac06a07bcb",
+      "bytes": 1842,
+      "workingTreeSha256": "e2ba9302afad04200d5959be670ff18db993715da3e0f087820858ac06a07bcb",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/models/product_model.dart": {
+      "sha256": "573ba2c71d45918f1b3c66ee307bed5937a01f9b7ad0f0b461363a0ad98dc137",
+      "bytes": 1572,
+      "workingTreeSha256": "573ba2c71d45918f1b3c66ee307bed5937a01f9b7ad0f0b461363a0ad98dc137",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/models/sale_order_model.dart": {
+      "sha256": "b1b99cecac011c7e1ee54a7becb259eb5fd9de018a4ff1dd60b8cdcda4654fc3",
+      "bytes": 3528,
+      "workingTreeSha256": "b1b99cecac011c7e1ee54a7becb259eb5fd9de018a4ff1dd60b8cdcda4654fc3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/providers/cart_provider.dart": {
+      "sha256": "7b5d1a2bb36e0ddfb6b2049dc97d617be6aca1c30cdccf598583365915ab9840",
+      "bytes": 4632,
+      "workingTreeSha256": "7b5d1a2bb36e0ddfb6b2049dc97d617be6aca1c30cdccf598583365915ab9840",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/providers/cash_flow_provider.dart": {
+      "sha256": "1510dcb7db16bef25ad925ee40414d1caf1255b08d2cf770e7cc3b86070ca5ae",
+      "bytes": 4508,
+      "workingTreeSha256": "1510dcb7db16bef25ad925ee40414d1caf1255b08d2cf770e7cc3b86070ca5ae",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/providers/sales_provider.dart": {
+      "sha256": "d931bc4dea2119e5053239da9d325049b8b53e6259ca978374944f75e8edc95b",
+      "bytes": 15620,
+      "workingTreeSha256": "d931bc4dea2119e5053239da9d325049b8b53e6259ca978374944f75e8edc95b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/providers/theme_provider.dart": {
+      "sha256": "d50a54266583f2c4d00d71b49407d826b7bc34ef5586b4358f50ee733f8292a5",
+      "bytes": 1327,
+      "workingTreeSha256": "d50a54266583f2c4d00d71b49407d826b7bc34ef5586b4358f50ee733f8292a5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/providers/user_role_provider.dart": {
+      "sha256": "c54d5b31e14ff1dee9ab7b39be77fd5b951edbb4eeaa01043ca92e728942e702",
+      "bytes": 10065,
+      "workingTreeSha256": "c54d5b31e14ff1dee9ab7b39be77fd5b951edbb4eeaa01043ca92e728942e702",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/auth/auth_gate.dart": {
+      "sha256": "b1a3d2a0d7d4e3d1d62161a2a909a8c43b5a1a606b4fb6d6899de532e21079eb",
+      "bytes": 16120,
+      "workingTreeSha256": "b1a3d2a0d7d4e3d1d62161a2a909a8c43b5a1a606b4fb6d6899de532e21079eb",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/auth/create_store_screen.dart": {
+      "sha256": "39b7ac00a1508df0171f1ad6c998b3decdc34b1de4e749e44b9ec32b16728ccd",
+      "bytes": 12999,
+      "workingTreeSha256": "39b7ac00a1508df0171f1ad6c998b3decdc34b1de4e749e44b9ec32b16728ccd",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/auth/email_verification_screen.dart": {
+      "sha256": "a8c526f6fef150da3222b070b199f3562c5bca168e1b3ac7bc2e9730f8639677",
+      "bytes": 5807,
+      "workingTreeSha256": "a8c526f6fef150da3222b070b199f3562c5bca168e1b3ac7bc2e9730f8639677",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/auth/login_screen.dart": {
+      "sha256": "bf3b0a2b847163faeca710702a64c48758c27c7457bf431afd05c77b502a1ccf",
+      "bytes": 20303,
+      "workingTreeSha256": "bf3b0a2b847163faeca710702a64c48758c27c7457bf431afd05c77b502a1ccf",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/auth/register_screen.dart": {
+      "sha256": "0d4bea2c70990ae155ee30e683ec606d4b54c78728c389f56d27f8f3cd82dba5",
+      "bytes": 15055,
+      "workingTreeSha256": "0d4bea2c70990ae155ee30e683ec606d4b54c78728c389f56d27f8f3cd82dba5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/auth/signup_screen_DELET.dart": {
+      "sha256": "2e74654768aab77b76a9867029cb1bbb95a2dec5f4a563a102ab994465a51f9e",
+      "bytes": 11501,
+      "workingTreeSha256": "2e74654768aab77b76a9867029cb1bbb95a2dec5f4a563a102ab994465a51f9e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/cart/cart_screen.dart": {
+      "sha256": "1fd88f72749c0f8ab2e916d04cb4e14fe078ab394dd35e254c17fde965d38f27",
+      "bytes": 18997,
+      "workingTreeSha256": "1fd88f72749c0f8ab2e916d04cb4e14fe078ab394dd35e254c17fde965d38f27",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/dashboard_screen.dart": {
+      "sha256": "8afeffcd16903b187c8d64e2cab56221d28f4750f759777882804283d1892470",
+      "bytes": 12133,
+      "workingTreeSha256": "8afeffcd16903b187c8d64e2cab56221d28f4750f759777882804283d1892470",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/employees/employees_screen.dart": {
+      "sha256": "6d953d06fe15ed082dc82c95d69ecbda9d9c5dc5473d08ae09a5d9764ba51039",
+      "bytes": 28595,
+      "workingTreeSha256": "6d953d06fe15ed082dc82c95d69ecbda9d9c5dc5473d08ae09a5d9764ba51039",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/finance/invoices_screen.dart": {
+      "sha256": "2788e4d89ca96b71208a5a16dd8ade50f33e502207d9344f398c69d867d4560d",
+      "bytes": 32570,
+      "workingTreeSha256": "2788e4d89ca96b71208a5a16dd8ade50f33e502207d9344f398c69d867d4560d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/fiscal/fiscal_settings_screen.dart": {
+      "sha256": "3bf64a8fbc7428b757ae915b0e13e8ccf8ea931cdd8dc8bc1456ed1be7dd0c60",
+      "bytes": 51819,
+      "workingTreeSha256": "3bf64a8fbc7428b757ae915b0e13e8ccf8ea931cdd8dc8bc1456ed1be7dd0c60",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/fiscal/widgets/ncm_search_dialog.dart": {
+      "sha256": "5dd02e953292d09d7fb2a530c112ef21d0cf8483e86ec0ecd1e65abebabdb66b",
+      "bytes": 25372,
+      "workingTreeSha256": "5dd02e953292d09d7fb2a530c112ef21d0cf8483e86ec0ecd1e65abebabdb66b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/home_screen.dart": {
+      "sha256": "9161d24daed050403674940dd0b80b28038db726a181439295d9f2feb2883554",
+      "bytes": 12365,
+      "workingTreeSha256": "9161d24daed050403674940dd0b80b28038db726a181439295d9f2feb2883554",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/archived_customers_screen.dart": {
+      "sha256": "8eebe5daa30d4c1e22d3bbbbad70225ab64775169ea9acdd6115b8cef824f37b",
+      "bytes": 27167,
+      "workingTreeSha256": "8eebe5daa30d4c1e22d3bbbbad70225ab64775169ea9acdd6115b8cef824f37b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/archived_products_screen.dart": {
+      "sha256": "e8b58fbe1dcae8e41fffebc8f854df882a5ae0f04fa56e58e014334e570106c7",
+      "bytes": 32447,
+      "workingTreeSha256": "e8b58fbe1dcae8e41fffebc8f854df882a5ae0f04fa56e58e014334e570106c7",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/catalog_request_detail_screen.dart": {
+      "sha256": "0b62fae3ca993e8705161c1d827d2ddac994a59b72e1bcb7df49dab6b8f4451f",
+      "bytes": 31048,
+      "workingTreeSha256": "0b62fae3ca993e8705161c1d827d2ddac994a59b72e1bcb7df49dab6b8f4451f",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/catalog_requests_screen.dart": {
+      "sha256": "d47ad94b2fa2158500aa7ede5c63de4167e7baf4d754a6c52e4f89a1db89b7c7",
+      "bytes": 28495,
+      "workingTreeSha256": "d47ad94b2fa2158500aa7ede5c63de4167e7baf4d754a6c52e4f89a1db89b7c7",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/catalogs_screen.dart": {
+      "sha256": "fe3e0bd83cac30a135760b639f5637e0352411a406eb73c75b63611b6511358a",
+      "bytes": 24000,
+      "workingTreeSha256": "fe3e0bd83cac30a135760b639f5637e0352411a406eb73c75b63611b6511358a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/category_management_screen.dart": {
+      "sha256": "2908eecfd53d0ad0b83417c8a1c4f09fa635705787933d2849422b29c970fd6e",
+      "bytes": 36028,
+      "workingTreeSha256": "2908eecfd53d0ad0b83417c8a1c4f09fa635705787933d2849422b29c970fd6e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/customer_receivables_screen.dart": {
+      "sha256": "875847fd506cb9a35e7eb267cd5b330b5b66eb4487cdc57fce0254c405cdc5c4",
+      "bytes": 20923,
+      "workingTreeSha256": "875847fd506cb9a35e7eb267cd5b330b5b66eb4487cdc57fce0254c405cdc5c4",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/manage_customers_screen.dart": {
+      "sha256": "dcc35e7da897503313ccefcdd30ce7c2b6c2b2b51dfb8b8dbe66f80b70d4f554",
+      "bytes": 35407,
+      "workingTreeSha256": "dcc35e7da897503313ccefcdd30ce7c2b6c2b2b51dfb8b8dbe66f80b70d4f554",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/manage_products_screen.dart": {
+      "sha256": "b7986dc8be946614bd09c42e1539dcfa5ecff99cf195b9131c75c2ec6208bbfd",
+      "bytes": 164942,
+      "workingTreeSha256": "b7986dc8be946614bd09c42e1539dcfa5ecff99cf195b9131c75c2ec6208bbfd",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/product_import_confirmation_screen.dart": {
+      "sha256": "bdd44d07d9ca6da2edd215f85944643c16a871c6a5b0c259444c86643e1d234c",
+      "bytes": 21326,
+      "workingTreeSha256": "bdd44d07d9ca6da2edd215f85944643c16a871c6a5b0c259444c86643e1d234c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/product_import_mapping_screen.dart": {
+      "sha256": "8440c3919d8255ad862a118f37869a8f8fd315dc8afec965bf3fa89c9a2aa4b1",
+      "bytes": 26132,
+      "workingTreeSha256": "8440c3919d8255ad862a118f37869a8f8fd315dc8afec965bf3fa89c9a2aa4b1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/product_import_validation_screen.dart": {
+      "sha256": "0645e12d790e494c1ea2b7556a72c83e1116f723b0a6d3b2c8185a9a037bb6a8",
+      "bytes": 39225,
+      "workingTreeSha256": "0645e12d790e494c1ea2b7556a72c83e1116f723b0a6d3b2c8185a9a037bb6a8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/management/widgets/catalog_created_dialog.dart": {
+      "sha256": "db8bfc1f1391ef24316d608027c8af2144667a845f7516816d04b719010ad2d5",
+      "bytes": 2630,
+      "workingTreeSha256": "db8bfc1f1391ef24316d608027c8af2144667a845f7516816d04b719010ad2d5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/payment_waiting_screen.dart": {
+      "sha256": "24d37e6e7782ec8df87b461ed85dc1f7de2aaae4f61b2bdf5a3f32a41b63a3ac",
+      "bytes": 7087,
+      "workingTreeSha256": "24d37e6e7782ec8df87b461ed85dc1f7de2aaae4f61b2bdf5a3f32a41b63a3ac",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/products/import/product_import_screen.dart": {
+      "sha256": "eb451ffb3971b1987e83b77f61d8dcf57d6c0202a27dd51958ca5d1e37f98225",
+      "bytes": 28014,
+      "workingTreeSha256": "eb451ffb3971b1987e83b77f61d8dcf57d6c0202a27dd51958ca5d1e37f98225",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/profile/profile_screen.dart": {
+      "sha256": "2fd709582b876108441fac06de8fbe040d0eb2c12d502da0915c5402ebd57da0",
+      "bytes": 35174,
+      "workingTreeSha256": "2fd709582b876108441fac06de8fbe040d0eb2c12d502da0915c5402ebd57da0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/reports/abc_report_screen.dart": {
+      "sha256": "50ab9f80d8f79a80dc2386162ea7f0acf9cf1d234f19717696dbf5b433cdc33b",
+      "bytes": 6743,
+      "workingTreeSha256": "50ab9f80d8f79a80dc2386162ea7f0acf9cf1d234f19717696dbf5b433cdc33b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/reports/accounts_receivable_screen.dart": {
+      "sha256": "b56b93ae20716a199de09754342be72b6e84ef0e4b6cb931956a5b7174ea4cd3",
+      "bytes": 5741,
+      "workingTreeSha256": "b56b93ae20716a199de09754342be72b6e84ef0e4b6cb931956a5b7174ea4cd3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/reports/customer_debt_detail_screen.dart": {
+      "sha256": "9f69348ce776acfd82874515156b474d247ed9ec38c59ec67dee330990c612b2",
+      "bytes": 10585,
+      "workingTreeSha256": "9f69348ce776acfd82874515156b474d247ed9ec38c59ec67dee330990c612b2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/reports/expiring_products_screen.dart": {
+      "sha256": "1764f1340fa041d98a7327f90721760bd932f6f3b3e6159aac3745c3d17f7f8e",
+      "bytes": 4758,
+      "workingTreeSha256": "1764f1340fa041d98a7327f90721760bd932f6f3b3e6159aac3745c3d17f7f8e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/reports/low_stock_report_screen.dart": {
+      "sha256": "d713e4f856b51a7a265657148163b6364d0f36621cd21e3b5a25006e1dfa23d1",
+      "bytes": 3930,
+      "workingTreeSha256": "d713e4f856b51a7a265657148163b6364d0f36621cd21e3b5a25006e1dfa23d1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/reports/reports_hub_screen.dart": {
+      "sha256": "26e4efb3221083e626600ef9247705a7af30c90edfa0f358b00710a6da9b2343",
+      "bytes": 6644,
+      "workingTreeSha256": "26e4efb3221083e626600ef9247705a7af30c90edfa0f358b00710a6da9b2343",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/reports/sales_by_period_screen.dart": {
+      "sha256": "f0b3c5af12bd0f8fa09322481e0e66b5aec92109167a423a3702b3b04d318d5d",
+      "bytes": 5689,
+      "workingTreeSha256": "f0b3c5af12bd0f8fa09322481e0e66b5aec92109167a423a3702b3b04d318d5d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/sales/sales_history_screen.dart": {
+      "sha256": "3e5ee04f666c60e4a2d3deab94482311b74cf2693df7f2eae04c5be06880dbe2",
+      "bytes": 5509,
+      "workingTreeSha256": "3e5ee04f666c60e4a2d3deab94482311b74cf2693df7f2eae04c5be06880dbe2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/settings_screen.dart": {
+      "sha256": "f112388d3b91ec00f5d3f40168eb0e4d662c545e8ad85b38fc46c8e2cad12f0e",
+      "bytes": 55480,
+      "workingTreeSha256": "f112388d3b91ec00f5d3f40168eb0e4d662c545e8ad85b38fc46c8e2cad12f0e",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/subscription/subscription_screen.dart": {
+      "sha256": "1abdf4744ba62ba357eb1a370fb75904642166f5856db44112b143234d330772",
+      "bytes": 16079,
+      "workingTreeSha256": "1abdf4744ba62ba357eb1a370fb75904642166f5856db44112b143234d330772",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/screens/subscription_screen.dart": {
+      "sha256": "031a4c21ed75813e0f84d7ed291507e9893245fc049b1952c60eddf5728b9abc",
+      "bytes": 20818,
+      "workingTreeSha256": "031a4c21ed75813e0f84d7ed291507e9893245fc049b1952c60eddf5728b9abc",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/business_insights_service.dart": {
+      "sha256": "9d88a93a082d2360957b129671ee27fafd5a02c2642cef9df391c06afc48c39d",
+      "bytes": 18341,
+      "workingTreeSha256": "9d88a93a082d2360957b129671ee27fafd5a02c2642cef9df391c06afc48c39d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/home/radar_preferences_screen.dart": {
+      "sha256": "5e6026f4b5d89a3410bdd9debbca2f25787dd6a320616b005bf34f16dee949a0",
+      "bytes": 9093,
+      "workingTreeSha256": "5e6026f4b5d89a3410bdd9debbca2f25787dd6a320616b005bf34f16dee949a0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/home/smart_home_screen.dart": {
+      "sha256": "2f42b1bbac4a607cd02760b990a2c0b9409de6f64fe63baad146468dd70a8b6a",
+      "bytes": 22463,
+      "workingTreeSha256": "2f42b1bbac4a607cd02760b990a2c0b9409de6f64fe63baad146468dd70a8b6a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/navigation_service.dart": {
+      "sha256": "090543ac8d7516ccee5df06e0676540a69e0ffc6ba07506d0c3f08a4c6739399",
+      "bytes": 726,
+      "workingTreeSha256": "090543ac8d7516ccee5df06e0676540a69e0ffc6ba07506d0c3f08a4c6739399",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/pdf_receipt_service.dart": {
+      "sha256": "973d296ccfb234ff7afe16f8b87f90c96d84b48ae2c2c38c3b4cfd2dfc90a2a1",
+      "bytes": 58991,
+      "workingTreeSha256": "973d296ccfb234ff7afe16f8b87f90c96d84b48ae2c2c38c3b4cfd2dfc90a2a1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/prod_f10_target.dart": {
+      "sha256": "73f90002cda4f20247444965fd74e6749daf53a0b154664fc03ca7db1c6b7ff3",
+      "bytes": 316,
+      "workingTreeSha256": "73f90002cda4f20247444965fd74e6749daf53a0b154664fc03ca7db1c6b7ff3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/product_import_service.dart": {
+      "sha256": "0424bcc7af32393eda1dca8b2dce509e3dbc07012f6235e99598df1e5ff4dbe1",
+      "bytes": 26131,
+      "workingTreeSha256": "0424bcc7af32393eda1dca8b2dce509e3dbc07012f6235e99598df1e5ff4dbe1",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/product_label_document.dart": {
+      "sha256": "0e9238244e984cbe359a3caaa8f5f5ea27cde8341f0d0782682381a6ad6cc72a",
+      "bytes": 11743,
+      "workingTreeSha256": "0e9238244e984cbe359a3caaa8f5f5ea27cde8341f0d0782682381a6ad6cc72a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/product_update_service.dart": {
+      "sha256": "5e1cb4975eb35bfcf44aaa9ef405dc921bdffa44a73d3f8133ccc765754302a6",
+      "bytes": 3243,
+      "workingTreeSha256": "5e1cb4975eb35bfcf44aaa9ef405dc921bdffa44a73d3f8133ccc765754302a6",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/sale_receipt_document.dart": {
+      "sha256": "1429e2e616eb300f26b4ca1e20e1023a9c1cbac568b96645df78a7b663b23a96",
+      "bytes": 21988,
+      "workingTreeSha256": "1429e2e616eb300f26b4ca1e20e1023a9c1cbac568b96645df78a7b663b23a96",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/variant_catalog_summary.dart": {
+      "sha256": "e52ad39b0165b539e48ae3c242cac4cc32c18e6bf4a7144b17d50d3c189af219",
+      "bytes": 6406,
+      "workingTreeSha256": "e52ad39b0165b539e48ae3c242cac4cc32c18e6bf4a7144b17d50d3c189af219",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/variant_product_management.dart": {
+      "sha256": "ee6da84fc570e8833ed39c5e973bf8d4af3f15b47799161cde533253003e948a",
+      "bytes": 6655,
+      "workingTreeSha256": "ee6da84fc570e8833ed39c5e973bf8d4af3f15b47799161cde533253003e948a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/variant_product_registration.dart": {
+      "sha256": "a575a006878d1d9907f3507c3b25d7222c0fa11e55966a08377f89bd248127de",
+      "bytes": 12576,
+      "workingTreeSha256": "a575a006878d1d9907f3507c3b25d7222c0fa11e55966a08377f89bd248127de",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/services/variant_sale.dart": {
+      "sha256": "eb4471004e0b70acaa55cffb1e78fc03063ed4f97f4cc37c1085d3555eeb84a6",
+      "bytes": 23712,
+      "workingTreeSha256": "eb4471004e0b70acaa55cffb1e78fc03063ed4f97f4cc37c1085d3555eeb84a6",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/themes/app_theme.dart": {
+      "sha256": "da539bb12816f262d46b3f258cb966af31a23e0061a2af3343ef63d0f8630360",
+      "bytes": 1854,
+      "workingTreeSha256": "da539bb12816f262d46b3f258cb966af31a23e0061a2af3343ef63d0f8630360",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/utils/payment/payment_mobile.dart": {
+      "sha256": "5a6dc2284131ed77277ecd52d4153f66e4caf16b834dd6b90757ad8204ba4b4c",
+      "bytes": 727,
+      "workingTreeSha256": "5a6dc2284131ed77277ecd52d4153f66e4caf16b834dd6b90757ad8204ba4b4c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/KpiCard.dart": {
+      "sha256": "e0cf5d76285d0cef1c22a0f217737b6280ca40d9d2706ae8dbef9dacbe0d78e8",
+      "bytes": 2561,
+      "workingTreeSha256": "e0cf5d76285d0cef1c22a0f217737b6280ca40d9d2706ae8dbef9dacbe0d78e8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/app_drawer.dart": {
+      "sha256": "3950ffe39e58918aa28f65bab6af17fd86528f5aa6f8b675b94ee3b40f85b5b5",
+      "bytes": 12717,
+      "workingTreeSha256": "3950ffe39e58918aa28f65bab6af17fd86528f5aa6f8b675b94ee3b40f85b5b5",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/cart_item_widget.dart": {
+      "sha256": "727ce72303a4a6e02c4b91ee9e55c3d6a25ce896bc25820e4cc6da11dcd96aad",
+      "bytes": 10252,
+      "workingTreeSha256": "727ce72303a4a6e02c4b91ee9e55c3d6a25ce896bc25820e4cc6da11dcd96aad",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/confirm_fiado_dialog.dart": {
+      "sha256": "c96dfef0630da10714b254e194b594acf65e836e9cf623bac02e5255d7799865",
+      "bytes": 14970,
+      "workingTreeSha256": "c96dfef0630da10714b254e194b594acf65e836e9cf623bac02e5255d7799865",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/dynamic_background.dart": {
+      "sha256": "8b625b90eaa7cefd7dad8f40c085b054372ba333f7dfa66dd8d703ec1cd72500",
+      "bytes": 773,
+      "workingTreeSha256": "8b625b90eaa7cefd7dad8f40c085b054372ba333f7dfa66dd8d703ec1cd72500",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/dynamic_background_.dart": {
+      "sha256": "32365c90bd615b50e84c3fd1de3e2c0bdaed39b102770280998ae21509081ad2",
+      "bytes": 1144,
+      "workingTreeSha256": "32365c90bd615b50e84c3fd1de3e2c0bdaed39b102770280998ae21509081ad2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/monthly_sales_chart.dart": {
+      "sha256": "dce199f528c0baf404580036a2ff0914a9c207d2cbc72fe7a885ebfe71b0c0d8",
+      "bytes": 3824,
+      "workingTreeSha256": "dce199f528c0baf404580036a2ff0914a9c207d2cbc72fe7a885ebfe71b0c0d8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/order_item_widget.dart": {
+      "sha256": "b0592783ed99fe6d14ad04d6791e51c155cc55b06199de15272a6295b658c0c3",
+      "bytes": 21515,
+      "workingTreeSha256": "b0592783ed99fe6d14ad04d6791e51c155cc55b06199de15272a6295b658c0c3",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/payment_options_sheet.dart": {
+      "sha256": "42dcc3efccb4110071c59bff308cb9f1a727dd8cabfc25e4e3ffdf94a0801495",
+      "bytes": 67717,
+      "workingTreeSha256": "42dcc3efccb4110071c59bff308cb9f1a727dd8cabfc25e4e3ffdf94a0801495",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/product_label_dialog.dart": {
+      "sha256": "e1cbeb5beaeead0d486fe178befa9449b6116010f71b98639522602cb9823852",
+      "bytes": 12406,
+      "workingTreeSha256": "e1cbeb5beaeead0d486fe178befa9449b6116010f71b98639522602cb9823852",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/sales_chart.dart": {
+      "sha256": "3e92ea88db8131dec75dc53a3c04966b317020a356ad80f63bc34aacd47b77a0",
+      "bytes": 3560,
+      "workingTreeSha256": "3e92ea88db8131dec75dc53a3c04966b317020a356ad80f63bc34aacd47b77a0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/variant_product_management_dialog.dart": {
+      "sha256": "a3ec201ebb4353d89adb230f12eee31e6370d82a0f6484c12a5a5d2f14dac547",
+      "bytes": 23873,
+      "workingTreeSha256": "a3ec201ebb4353d89adb230f12eee31e6370d82a0f6484c12a5a5d2f14dac547",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/variant_sale_widgets.dart": {
+      "sha256": "aa66401defdbab24ad05088ed50f378ddf29356d3ce961d9c74b7daa668ddc82",
+      "bytes": 27472,
+      "workingTreeSha256": "aa66401defdbab24ad05088ed50f378ddf29356d3ce961d9c74b7daa668ddc82",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/lib/widgets/warning_banner.dart": {
+      "sha256": "bae5954575f1ff1d3a7a205add3aef928a13d6a167e7165ed94f04dc328d8e27",
+      "bytes": 14721,
+      "workingTreeSha256": "bae5954575f1ff1d3a7a205add3aef928a13d6a167e7165ed94f04dc328d8e27",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/overrides/pubspec.yaml": {
+      "sha256": "c715d0ca61bbf3ba5dd7516728806f1d8fbe49d89d0af9a3f1798a4c5fb7f36b",
+      "bytes": 5425,
+      "workingTreeSha256": "c715d0ca61bbf3ba5dd7516728806f1d8fbe49d89d0af9a3f1798a4c5fb7f36b",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/prod/web/source-manifest.json": {
+      "sha256": "5e8f1dc677d99a496012d6ae79b49a21573b8f838acf48837ec2da1046ed6efa",
+      "bytes": 51951,
+      "workingTreeSha256": "5e8f1dc677d99a496012d6ae79b49a21573b8f838acf48837ec2da1046ed6efa",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/reference-index.json": {
+      "sha256": "3a9d32b5b040951df8b92664ff2152f082bb77e23dda1b0942c390231d6b72c4",
+      "bytes": 626,
+      "workingTreeSha256": "3a9d32b5b040951df8b92664ff2152f082bb77e23dda1b0942c390231d6b72c4",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/tests/hml/product_code_scanner_test.dart": {
+      "sha256": "26e27461c1f9a75f9b6bfc46ffd6f732a167b5f6918cc9d3b2e109ddaa3e84fe",
+      "bytes": 10887,
+      "workingTreeSha256": "26e27461c1f9a75f9b6bfc46ffd6f732a167b5f6918cc9d3b2e109ddaa3e84fe",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/tests/hml/product_label_dialog_test.dart": {
+      "sha256": "70745fcb742aafd16c8d8ec8b698cda0ac919344f7f0ff4866b2c521dd707b7c",
+      "bytes": 4206,
+      "workingTreeSha256": "70745fcb742aafd16c8d8ec8b698cda0ac919344f7f0ff4866b2c521dd707b7c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/tests/hml/product_label_document_test.dart": {
+      "sha256": "521f2c3d54b120efcef6fd2e5fec6cbb30d904094efa5c23ce6927faa2a48623",
+      "bytes": 7381,
+      "workingTreeSha256": "521f2c3d54b120efcef6fd2e5fec6cbb30d904094efa5c23ce6927faa2a48623",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/tests/hml/product_label_formats_test.dart": {
+      "sha256": "57dbbadfdaf0ea509e75105458a30ab40387265988c076183d1c0bc6dbc80086",
+      "bytes": 9131,
+      "workingTreeSha256": "57dbbadfdaf0ea509e75105458a30ab40387265988c076183d1c0bc6dbc80086",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/tests/hml/product_label_qr_layout_test.dart": {
+      "sha256": "ae6d3e09a2ab2958a9e1594d130cfa3759910c5d50250b4473ad7aca7449088c",
+      "bytes": 4173,
+      "workingTreeSha256": "ae6d3e09a2ab2958a9e1594d130cfa3759910c5d50250b4473ad7aca7449088c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/tests/hml/product_label_qr_test.dart": {
+      "sha256": "c76f15bae1cd2cb90a6466ab8b284f985907f2848c89f426a3e786b3381ded3d",
+      "bytes": 10992,
+      "workingTreeSha256": "c76f15bae1cd2cb90a6466ab8b284f985907f2848c89f426a3e786b3381ded3d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/tests/hml/sale_product_search_test.dart": {
+      "sha256": "8f776a1b8b64c2cc7f0af4d9bb595578c0da926637767815c7f1152806ad7d1c",
+      "bytes": 9612,
+      "workingTreeSha256": "8f776a1b8b64c2cc7f0af4d9bb595578c0da926637767815c7f1152806ad7d1c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "deploy/f11/tests/source-manifest.json": {
+      "sha256": "b62c6df15d10fc50a2082607308431a8e53f99a7415c9e57ac83537af3b80df0",
+      "bytes": 1096,
+      "workingTreeSha256": "b62c6df15d10fc50a2082607308431a8e53f99a7415c9e57ac83537af3b80df0",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "docs/codex/CURRENT_WORK.md": {
+      "sha256": "18d71e9d4881bf3317bf31fd9d9ad430a316269b6858bbb2c216c750e29c4fcf",
+      "bytes": 16601,
+      "workingTreeSha256": "18d71e9d4881bf3317bf31fd9d9ad430a316269b6858bbb2c216c750e29c4fcf",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "docs/etiquetagem/F11_ETIQUETAGEM_E_IDENTIFICACAO_DE_PRODUTOS.md": {
+      "sha256": "3b0d3ae24eafa0ba24d8c739245052f7d932d343348b12ca68728579705c48ce",
+      "bytes": 29700,
+      "workingTreeSha256": "3b0d3ae24eafa0ba24d8c739245052f7d932d343348b12ca68728579705c48ce",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "docs/releases/f11/RELEASE_1_0_10_54.md": {
+      "sha256": "26ba9a1e19b914bf3d9f8688394f8fa0bb7b34aba958ee85288a1f276e92a1a9",
+      "bytes": 7518,
+      "workingTreeSha256": "26ba9a1e19b914bf3d9f8688394f8fa0bb7b34aba958ee85288a1f276e92a1a9",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "docs/releases/f11/android-1.0.10+54.json": {
+      "sha256": "38007ae37d9815c280918976645e1771f8290f409ec2379eee86ec1a3409477a",
+      "bytes": 2256,
+      "workingTreeSha256": "38007ae37d9815c280918976645e1771f8290f409ec2379eee86ec1a3409477a",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "docs/releases/f11/approved-evidence.json": {
+      "sha256": "d8ca55adba41f4056a269298b71f95d81d8574adc4b45bff2603976e8b21e63c",
+      "bytes": 2545,
+      "workingTreeSha256": "d8ca55adba41f4056a269298b71f95d81d8574adc4b45bff2603976e8b21e63c",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "docs/releases/f11/state-20261206.json": {
+      "sha256": "41c16e107fe0e20833dec0ff294816e1185933869347ee01c13a83e22c72e256",
+      "bytes": 936,
+      "workingTreeSha256": "41c16e107fe0e20833dec0ff294816e1185933869347ee01c13a83e22c72e256",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "lib/screens/sales/new_sale_screen.dart": {
+      "sha256": "ed981c5148e5cdb6f36ab61a499b3a133c8ff7e6c690e868c0cb036119d54998",
+      "bytes": 83050,
+      "workingTreeSha256": "ed981c5148e5cdb6f36ab61a499b3a133c8ff7e6c690e868c0cb036119d54998",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "lib/services/product_code_scanner.dart": {
+      "sha256": "a98f98e2e8c4ef8efe7844da29818140156c81a22ad4fc36e2b641551fbdc555",
+      "bytes": 4588,
+      "workingTreeSha256": "a98f98e2e8c4ef8efe7844da29818140156c81a22ad4fc36e2b641551fbdc555",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "lib/services/product_label_access.dart": {
+      "sha256": "4b00f6aaabdced9a5523775d81a5f8c6faf6d5c6e131f705fe880e93ceb20458",
+      "bytes": 6264,
+      "workingTreeSha256": "4b00f6aaabdced9a5523775d81a5f8c6faf6d5c6e131f705fe880e93ceb20458",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "lib/services/product_label_availability.dart": {
+      "sha256": "beabc5b15cb496c149effca1abdedf222caa5cc58b6c6f64052b84613bbc71c4",
+      "bytes": 562,
+      "workingTreeSha256": "beabc5b15cb496c149effca1abdedf222caa5cc58b6c6f64052b84613bbc71c4",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "lib/services/product_label_data.dart": {
+      "sha256": "a55acf0ecbe02027586fa1bac8863de5e6615ecb7058af3c0a3b3b9870c66115",
+      "bytes": 6628,
+      "workingTreeSha256": "a55acf0ecbe02027586fa1bac8863de5e6615ecb7058af3c0a3b3b9870c66115",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "lib/services/sale_product_search.dart": {
+      "sha256": "065d14d13170d6570c1d9e5bd56e660d869ab9c8c66d766489f53a751f2a53e4",
+      "bytes": 4886,
+      "workingTreeSha256": "065d14d13170d6570c1d9e5bd56e660d869ab9c8c66d766489f53a751f2a53e4",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "lib/services/sale_variant_search_reader.dart": {
+      "sha256": "57d45649e32851b599f7e82e14a52e9b0e33330c98ff661834314684b2fccbc2",
+      "bytes": 1632,
+      "workingTreeSha256": "57d45649e32851b599f7e82e14a52e9b0e33330c98ff661834314684b2fccbc2",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "lib/widgets/product_code_scan_button.dart": {
+      "sha256": "f748fd1b9ffe45106f9d3b63a903f30af99dbb88c65a42fcce867f470d30a42d",
+      "bytes": 2567,
+      "workingTreeSha256": "f748fd1b9ffe45106f9d3b63a903f30af99dbb88c65a42fcce867f470d30a42d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "lib/widgets/variant_sale_widgets.dart": {
+      "sha256": "9feaaa2d1b8cc837faec5b6e49a3f5a76597adcbdd306ec55aa9dd393bcddd51",
+      "bytes": 26697,
+      "workingTreeSha256": "9feaaa2d1b8cc837faec5b6e49a3f5a76597adcbdd306ec55aa9dd393bcddd51",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "pubspec.yaml": {
+      "sha256": "62d693aed242fff29ff0edc61add5fba1c9d5f7110affa98ebdcaee65c5116db",
+      "bytes": 5280,
+      "workingTreeSha256": "62d693aed242fff29ff0edc61add5fba1c9d5f7110affa98ebdcaee65c5116db",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "scripts/f11/verify_references.py": {
+      "sha256": "816767ac2d636bfd8c7f242c7804927af2885e313910576c109895ceba68d49d",
+      "bytes": 2906,
+      "workingTreeSha256": "816767ac2d636bfd8c7f242c7804927af2885e313910576c109895ceba68d49d",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    },
+    "test/f11_prod_promotion_test.dart": {
+      "sha256": "33352ebeb54031492335d56299f5b28195a220f6045fc5428634bf32bcb35ca8",
+      "bytes": 6225,
+      "workingTreeSha256": "33352ebeb54031492335d56299f5b28195a220f6045fc5428634bf32bcb35ca8",
+      "gitRepresentation": "Exact staged blob; source references separately retain compiled-byte hashes"
+    }
+  },
+  "self": {
+    "path": "docs/releases/f11/commit-file-manifest.json",
+    "sha256": "Excluded to avoid self-reference; Git records its blob"
+  },
+  "secretScan": {
+    "highConfidenceFindings": 0,
+    "forbiddenArtifacts": 0
+  },
+  "scope": {
+    "builds": 0,
+    "deployments": 0,
+    "deviceActions": 0,
+    "backendChanges": 0
+  }
+}

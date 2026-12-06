@@ -5,8 +5,10 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity: FlutterFragmentActivity() {
+    private var productCodeScanner: ProductCodeScannerChannel? = null
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        productCodeScanner = ProductCodeScannerChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "store_connect/firebase_environment")
             .setMethodCallHandler { call, result ->
                 if (call.method != "read") {
@@ -27,5 +29,10 @@ class MainActivity: FlutterFragmentActivity() {
                     }
                 }
             }
+    }
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        productCodeScanner?.close()
+        productCodeScanner = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 }

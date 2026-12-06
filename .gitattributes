@@ -7,3 +7,6 @@
 /deploy/f10/*/published-source.zip -text
 
 /deploy/f10/web-reference/overrides/** -text whitespace=-blank-at-eol,-blank-at-eof
+
+# F11 exact platform/environment overrides and manifests
+/deploy/f11/** -text whitespace=-blank-at-eol,-blank-at-eof

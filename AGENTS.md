@@ -1,3 +1,12 @@
+## Estado vigente F11 — consolidação de 06/12/2026
+
+Branch de consolidação: feat/f11-consolidacao-prod-54. Não fazer merge automático em main/master. O checkout original feat/f11-etiquetagem, seu índice e quatro documentos staged são independentes e devem permanecer intactos.
+F11 desenvolvido e homologado em HML. Web PROD LIVE cd8adcfe5530718b/release 1796527627441000; Android1.0.10 (54) validado e enviado MANUALMENTE pelo proprietário à Play, em análise. Não declarar homologação comercial PROD 54, Web consolidada nas duas lojas ou impressão física AMINAH como concluídas.
+Referências: deploy/f11/reference-index.json e deploy/f11/RECOVERY.md; documentação de estado/reprodução em docs/releases/f11/RELEASE_1_0_10_54.md; especificação corrente em docs/etiquetagem/F11_ETIQUETAGEM_E_IDENTIFICACAO_DE_PRODUTOS.md. A raiz mantém a composição Android PROD 54; Web PROD e HML exigem seus overlays explícitos. Nunca trocar o helper Android prod_f10_target.dart pelo Web. O Android preserva isF10AndroidCandidate, isF10OnlineStore e requireAndroidF10Admission, SHA-256 30b44aa1f67767fd486d5a71af77c299b3dc7596da69e1cd94ba4e44508819cd.
+Flutter 3.32.6/Dart 3.8.1, Java 21.0.12.101, Gradle 8.12 e lock aprovados; compilar Android somente em caminho sem espaços/caracteres especiais. Assinatura privada fica no Windows. Não versionar APK/AAB/keystore/key.properties/ADC/bancos/backups privados. Verificador local scripts/f11/verify_references.py não compila, publica ou usa credenciais.
+Disponibilidade F11 PROD apenas para MKbZSI6ncHYZAEmFvCv9 e yeq1EoG6PNUseAEojwa8; HML preservado. Resolvedor autoritativo anterior continua não publicado/inativo e preservado no checkout original. Pesquisa/câmera apenas preenchem/filtram; seleção é manual. Não alterar writers, gates, admissões ou dados comerciais por causa de etiquetas/leitura.
+Esta seção atualiza o estado do F11; notas F10/F7 e relatórios anteriores abaixo são históricos. Regras de segurança e preservação continuam válidas.
+
 ## Consolidacao GitHub F10 - 03/12/2026
 
 Branch vigente: feat/f10-android-1.0.9-53 (as notas F7 abaixo sao historicas). Os fontes exatos das dez Functions F10 publicadas Web/Android ficam em deploy/f10/prod/functions, com manifests e configuracoes; HML aprovado fica separado em deploy/f10/hml/functions. Isso preserva o functions/ principal e seus outros modulos/trabalhos locais, sem sobrescrever seu index global. Nunca usar uma composicao antiga/geral para restaurar cegamente as dez Functions seletivas.
@@ -6,7 +15,7 @@ O relatorio final com SHA do commit e confirmacao do push e gerado apos o push e
 
 ## F10 Android AMINAH habilitado e CONECT_FARMA homologada — 03/12/2026
 
-CONECT_FARMA: homologacao comercial Android1.0.9(53) APROVADA pelo proprietario no Motorola One Fusion, nos16 itens declarados, incluindo vendas simples/variantes/mistas, pagamentos, fiado, estoque, financeiro, relatorios e impressao. Nao foram testes executados pelo agente; nao repetir os ja aprovados.
+CONECT_FARMA: homologacao comercial Android1.0.9 (53) APROVADA pelo proprietario no Motorola One Fusion, nos16 itens declarados, incluindo vendas simples/variantes/mistas, pagamentos, fiado, estoque, financeiro, relatorios e impressao. Nao foram testes executados pelo agente; nao repetir os ja aprovados.
 AMINAH yeq1EoG6PNUseAEojwa8: Android online enabled/epoch4, transicao unica pelo contrato existente em 03/12/2026 10:21:57 America/Sao_Paulo. Catalog1/VariantSales2/UnifiedWeb3/Writer1 preservados.
 Android CONECT_FARMA e contratos Web das duas lojas preservados. Dez Functions existentes e bindings inalterados; nenhuma republicacao. Gates piloto e independente continuam disabled. Sem alteracoes Rules/IAM/Hosting/Flutter, novo APK/AAB, vendas AMINAH, acesso a aparelhos ou operacoes protegidas.
 Relatorio: docs/releases/F10_ANDROID_AMINAH_E_HOMOLOGACAO_CONECT_FARMA_20261203.txt. Este registro atualiza as notas historicas de AMINAH Android pendente/nao habilitado e CONECT_FARMA aguardando homologacao.
@@ -29,7 +38,7 @@ Compilacao MANUAL do proprietario no projeto original: BUILD SUCCESSFUL in5m36s,
 O proprietario informou Smart App Control temporariamente desativado por iniciativa propria, com Microsoft Defender ativo. Este registro atualiza o estado historico descrito abaixo; nao autoriza agentes a alterar politicas ou controles de seguranca.
 AAB validado: releases/android/1.0.9+53/storeconnect-prod-1.0.9+53.aab
 SHA-256: f386f009b13ad3f840218cf783a85481ee88bfef9b980e05d4ef07d5b47f8d01
-VersionName1.0.9, versionCode53, com.storeeconnect.app, FirebasePROD, assinatura oficial de upload, ABIs Flutter ARMv7/ARM64/x86_64, bundle e ELF64 alinhados16KB; define F10_ANDROID_ONLINE_CANDIDATE=true confirmado no comando real da compilacao.200 arquivos Dart e lock preservados em relacao a ef59c654.
+VersionName1.0.9, versionCode53, com.storeeconnect.app, FirebasePROD, assinatura oficial de upload, ABIs Flutter ARMv7/ARM64/x86_64, bundle e ELF64 alinhados16 KB; define F10_ANDROID_ONLINE_CANDIDATE=true confirmado no comando real da compilacao.200 arquivos Dart e lock preservados em relacao a ef59c654.
 Relatorio: docs/releases/F10_AAB_1_0_9_53_VALIDADO_20261203.txt. Pronto para envio MANUAL do proprietario; nenhuma publicacao Play, instalacao ou alteracao de backend/admissoes PROD foi feita. Nao reconstruir o bundle validado sem necessidade e autorizacao.
 Mantida a decisao Windows/projeto original; nenhuma instalacao Linux/Ubuntu/WSL adicional/Docker/VM. Preservar configuracoes, dados locais, tentativas protegidas e dispositivos.
 

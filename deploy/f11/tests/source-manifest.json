@@ -1,0 +1,17 @@
+{
+  "hml": {
+    "product_label_document_test.dart": "521f2c3d54b120efcef6fd2e5fec6cbb30d904094efa5c23ce6927faa2a48623",
+    "product_label_dialog_test.dart": "70745fcb742aafd16c8d8ec8b698cda0ac919344f7f0ff4866b2c521dd707b7c",
+    "product_label_formats_test.dart": "57dbbadfdaf0ea509e75105458a30ab40387265988c076183d1c0bc6dbc80086",
+    "product_label_qr_test.dart": "c76f15bae1cd2cb90a6466ab8b284f985907f2848c89f426a3e786b3381ded3d",
+    "product_label_qr_layout_test.dart": "ae6d3e09a2ab2958a9e1594d130cfa3759910c5d50250b4473ad7aca7449088c",
+    "sale_product_search_test.dart": "8f776a1b8b64c2cc7f0af4d9bb595578c0da926637767815c7f1152806ad7d1c",
+    "product_code_scanner_test.dart": "26e27461c1f9a75f9b6bfc46ffd6f732a167b5f6918cc9d3b2e109ddaa3e84fe"
+  },
+  "prodPromotion": {
+    "path": "test/f11_prod_promotion_test.dart",
+    "sha256": "33352ebeb54031492335d56299f5b28195a220f6045fc5428634bf32bcb35ca8"
+  },
+  "testAssertionsModifiedDuringConsolidation": false,
+  "executionDuringConsolidation": "Not rerun; reuse approved evidence. HML tests must be used with HML source composition."
+}
