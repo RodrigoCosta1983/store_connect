@@ -1,0 +1,187 @@
+{
+  "source": "local immutable delivery records, not new commercial tests",
+  "prod56": {
+    "status": "PASS_OFFICIAL_AAB_READY",
+    "at": "2026-12-09T21:33:28.484377+00:00",
+    "deviceActions": 0,
+    "remoteActions": 0,
+    "playUpload": false,
+    "method": "Reused official53 bundletool/signature/manifest-digest/ELF16KB verification; source checks reference approved F11 candidate",
+    "scannerFormats": [
+      "CODE_128",
+      "QR_CODE",
+      "EAN_13",
+      "EAN_8",
+      "UPC_A",
+      "UPC_E"
+    ],
+    "nativeScannerFinalDex": "PASS",
+    "directedTestsPassed": 24,
+    "physicalNewFormatsReading": "NOT_PERFORMED",
+    "buildAab": "C:\\Users\\rodri\\scbuild\\f12aprod-farma\\build\\app\\outputs\\bundle\\prodRelease\\app-prod-release.aab",
+    "bytes": 63366431,
+    "sha256": "67995af630d46b096c61adb43402437dc313b210a46839413aab661718c3704d",
+    "aotCachesObserved": 1,
+    "actualProdLibraryMatchingCaches": 1,
+    "f12Scope": "CONECT_FARMA Android PROD only; approved source and actual build inputs",
+    "authorizedDefinesVerified": true,
+    "prior76EvidencePreserved": true,
+    "manualHmlApproval": "owner confirmed",
+    "prodCommercialHomologation": "pending owner",
+    "nativeLibraries": [
+      {
+        "path": "base/lib/arm64-v8a/libapp.so",
+        "minimumLoadAlignment": 65536,
+        "loadSegments": 3,
+        "offsetVirtualAddressCongruence16KB": true
+      },
+      {
+        "path": "base/lib/arm64-v8a/libdatastore_shared_counter.so",
+        "minimumLoadAlignment": 16384,
+        "loadSegments": 3,
+        "offsetVirtualAddressCongruence16KB": true
+      },
+      {
+        "path": "base/lib/arm64-v8a/libflutter.so",
+        "minimumLoadAlignment": 65536,
+        "loadSegments": 4,
+        "offsetVirtualAddressCongruence16KB": true
+      },
+      {
+        "path": "base/lib/arm64-v8a/libsqlite3.so",
+        "minimumLoadAlignment": 16384,
+        "loadSegments": 3,
+        "offsetVirtualAddressCongruence16KB": true
+      },
+      {
+        "path": "base/lib/x86_64/libapp.so",
+        "minimumLoadAlignment": 65536,
+        "loadSegments": 3,
+        "offsetVirtualAddressCongruence16KB": true
+      },
+      {
+        "path": "base/lib/x86_64/libdatastore_shared_counter.so",
+        "minimumLoadAlignment": 16384,
+        "loadSegments": 2,
+        "offsetVirtualAddressCongruence16KB": true
+      },
+      {
+        "path": "base/lib/x86_64/libflutter.so",
+        "minimumLoadAlignment": 65536,
+        "loadSegments": 4,
+        "offsetVirtualAddressCongruence16KB": true
+      },
+      {
+        "path": "base/lib/x86_64/libsqlite3.so",
+        "minimumLoadAlignment": 16384,
+        "loadSegments": 3,
+        "offsetVirtualAddressCongruence16KB": true
+      }
+    ],
+    "architectures": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "signedContentEntries": 714,
+    "compiledLibrariesMatchBuildOutputs": true,
+    "buildInputHashesVerified": 179,
+    "applicationId": "com.storeeconnect.app",
+    "versionName": "1.0.12",
+    "versionCode": 56,
+    "uploadCertificateSha256": "b7ab1f3cb47a88aa728620011017fb0f81c728cbbbf68a86a930ba9db1ec25c7",
+    "signatureCryptographicallyVerified": true,
+    "firebaseProject": "store-connect-app",
+    "firebaseAppId": "1:294766590074:android:f993b08bb3f300b2afe3c3",
+    "hmlConfigurationInNativeResources": false,
+    "appCheck": "Release AndroidPlayIntegrityProvider, no HML debug define; actual attestation requires Play delivery/device validation",
+    "googleCodeScanner": "16.1.0 confirmed in actual manifest merge dependency report",
+    "bundletoolValidation": "PASS",
+    "zipCRCAndUniqueEntries": "PASS",
+    "signedManifestDigestCoverage": "PASS",
+    "bundlePageAlignment16KB": true,
+    "elf64Alignment16KB": "PASS",
+    "noPrivateCredentialFilesInBundle": true,
+    "cameraPermission": false,
+    "oldOfficial53Preserved": true,
+    "approvedPromotionTestsReused": 24,
+    "officialPath": "C:\\Users\\rodri\\Projetos\\store_connect\\releases\\android\\1.0.12+56\\storeconnect-prod-1.0.12+56-f12-a-farma.aab",
+    "finishedAt": "2026-12-09T21:33:41.524830+00:00"
+  },
+  "scanner56": {
+    "status": "PASS",
+    "sixFormats": [
+      "CODE_128",
+      "QR_CODE",
+      "EAN_13",
+      "EAN_8",
+      "UPC_A",
+      "UPC_E"
+    ],
+    "formatBitmask": 1889,
+    "actualProdKotlinBuilderAndAcceptanceSixFormats": true,
+    "finalBundleDexBitmaskVerified": true,
+    "dexRepresentation": "Five-element int array OR-ed with CODE_128=1; resulting mask 1889; passed to actual ML Kit options constructor",
+    "acceptanceSetSixExactIds": true,
+    "physicalCameraReading": false,
+    "validationNote": "Reused official55 semantic OR-loop verifier directly; no assumed folded constant; no physical scan performed.",
+    "dexSha256": {
+      "base/dex/classes.dex": "6ac459514940d32cf6a0fb49d29b15ab71556d92f226ebf1982a2504c54b3d0c"
+    },
+    "kotlinClassSha256": "9f39290c890c6f3e93e8526f63d5577d9811674d5de18af1a3ca21b11906a94b",
+    "r8MappingSha256": "6bd80f7ab02b1c944b90770f03c10c9518865536213be06a6225af975b0d0780"
+  },
+  "build56": {
+    "ownerVersionCodeConfirmation": "2026-12-09",
+    "cwd": "C:\\Users\\rodri\\scbuild\\f12aprod-farma",
+    "at": "2026-12-09T21:26:50.4845438+00:00",
+    "javaHome": "C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.12.101-hotspot",
+    "flutter": "3.32.6",
+    "args": [
+      "build",
+      "appbundle",
+      "--release",
+      "--flavor",
+      "prod",
+      "-t",
+      "lib/main_prod.dart",
+      "--no-pub",
+      "--dart-define=F10_ANDROID_ONLINE_CANDIDATE=true",
+      "--dart-define=F12_A_ANDROID_FARMA_CANDIDATE=true",
+      "--build-name=1.0.12",
+      "--build-number=56"
+    ],
+    "attempts": 1,
+    "dart": "3.8.1"
+  },
+  "build56Result": {
+    "exitCode": 0,
+    "at": "2026-12-09T21:32:30.2033472+00:00",
+    "attempts": 1
+  },
+  "scanner55": {
+    "status": "PASS",
+    "sixFormats": [
+      "CODE_128",
+      "QR_CODE",
+      "EAN_13",
+      "EAN_8",
+      "UPC_A",
+      "UPC_E"
+    ],
+    "formatBitmask": 1889,
+    "actualProdKotlinBuilderAndAcceptanceSixFormats": true,
+    "finalBundleDexBitmaskVerified": true,
+    "dexRepresentation": "Five-element int array OR-ed with CODE_128=1; resulting mask 1889; passed to actual ML Kit options constructor",
+    "acceptanceSetSixExactIds": true,
+    "physicalCameraReading": false,
+    "validationNote": "Initial verifier incorrectly expected a folded constant. Review of existing DEX proves the equivalent OR loop; no application change, build repeat or dexdump repeat.",
+    "dexSha256": {
+      "base/dex/classes.dex": "6ac459514940d32cf6a0fb49d29b15ab71556d92f226ebf1982a2504c54b3d0c"
+    },
+    "kotlinClassSha256": "9f39290c890c6f3e93e8526f63d5577d9811674d5de18af1a3ca21b11906a94b",
+    "r8MappingSha256": "6bd80f7ab02b1c944b90770f03c10c9518865536213be06a6225af975b0d0780"
+  },
+  "automatedApprovalsPrevious": 76,
+  "controlledCandidateTestsPrevious": 24
+}

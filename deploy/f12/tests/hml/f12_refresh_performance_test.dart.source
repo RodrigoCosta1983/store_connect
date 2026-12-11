@@ -1,0 +1,121 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore_platform_interface/cloud_firestore_platform_interface.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_connect/data/local/app_database.dart';
+import 'package:store_connect/data/local/offline_sales_repository.dart';
+import 'package:store_connect/services/offline_sale_command.dart';
+import 'package:store_connect/services/offline_sale_queue_sync.dart';
+
+class _App extends Fake implements FirebaseApp {
+  final String project;
+  static int next=0;
+  final String identity;
+  _App(this.project):identity='synthetic-' + (next++).toString();
+  @override String get name=>identity;
+  @override FirebaseOptions get options=>FirebaseOptions(apiKey:'synthetic',appId:'synthetic',messagingSenderId:'synthetic',projectId:project);
+}
+class _Db extends FirebaseFirestorePlatform {
+  final String project;final Duration delay;
+  int active=0,maximum=0;final paths=<String>[];
+  Future<void> Function(String)? read;
+  _Db(this.project,{this.delay=Duration.zero}):super(appInstance:_App(project),databaseChoice:'(default)');
+  @override FirebaseFirestorePlatform delegateFor({required FirebaseApp app,required String databaseId})=>this;
+  @override CollectionReferencePlatform collection(String path)=>_Collection(this,path);
+}
+class _Collection extends CollectionReferencePlatform {
+  final _Db db;
+  _Collection(this.db,String location):super(db,location);
+  @override Map<String,dynamic> get parameters=>{'orderBy':<List<dynamic>>[],'where':<List<dynamic>>[]};
+  @override DocumentReferencePlatform doc([String? id])=>_Document(db,'$path/$id');
+}
+class _Document extends DocumentReferencePlatform {
+  final _Db db;
+  _Document(this.db,String location):super(db,location);
+  @override CollectionReferencePlatform collection(String location)=>_Collection(db,'$path/$location');
+  @override Future<DocumentSnapshotPlatform> get([GetOptions options=const GetOptions()])async {
+    expect(options.source,Source.server);db.paths.add(path);db.active++;
+    if(db.active>db.maximum)db.maximum=db.active;
+    try {await (db.read?.call(path)??Future<void>.delayed(db.delay));return DocumentSnapshotPlatform(db,path,{},InternalSnapshotMetadata(hasPendingWrites:false,isFromCache:false));}
+    finally {db.active--;}
+  }
+}
+class _Repo extends Fake implements OfflineSalesRepository {
+  final Map<String,dynamic> command;String status='pending';String? result;
+  final finishes=<String>[];Future<void> Function()? persist;
+  _Repo(this.command);
+  @override Future<List<PendingSale>> getWaitingSales()async=>[
+    PendingSale(localId:'synthetic-current',storeId:'synthetic-store',totalAmount:command['expectedTotalCents']/100,
+      productsJson:'[]',paymentMethod:'Dinheiro',createdAt:DateTime(2026),status:status,syncAttempts:0)];
+  @override Future<String?> readCommand(String id)async{expect(id,'synthetic-current');return jsonEncode(command);}
+  @override Future<String?> readTransport(String id)async=>null;
+  @override Future<String?> claim(String id,DateTime now)async=>'synthetic-claim';
+  @override Future<bool> finish(String id,String token,String next,{String? result,String? reason})async {
+    expect(id,'synthetic-current');expect(token,'synthetic-claim');await persist?.call();
+    status=next;this.result=result;finishes.add(next);return true;
+  }
+}
+Map<String,dynamic> _command(String project,int items)=>offlineSaleCommand(id:'synthetic-current',
+  scope:{'projectId':project,'uid':'synthetic-user','storeId':'synthetic-store'},
+  products:List.generate(items,(i)=>{'productId':'p$i','name':'Synthetic $i','quantity':1,'price':10}),
+  totalAmount:10.0*items,paymentMethod:'Dinheiro',createdAt:DateTime(2026));
+OfflineSalesSyncService _worker(_Repo repo,_Db db,{Future<Map<String,dynamic>?> Function()? scope,List<String>? calls}) {
+  FirebaseFirestorePlatform.instance=db;
+  return OfflineSalesSyncService(repository:repo,firestore:FirebaseFirestore.instanceFor(app:db.app),activeScope:scope??()async=>repo.command['scope'] as Map<String,dynamic>,
+    call:(endpoint,command)async {calls?.add(endpoint);return {'status':'confirmed','requestId':command['requestId'],'saleId':command['saleId'],'totalCents':command['expectedTotalCents']};},
+    requestFiscal:(_)async=>fail('No fiscal request expected'));
+}
+Future<void> _turns()async {for(var i=0;i<15;i++){await Future<void>.delayed(Duration.zero);}}
+
+void main(){
+  test('HML starts four reads, awaits all batches, then persists exact confirmation',()async {
+    final release=Completer<void>(),db=_Db('store-connect-hml'),repo=_Repo(_command('store-connect-hml',9)),calls=<String>[];
+    db.read=(_) =>release.future;var done=false;
+    final work=_worker(repo,db,calls:calls).syncSale('synthetic-current').then((r){done=true;return r;});
+    await _turns();expect(db.paths.length,4);expect(db.active,4);expect(repo.finishes,isEmpty);expect(done,false);
+    release.complete();await work;
+    expect(db.paths.length,9);expect(db.paths.toSet().length,9);expect(db.maximum,4);expect(repo.status,'synced');
+    expect(jsonDecode(repo.result!)['saleId'],'synthetic-current');expect(calls,['getOfflineSaleResultV1']);
+    expect(db.paths.every((p)=>p.startsWith('stores/synthetic-store/products/')),true);
+  });
+  test('controlled 60ms read delay: real worker sequential baseline versus bounded HML',()async {
+    final measurements=<String,int>{};
+    for(final project in ['store-connect-app','store-connect-hml']) {
+      final db=_Db(project,delay:const Duration(milliseconds:60)),repo=_Repo(_command(project,4));
+      final watch=Stopwatch()..start();await _worker(repo,db).syncSale('synthetic-current');watch.stop();
+      measurements[project]=watch.elapsedMilliseconds;
+      expect(db.paths.length,4);expect(db.maximum,project=='store-connect-hml'?4:1);expect(repo.status,'synced');
+    }
+    // Timing is evidence, not a flaky assertion or a claim of real network latency.
+    print('F12_CONTROLLED_REFRESH_MS ${jsonEncode(measurements)}');
+  });
+  test('one read fails: remaining reads drain before confirmedRefreshPending',()async {
+    final release=Completer<void>(),db=_Db('store-connect-hml'),repo=_Repo(_command('store-connect-hml',4));
+    db.read=(path)async {if(path.endsWith('/p0'))throw StateError('synthetic cache failure');await release.future;};
+    final work=_worker(repo,db).syncSale('synthetic-current');await _turns();
+    expect(repo.finishes,isEmpty);expect(db.active,3);release.complete();await work;
+    expect(repo.status,'confirmedRefreshPending');expect(db.active,0);expect(db.paths.length,4);
+  });
+  test('session change during parallel refresh never becomes synced',()async {
+    final release=Completer<void>(),db=_Db('store-connect-hml'),repo=_Repo(_command('store-connect-hml',4));
+    var current=Map<String,dynamic>.from(repo.command['scope'] as Map);
+    db.read=(_) =>release.future;
+    final work=_worker(repo,db,scope:()async=>current).syncSale('synthetic-current');await _turns();
+    current={...current,'uid':'other'};release.complete();await work;
+    expect(repo.status,'confirmedRefreshPending');expect(repo.finishes, isNot(contains('synced')));
+  });
+  test('local durable finish remains awaited after all reads',()async {
+    final release=Completer<void>(),db=_Db('store-connect-hml'),repo=_Repo(_command('store-connect-hml',1));
+    repo.persist=()=>release.future;var done=false;
+    final work=_worker(repo,db).syncSale('synthetic-current').then((_)=>done=true);
+    await _turns();expect(db.paths.length,1);expect(done,false);expect(repo.finishes,isEmpty);
+    release.complete();await work;expect(done,true);expect(repo.status,'synced');
+  });
+  test('wrong operator is refused before remote read or commercial call',()async {
+    final db=_Db('store-connect-hml'),repo=_Repo(_command('store-connect-hml',2)),calls=<String>[];
+    await _worker(repo,db,calls:calls,scope:()async=>{...repo.command['scope'] as Map<String,dynamic>,'uid':'other'}).syncSale('synthetic-current');
+    expect(db.paths,isEmpty);expect(calls,isEmpty);expect(repo.finishes,isEmpty);
+  });
+}

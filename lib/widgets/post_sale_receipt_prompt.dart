@@ -10,10 +10,15 @@ class PostSaleReceiptPrompt {
     Future<SaleOrder> Function(String storeId, String saleId)? loadSavedSale,
     Future<void> Function(SaleOrder)? printReceipt,
     VoidCallback? onActivityChanged,
+    this.prefetchSavedSale = false,
+    this.canPrefetch,
   }) : _load = loadSavedSale ?? _loadFromServer,
        _print = printReceipt ?? PdfReceiptService().viewThermalPdf,
        _onActivityChanged = onActivityChanged;
 
+  // Optional HML optimization: read-only work, never a commercial side effect.
+  final bool prefetchSavedSale;
+  final bool Function()? canPrefetch;
   final Future<SaleOrder> Function(String, String) _load;
   final Future<void> Function(SaleOrder) _print;
   final Set<String> _offered = {};
@@ -54,6 +59,12 @@ class PostSaleReceiptPrompt {
       _busy = true;
       _changed();
       _offered.add('$storeId/$saleId');
+      // Capture failures without unhandled asynchronous errors if the operator
+      // declines printing or leaves the screen. No retry and no durable work.
+      final Future<SaleOrder?>? prepared = prefetchSavedSale && (canPrefetch?.call() ?? true)
+          ? Future<SaleOrder>.sync(() => _load(storeId, saleId)).then<SaleOrder?>(
+              (order) => current() ? order : null, onError: (Object _) => null)
+          : null;
       var chosen = false;
       final printNow = await showDialog<bool>(
         context: context,
@@ -72,7 +83,8 @@ class PostSaleReceiptPrompt {
       );
       if (printNow != true || !current()) return;
       stage = 'server-read';
-      final order = await _load(storeId, saleId);
+      final order = prepared == null ? await _load(storeId, saleId) : await prepared;
+      if (order == null) throw StateError('saved-sale-not-confirmed');
       if (!current()) return;
       if (order.id != saleId || order.storeId != storeId) {
         throw StateError('receipt-scope-mismatch');

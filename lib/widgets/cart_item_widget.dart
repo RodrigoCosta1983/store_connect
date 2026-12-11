@@ -1,3 +1,4 @@
+import 'package:store_connect/services/f12a_scope.dart';
 // ============================================================================
 // ARQUIVO: cart_item_widget.dart
 // ============================================================================
@@ -42,6 +43,7 @@
 //
 // ============================================================================
 
+import 'package:store_connect/utils/sale_display.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -187,7 +189,7 @@ class CartItemWidget extends StatelessWidget {
                             padding: const EdgeInsets.all(5),
                             child: FittedBox(
                               child: Text(
-                                'R\$${cartItem.price.toStringAsFixed(2)}',
+                                (f12AForStore(storeId) ? saleDisplayMoney(cartItem.price) : 'R\${cartItem.price.toStringAsFixed(2)}'),
                               ),
                             ),
                           ),
@@ -199,7 +201,7 @@ class CartItemWidget extends StatelessWidget {
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
-                              child: Text('Total: R\$${totalItem.toStringAsFixed(2)}'),
+                              child: Text((f12AForStore(storeId) ? 'Total: ${saleDisplayMoney(totalItem)}' : 'Total: R\${totalItem.toStringAsFixed(2)}')),
                             ),
                             Text(
                               'Disponível: $stockLabel',

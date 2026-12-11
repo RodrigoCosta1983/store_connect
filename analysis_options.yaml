@@ -1,3 +1,12 @@
+analyzer:
+  exclude:
+    - deploy/f11/tests/hml/**
+    - deploy/f10/web-reference/overrides/**
+    - tools/android_native_diagnostic/build/**
+    - deploy/f11/prod/android/overrides/**
+    - deploy/f11/prod/web/overrides/**
+    - deploy/f11/hml/android/overrides/**
+    - deploy/f11/hml/web/overrides/**
 # This file configures the analyzer, which statically analyzes Dart code to
 # check for errors, warnings, and lints.
 #

@@ -1,3 +1,5 @@
+import '../services/product_label_access.dart';
+import 'product_label_dialog.dart';
 import '../services/prod_f10_target.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
@@ -287,7 +289,13 @@ class _ManagementState extends State<VariantProductManagementDialog> {
           ? row['data']['name'] as String? ?? 'Produto pai'
           : variantAttributeLabel(Map<String,dynamic>.from(row['data'] as Map), state!['rows'][0]['data']['attributeDefinitions'] as List)),
           subtitle: Text('${parent ? 'Produto pai' : 'Variante'} · ${row['data']['isArchived'] == true ? 'Arquivado' : 'Ativo'}${parent ? '' : ' · Saldo ${row['data']['quantidade']}'}')),
-          Wrap(children: [TextButton(onPressed: busy || pending != null || state?['canMutate'] != true ? null : () => edit(row), child: const Text('Editar cadastro')),
+          Wrap(children: [
+            if (productLabelsEnabledForStore(widget.storeId) && !parent) TextButton.icon(
+              onPressed: busy || pending != null || row['data']['isArchived'] == true ? null : () =>
+                showVariantProductLabel(context, widget.storeId, widget.productId, row['variantId'] as String,
+                  state!, () => access!.load(widget.productId)),
+              icon: const Icon(Icons.label_outline), label: const Text('Imprimir etiqueta')),
+            TextButton(onPressed: busy || pending != null || state?['canMutate'] != true ? null : () => edit(row), child: const Text('Editar cadastro')),
             TextButton(onPressed: busy || pending != null || state?['canMutate'] != true ? null : () => editFiscal(row), child: const Text('Dados fiscais')),
             if (!parent) TextButton(onPressed: busy || pending != null || state?['canMutate'] != true ? null : () => edit(row, stock: true), child: const Text('Ajustar estoque/lotes')),
             TextButton(onPressed: busy || pending != null || state?['canMutate'] != true ? null : () => lifecycle(row), child: Text(row['data']['isArchived'] == true ? 'Restaurar' : 'Arquivar'))]) ]));

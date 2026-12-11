@@ -1,7 +1,11 @@
+import 'package:store_connect/services/f12a_scope.dart';
+import '../../services/product_label_access.dart';
+import '../../widgets/product_label_dialog.dart';
 import '../../services/prod_f10_target.dart';
 import '../../services/variant_catalog_summary.dart';
 import '../../widgets/variant_catalog_summary_builder.dart';
 import '../../services/variant_registration_draft.dart';
+import '../../services/variant_registration_error_message.dart';
 import '../../services/web_product_photo.dart';
 import 'package:store_connect/services/product_update_service.dart';
 import 'package:store_connect/services/product_update_confirmation.dart';
@@ -700,7 +704,7 @@ class _ProductDialogState extends State<ProductRegistrationDialog> {
       final saved = _variants.existingVariantParent ? await access.list(widget.product!.id) : null;
       if (mounted) setState(() { _variantPending = pending; _variantSaved = saved; _variantOpened = true; });
     } catch (e) {
-      if (mounted) setState(() => _variantError = 'Não foi possível confirmar o cadastro F10: $e');
+      if (mounted) setState(() => _variantError = f12AForStore(widget.storeId) ? variantRegistrationErrorMessage(e, pendingStatus: _variantPending?['status'] as String?) : 'Não foi possível confirmar o cadastro F10: $e');
     } finally {
       if (mounted) setState(() => _variantOpening = false);
     }
@@ -753,7 +757,7 @@ class _ProductDialogState extends State<ProductRegistrationDialog> {
       try { pending = await _variantRegistration!.pending(); } catch (_) {
         // Storage failure must still be visible; never fall through to V1.
       }
-      if (mounted) setState(() { _variantPending = pending; _variantError = '$e'; });
+      if (mounted) setState(() { _variantPending = pending; _variantError = f12AForStore(widget.storeId) ? variantRegistrationErrorMessage(e, pendingStatus: pending?['status'] as String?) : '$e'; });
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -4160,6 +4164,9 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                               _showProductDialog(product: productDoc),
                           tooltip: 'Editar',
                         ),
+                        if (productLabelsEnabledForStore(widget.storeId) && !isVariantParent)
+                          IconButton(tooltip: 'Imprimir etiqueta', icon: const Icon(Icons.label_outline),
+                            onPressed: () => showSimpleProductLabel(context, widget.storeId, productDoc.id)),
                         if (canArchiveProducts)
                           IconButton(
                             icon: Icon(
@@ -4572,6 +4579,9 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                     onPressed: () => _showProductDialog(product: productDoc),
                   ),
 
+                  if (productLabelsEnabledForStore(widget.storeId) && !isVariantParent)
+                    IconButton(tooltip: 'Imprimir etiqueta', icon: const Icon(Icons.label_outline),
+                      onPressed: () => showSimpleProductLabel(context, widget.storeId, productDoc.id)),
                   if (canArchiveProducts)
                     IconButton(
                       tooltip: 'Arquivar',

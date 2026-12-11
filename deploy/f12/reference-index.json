@@ -1,0 +1,15 @@
+{
+  "activeRoot": "prod56/android",
+  "baseCommit": "c21091f52e58179c7cc2125e924a739d6c3c48b1",
+  "references": [
+    "prod55/android",
+    "prod56/android",
+    "hml/android"
+  ],
+  "f11HistoricalReferencesPreserved": true,
+  "rollout": "F12-A only CONECT_FARMA Android PROD; F10/F11 scopes unchanged",
+  "generatedInputsNotCommitted": [
+    "android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java"
+  ],
+  "analyzerOnlyChange": "seven exact historical snapshot/diagnostic exclusions; active lib/test/tool remain analyzed"
+}

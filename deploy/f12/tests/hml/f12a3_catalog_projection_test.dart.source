@@ -1,0 +1,78 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_connect/services/sale_catalog_build_projection.dart';
+import 'package:store_connect/services/product_cod_service.dart';
+
+class _Doc {
+  final String id;
+  final Map<String, dynamic> values;
+  _Doc(this.id, this.values);
+}
+
+void main() {
+  List<_Doc> original(List<_Doc> docs, Map<String, dynamic> Function(_Doc) read) =>
+      docs.where((doc) => read(doc)['isArchived'] != true).toList()
+        ..sort((a, b) => '${read(a)['name'] ?? ''}'.toLowerCase().compareTo(
+            '${read(b)['name'] ?? ''}'.toLowerCase()));
+
+  test('same active ids and ordering, including legacy, ties and archived', () {
+    final docs = [
+      _Doc('a', {'name': 'z', 'isArchived': false}),
+      _Doc('b', {'name': 'B', 'cod': '000123', 'price': 5, 'quantidade': 2}),
+      _Doc('c', {'name': 'b', 'isArchived': false, 'productKind': 'variantParent'}),
+      _Doc('d', {'isArchived': true, 'name': 'A'}),
+      _Doc('e', {'name': null}),
+      _Doc('f', {'name': 'Água', 'categoryIds': ['x']}),
+      _Doc('g', {'name': 'A', 'isArchived': 'legacy'}),
+    ];
+    Map<String, dynamic> read(_Doc d) => Map.of(d.values);
+    final p = SaleCatalogBuildProjection(docs, read);
+    expect(p.activeSorted(), original(docs, read));
+    expect(p.activeSorted().map((d) => d.id), isNot(contains('d')));
+    expect(p.dataFor(docs[1]), docs[1].values);
+    expect(matchesProductSearch(p.dataFor(docs[1]), '000123'), isTrue);
+    expect(p.dataFor(docs[2])['productKind'], 'variantParent');
+    expect(p.dataFor(docs[5])['categoryIds'], ['x']);
+  });
+
+  test('one decode per document, no repeated sort or card decodes', () {
+    final docs = List.generate(1000, (i) => _Doc('$i', {
+      'name': 'Produto ${(i * 317) % 1000}',
+      'cod': '000$i', 'price': i + 1, 'quantidade': 2,
+      'isArchived': i % 11 == 0,
+    }));
+    var before = 0, after = 0;
+    Map<String, dynamic> oldRead(_Doc d) { before++; return Map.of(d.values); }
+    Map<String, dynamic> newRead(_Doc d) { after++; return Map.of(d.values); }
+    final oldWatch = Stopwatch()..start();
+    final old = original(docs, oldRead);
+    for (final d in old) { matchesProductSearch(oldRead(d), 'produto'); }
+    for (final d in old.take(20)) { oldRead(d); }
+    oldWatch.stop();
+    final newWatch = Stopwatch()..start();
+    final p = SaleCatalogBuildProjection(docs, newRead);
+    final sorted = p.activeSorted();
+    for (final d in sorted) { matchesProductSearch(p.dataFor(d), 'produto'); }
+    for (final d in sorted.take(20)) { p.dataFor(d); }
+    newWatch.stop();
+    expect(sorted, old);
+    expect(after, docs.length);
+    expect(before, greaterThan(after));
+    // Timing is diagnostic only; deterministic read counts are asserted.
+    print('F12_A3_PROJECTION docs=${docs.length} beforeReads=$before '
+        'afterReads=$after beforeUs=${oldWatch.elapsedMicroseconds} '
+        'afterUs=${newWatch.elapsedMicroseconds}');
+  });
+
+  test('new snapshot projection receives fresh price, stock and name', () {
+    final old = _Doc('same', {'name': 'A', 'price': 10, 'quantidade': 5});
+    final fresh = _Doc('same', {'name': 'Z', 'price': 12, 'quantidade': 2});
+    Map<String, dynamic> read(_Doc d) => Map.of(d.values);
+    final first = SaleCatalogBuildProjection([old], read);
+    final next = SaleCatalogBuildProjection([fresh], read);
+    expect(first.dataFor(old)['quantidade'], 5);
+    expect(next.activeSorted(), [fresh]);
+    expect(next.dataFor(fresh), fresh.values);
+    expect(next.dataFor(fresh)['price'], 12);
+    expect(next.dataFor(fresh)['quantidade'], 2);
+  });
+}

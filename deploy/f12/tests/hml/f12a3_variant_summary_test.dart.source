@@ -1,0 +1,66 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_connect/services/variant_catalog_summary.dart';
+
+Map<String, dynamic> profile(String? id, Map<String, dynamic> config) => {
+  'schemaVersion': 1,
+  'identity': {
+    'projectId': 'store-connect-hml', 'storeId': 'fixture', 'productId': 'p',
+    'variantId': id, 'kind': id == null ? 'variantParent' : 'variant',
+  },
+  'configuration': config,
+};
+Map<String, dynamic> row(int stock, {bool archived = false}) => {
+  'productId': 'p', 'variantSchemaVersion': 1,
+  'quantidade': stock, 'isArchived': archived,
+};
+VariantCatalogSummary summarize(Map<String, dynamic> parent,
+    Map<String, Map<String, dynamic>> variants,
+    Map<String, Map<String, dynamic>> profiles) => VariantCatalogSummary.fromRows(
+  storeId: 'fixture', productId: 'p', projectId: 'store-connect-hml',
+  parentProfile: profile(null, parent), variants: variants, profiles: profiles,
+);
+void main() {
+  test('extrema match sorted reference, inheritance, override, zero and archive', () {
+    final variants = <String, Map<String, dynamic>>{};
+    final profiles = <String, Map<String, dynamic>>{};
+    final prices = <int>[];
+    var quantity = 0;
+    for (var i = 0; i < 1000; i++) {
+      final archived = i % 13 == 0;
+      final stock = i % 8;
+      variants['$i'] = row(stock, archived: archived);
+      if (archived) continue;
+      quantity += stock;
+      final price = i % 7 == 0 ? 500 : (i * 317) % 1000;
+      prices.add(price);
+      profiles['$i'] = profile('$i', i % 7 == 0
+          ? {'priceCents': {'mode': 'inherit'}}
+          : {'priceCents': {'mode': 'override', 'value': price}});
+    }
+    prices.sort();
+    final result = summarize({'priceCents': 500, 'imageUrl': 'https://example.invalid/p.png'}, variants, profiles);
+    expect(result.minimumPriceCents, prices.first);
+    expect(result.maximumPriceCents, prices.last);
+    expect(result.quantity, quantity);
+    expect(result.imageUrl, 'https://example.invalid/p.png');
+    final zero = summarize({'priceCents': 100}, {'a': row(0)}, {
+      'a': profile('a', {'priceCents': {'mode': 'override', 'value': 0}}),
+    });
+    expect(zero.minimumPriceCents, 0);
+    expect(zero.maximumPriceCents, 0);
+  });
+  test('empty or archived-only variants retain parent fallback and null range', () {
+    final fallback = summarize({'priceCents': 199}, {'a': row(5, archived: true)}, {});
+    expect(fallback.quantity, 0);
+    expect(fallback.minimumPriceCents, 199);
+    expect(fallback.maximumPriceCents, 199);
+    final none = summarize({}, {}, {});
+    expect(none.minimumPriceCents, isNull);
+    expect(none.maximumPriceCents, isNull);
+  });
+  test('invalid stock, identity and price remain rejected', () {
+    expect(() => summarize({'priceCents': 100}, {'a': row(-1)}, {}), throwsFormatException);
+    expect(() => summarize({'priceCents': 100}, {'a': row(1)}, {'a': profile('other', {})}), throwsFormatException);
+    expect(() => summarize({'priceCents': 100}, {'a': row(1)}, {'a': profile('a', {'priceCents': {'mode': 'override', 'value': -1}})}), throwsFormatException);
+  });
+}

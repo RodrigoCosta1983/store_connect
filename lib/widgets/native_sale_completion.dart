@@ -22,12 +22,39 @@ extension NativeSaleOutcomePresentation on NativeSaleOutcome {
 }
 
 /// No submit/retry/receipt/fiscal callback exists in this presentation widget.
-class NativeSaleCompletion extends StatelessWidget {
+class NativeSaleCompletion extends StatefulWidget {
   final NativeSaleOutcome outcome;
   final VoidCallback onClose;
-  const NativeSaleCompletion({super.key, required this.outcome, required this.onClose});
+  // HML presentation experiment only. Unknown/cache-pending outcomes stay explicit.
+  final bool autoFinishConfirmed;
+  final bool Function()? canAutoFinish;
+  const NativeSaleCompletion({super.key, required this.outcome, required this.onClose,
+    this.autoFinishConfirmed = false, this.canAutoFinish});
   @override
-  Widget build(BuildContext context) => PopScope(
+  State<NativeSaleCompletion> createState() => _NativeSaleCompletionState();
+}
+
+class _NativeSaleCompletionState extends State<NativeSaleCompletion> {
+  bool _scheduled = false, _autoFinished = false;
+  NativeSaleOutcome get outcome => widget.outcome;
+  VoidCallback get onClose => widget.onClose;
+  void _scheduleConfirmedFinish() {
+    if (!widget.autoFinishConfirmed || outcome != NativeSaleOutcome.confirmed ||
+        _scheduled || _autoFinished) return;
+    _scheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scheduled = false;
+      if (!mounted || !widget.autoFinishConfirmed ||
+          outcome != NativeSaleOutcome.confirmed ||
+          widget.canAutoFinish?.call() != true || _autoFinished) return;
+      _autoFinished = true;
+      onClose();
+    });
+  }
+  @override
+  Widget build(BuildContext context) {
+    _scheduleConfirmedFinish();
+    return PopScope(
     canPop: false,
     child: SafeArea(child: SingleChildScrollView(child: Padding(
       padding: const EdgeInsets.all(24),
@@ -43,4 +70,5 @@ class NativeSaleCompletion extends StatelessWidget {
       ]),
     ))),
   );
+  }
 }

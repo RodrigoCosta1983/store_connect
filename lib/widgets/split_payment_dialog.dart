@@ -4,8 +4,9 @@ import '../models/sale_payment_allocation.dart';
 
 class SplitPaymentDialog extends StatefulWidget {
   final int totalCents;
+  final bool reuseMethodFields;
   final String? pixQrCodeUrl;
-  const SplitPaymentDialog({super.key, required this.totalCents, this.pixQrCodeUrl});
+  const SplitPaymentDialog({super.key, required this.totalCents, this.pixQrCodeUrl, this.reuseMethodFields = false});
   @override
   State<SplitPaymentDialog> createState() => _SplitPaymentDialogState();
 }
@@ -19,6 +20,25 @@ class _PaymentRow {
 class _SplitPaymentDialogState extends State<SplitPaymentDialog> {
   final rows = [_PaymentRow('Dinheiro'), _PaymentRow('Cartão de crédito')];
   final removedControllers = <TextEditingController>[];
+  // Presentation-only memoization: amount edits do not change method choices.
+  final _methodFields = <_PaymentRow, Widget>{};
+  void _changeRows(VoidCallback change) {
+    setState(() { change(); _methodFields.clear(); });
+  }
+  Widget _methodField(_PaymentRow row) => widget.reuseMethodFields
+      ? _methodFields.putIfAbsent(row, () => _buildMethodField(row))
+      : _buildMethodField(row);
+  Widget _buildMethodField(_PaymentRow row) =>
+    DropdownButtonFormField<String>(
+      value: row.method, isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Forma de pagamento'),
+      items: instantPaymentMethods.where((method) => method == row.method ||
+        !rows.any((other) => other.method == method)).map((method) =>
+          DropdownMenuItem(value: method, child: Text(method))).toList(),
+      onChanged: (method) {
+        if (method != null) _changeRows(() => row.method = method);
+      },
+    );
 
   @override
   void dispose() {
@@ -51,14 +71,7 @@ class _SplitPaymentDialogState extends State<SplitPaymentDialog> {
           for (final row in rows) Padding(
             key: ObjectKey(row), padding: const EdgeInsets.only(top: 16),
             child: Column(children: [
-              DropdownButtonFormField<String>(
-                value: row.method, isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Forma de pagamento'),
-                items: instantPaymentMethods.where((method) => method == row.method ||
-                  !rows.any((other) => other.method == method)).map((method) =>
-                    DropdownMenuItem(value: method, child: Text(method))).toList(),
-                onChanged: (method) { if (method != null) setState(() => row.method = method); },
-              ),
+              _methodField(row),
               Row(children: [
                 Expanded(child: TextField(
                   key: ValueKey('split-amount-${row.method}'), controller: row.amount,
@@ -73,12 +86,12 @@ class _SplitPaymentDialogState extends State<SplitPaymentDialog> {
                     row.amount.text = '${value ~/ 100},${(value % 100).toString().padLeft(2, '0')}';
                   }) : null),
                 if (rows.length > 2) IconButton(tooltip: 'Remover forma', icon: const Icon(Icons.close),
-                  onPressed: () => setState(() { rows.remove(row); removedControllers.add(row.amount); })),
+                  onPressed: () => _changeRows(() { rows.remove(row); removedControllers.add(row.amount); })),
               ]),
             ]),
           ),
           if (rows.length < instantPaymentMethods.length) TextButton.icon(
-            onPressed: () => setState(() => rows.add(_PaymentRow(instantPaymentMethods.firstWhere(
+            onPressed: () => _changeRows(() => rows.add(_PaymentRow(instantPaymentMethods.firstWhere(
               (method) => !rows.any((row) => row.method == method))))),
             icon: const Icon(Icons.add), label: const Text('Adicionar forma de pagamento')),
           if (rows.any((row) => row.method == 'PIX')) ...[

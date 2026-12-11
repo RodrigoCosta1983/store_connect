@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:store_connect/widgets/split_payment_dialog.dart';
+import 'package:store_connect/models/sale_payment_allocation.dart';
+
+const optimized=bool.fromEnvironment('EXPECT_REUSED_SELECTORS');
+Future<void> mount(WidgetTester t)async {
+ t.view.physicalSize=const Size(1000,1200);t.view.devicePixelRatio=1;
+ addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
+ await t.pumpWidget(const MaterialApp(home:Scaffold(body:SplitPaymentDialog(totalCents:36600))));
+}
+void main(){
+ testWidgets('selectors retain identity during amount edits; exact validation still executes',(t)async{
+  await mount(t);
+  final first=t.widgetList<DropdownButtonFormField<String>>(find.byType(DropdownButtonFormField<String>)).toList();
+  await t.enterText(find.byKey(const ValueKey('split-amount-Dinheiro')),'100,00');await t.pump();
+  final second=t.widgetList<DropdownButtonFormField<String>>(find.byType(DropdownButtonFormField<String>)).toList();
+  expect(List.generate(2,(i)=>identical(first[i],second[i])),[optimized,optimized]);
+  expect(t.widget<FilledButton>(find.widgetWithText(FilledButton,'Confirmar pagamento')).onPressed,isNull);
+  await t.enterText(find.byKey(const ValueKey('split-amount-Cartão de crédito')),'266,00');await t.pump();
+  expect(find.text('Falta distribuir: '+paymentMoney(0)),findsOneWidget);
+  expect(t.widget<FilledButton>(find.widgetWithText(FilledButton,'Confirmar pagamento')).onPressed,isNotNull);
+  final after=t.widgetList<DropdownButtonFormField<String>>(find.byType(DropdownButtonFormField<String>)).toList();
+  expect(List.generate(2,(i)=>identical(second[i],after[i])),[optimized,optimized]);
+  print('F12_PANEL_SELECTOR_IDENTITIES optimized=$optimized reused_per_edit=${optimized?2:0}');
+ });
+ testWidgets('editing 30 amounts compares actual dialog rebuild CPU only',(t)async{
+  await mount(t);await t.enterText(find.byKey(const ValueKey('split-amount-Dinheiro')),'1');await t.pump();
+  final watch=Stopwatch()..start();
+  for(var i=1;i<=30;i++){await t.enterText(find.byKey(const ValueKey('split-amount-Dinheiro')),i.toString());await t.pump();}
+  watch.stop();print('F12_PANEL_DIALOG_30_EDITS_MS optimized=$optimized elapsed=${watch.elapsedMilliseconds}');
+ });
+ testWidgets('method selection/add/remove invalidate selectors and preserve entered cents',(t)async{
+  await mount(t);await t.enterText(find.byKey(const ValueKey('split-amount-Dinheiro')),'100,00');await t.pump();
+  await t.enterText(find.byKey(const ValueKey('split-amount-Cartão de crédito')),'266,00');await t.pump();
+  final first=t.widget<DropdownButtonFormField<String>>(find.byType(DropdownButtonFormField<String>).first);
+  await t.tap(find.byType(DropdownButtonFormField<String>).first);await t.pumpAndSettle();
+  await t.tap(find.text('PIX').last);await t.pumpAndSettle();
+  expect(find.byKey(const ValueKey('split-amount-PIX')),findsOneWidget);
+  expect(t.widget<TextField>(find.byKey(const ValueKey('split-amount-PIX'))).controller!.text,'100,00');
+  expect(t.widget<DropdownButtonFormField<String>>(find.byType(DropdownButtonFormField<String>).first),isNot(same(first)));
+  await t.tap(find.text('Adicionar forma de pagamento'));await t.pump();
+  expect(find.byType(DropdownButtonFormField<String>),findsNWidgets(3));
+  expect(t.widget<FilledButton>(find.widgetWithText(FilledButton,'Confirmar pagamento')).onPressed,isNull);
+  final fields=t.widgetList<DropdownButtonFormField<String>>(find.byType(DropdownButtonFormField<String>)).toList();
+  expect(fields.map((w)=>w.initialValue).toSet().length,3);
+  await t.tap(find.byTooltip('Remover forma').last);await t.pump();
+  expect(find.byType(DropdownButtonFormField<String>),findsNWidgets(2));
+  expect(t.widget<FilledButton>(find.widgetWithText(FilledButton,'Confirmar pagamento')).onPressed,isNotNull);
+ });
+ test('existing money formatter output remains exactly equal to original Intl call',(){
+  for(final cents in [0,1,10,99,100,10000,26600,36600,-1,-100,123456789,9007199254740991,0,36600]){
+    expect(paymentMoney(cents),NumberFormat.currency(locale:'pt_BR',symbol:r'R$').format(cents/100));
+  }
+ });
+ test('controlled 2000 formatting calls measures display helper only',(){
+  paymentMoney(0);final watch=Stopwatch()..start();var checksum=0;
+  for(var i=0;i<2000;i++)checksum+=paymentMoney((i*19)%36601).length;
+  watch.stop();expect(checksum,greaterThan(0));print('F12_PANEL_FORMAT_2000_MS optimized=$optimized elapsed=${watch.elapsedMilliseconds}');
+ });
+ testWidgets('confirmed dialog returns updated methods and cents through existing Navigator result',(t)async{
+  t.view.physicalSize=const Size(1000,1200);t.view.devicePixelRatio=1;
+  addTearDown(t.view.resetPhysicalSize);addTearDown(t.view.resetDevicePixelRatio);
+  List<SalePaymentAllocation>? result;var callbacks=0;
+  await t.pumpWidget(MaterialApp(home:Builder(builder:(context)=>Scaffold(body:TextButton(child:const Text('open'),onPressed:()async{
+    result=await showDialog<List<SalePaymentAllocation>>(context:context,builder:(_)=>const SplitPaymentDialog(totalCents:36600));callbacks++;
+  })))));
+  await t.tap(find.text('open'));await t.pumpAndSettle();
+  await t.enterText(find.byKey(const ValueKey('split-amount-Dinheiro')),'100,00');await t.pump();
+  await t.enterText(find.byKey(const ValueKey('split-amount-Cartão de crédito')),'266,00');await t.pump();
+  await t.tap(find.byType(DropdownButtonFormField<String>).first);await t.pumpAndSettle();await t.tap(find.text('PIX').last);await t.pumpAndSettle();
+  await t.tap(find.text('Confirmar pagamento'));await t.pumpAndSettle();
+  expect(result!.map((p)=>p.toJson()).toList(),[{'method':'PIX','amountCents':10000},{'method':'Cartão de crédito','amountCents':26600}]);
+  expect(callbacks,1);expect(find.text('open'),findsOneWidget);
+ });
+}

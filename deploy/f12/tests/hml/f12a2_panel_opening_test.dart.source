@@ -1,0 +1,103 @@
+import 'package:store_connect/models/product_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:store_connect/widgets/payment_options_sheet.dart';
+import 'package:store_connect/services/variant_sale.dart';
+
+import 'package:store_connect/models/sale_payment_allocation.dart';
+// ignore_for_file: depend_on_referenced_packages
+import 'dart:async';
+import 'package:cloud_firestore_platform_interface/cloud_firestore_platform_interface.dart';
+import 'package:firebase_auth_platform_interface/firebase_auth_platform_interface.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_core_platform_interface/test.dart';
+import 'package:flutter/material.dart';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:store_connect/firebase/app_environment.dart';
+
+import 'package:store_connect/providers/cart_provider.dart';
+
+
+
+class _HmlCore extends MockFirebaseApp {
+  @override Future<List<CoreInitializeResponse>> initializeCore()async=>[
+    CoreInitializeResponse(name:'[DEFAULT]',options:CoreFirebaseOptions(
+      apiKey:'synthetic-hml',projectId:'store-connect-hml',appId:'synthetic-hml',messagingSenderId:'synthetic'),pluginConstants:{})];
+}
+class _Auth extends FirebaseAuthPlatform {
+  @override FirebaseAuthPlatform delegateFor({required FirebaseApp app})=>this;
+  @override FirebaseAuthPlatform setInitialValues({dynamic currentUser,String? languageCode})=>this;
+  @override UserPlatform? get currentUser=>null;
+  @override Stream<UserPlatform?> authStateChanges()=>Stream.value(null);
+}
+
+class _Firestore extends FirebaseFirestorePlatform {
+  _Firestore():super(appInstance:Firebase.app(),databaseChoice:'(default)');
+  final paths=<String>[];
+  final storePaths=<String>[];
+  final gets=<String>[];
+  Completer<void>? lookupGate;
+  DocumentSnapshotPlatform snapshot(String p,Map<String,dynamic> d)=>DocumentSnapshotPlatform(this,p,d,InternalSnapshotMetadata(hasPendingWrites:false,isFromCache:false));
+  QuerySnapshotPlatform rows(String p)=>QuerySnapshotPlatform(
+    p.endsWith('/products')?[
+      snapshot('$p/coffee',{'name':'Café','name_lowercase':'café','cod':'000123','price':10,'quantidade':5}),
+      snapshot('$p/tea',{'name':'Chá','cod':'OUTRO','price':5,'quantidade':3}),
+    ]:[],[],SnapshotMetadataPlatform(false,false));
+  @override FirebaseFirestorePlatform delegateFor({required FirebaseApp app,required String databaseId})=>this;
+  @override CollectionReferencePlatform collection(String p)=>_Collection(this,p);
+  @override DocumentReferencePlatform doc(String p)=>_Document(this,p);
+}
+class _Collection extends CollectionReferencePlatform {
+  final _Firestore fake;
+  _Collection(this.fake,String p):super(fake,p);
+  @override Map<String,dynamic> get parameters=>{'orderBy':<List<dynamic>>[],'where':<List<dynamic>>[]};
+  @override DocumentReferencePlatform doc([String? p])=>_Document(fake,'$path/${p??'id'}');
+  @override QueryPlatform orderBy(Iterable<List<dynamic>> orders)=>this;
+  @override QueryPlatform where(List<List<dynamic>> conditions)=>this;
+  @override Stream<QuerySnapshotPlatform> snapshots({bool includeMetadataChanges=false,required ListenSource listenSource}) {fake.paths.add(path);return Stream.value(fake.rows(path));}
+}
+class _Document extends DocumentReferencePlatform {
+  final _Firestore fake;
+  _Document(this.fake,String p):super(fake,p);
+  @override Future<DocumentSnapshotPlatform> get([GetOptions options=const GetOptions()]) async{fake.gets.add(path);if(path=='stores/fixture' && fake.lookupGate!=null)await fake.lookupGate!.future;return fake.snapshot(path,{'storeId':'fixture','totalAmount':10,'isPaid':true,'products':[]});}
+  @override Stream<DocumentSnapshotPlatform> snapshots({bool includeMetadataChanges=false,required ListenSource listenSource}){fake.storePaths.add(path);return Stream.value(fake.snapshot(path,{}));}
+}
+
+class _Access extends Fake implements VariantSaleAccess {
+ final gate=Completer<Map<String,dynamic>>(),ack=Completer<void>();int prepared=0,acknowledged=0;
+ @override Map<String,dynamic> get scope=>{'projectId':'store-connect-hml','uid':'synthetic','storeId':'fixture'};
+ @override Future<Map<String,dynamic>> Function() get currentScope=>()async=>scope;
+ @override Future<Map<String,dynamic>?> pending()async=>null;
+ @override Future<void> prepare(List<VariantSaleLine> lines,String payment,String notes,{List simpleItems=const [],String? customerId,Map<String,dynamic>? deferred,bool offline=false,List<SalePaymentAllocation>? payments})async{prepared++;}
+ @override Future<Map<String,dynamic>> recover({bool allowSend=false})=>gate.future;
+ @override Future<void> acknowledge()async{acknowledged++;await ack.future;}
+ @override Future<void> close()async{}
+}
+
+void main(){
+ TestWidgetsFlutterBinding.ensureInitialized();late _Firestore db;
+ setUpAll(()async{TestFirebaseCoreHostApi.setUp(_HmlCore());await Firebase.initializeApp();AppConfiguration.configure(AppEnvironment.hml);FirebaseAuthPlatform.instance=_Auth();db=_Firestore();FirebaseFirestorePlatform.instance=db;SharedPreferences.setMockInitialValues({});});
+ testWidgets('payment methods render without waiting for optional PIX store lookup',(t)async{
+  final gate=Completer<void>();db.lookupGate=gate;db.gets.clear();final cart=CartProvider();
+  cart.addItem(Product(id:'simple',name:'Simple',price:10,quantidade:5,minimumStock:0));
+  await t.pumpWidget(ChangeNotifierProvider.value(value:cart,child:const MaterialApp(home:Scaffold(body:PaymentOptionsSheet(storeId:'fixture',notes:'')))));
+  await t.pump();
+  expect(find.text('Dinheiro'),findsOneWidget);expect(find.text('Dividir pagamento'),findsOneWidget);
+  expect(find.text('Escolha a forma de pagamento'),findsOneWidget);expect(gate.isCompleted,false);
+  expect(db.gets.where((p)=>p=='stores/fixture').length,1);
+  gate.complete();await t.pumpAndSettle();expect(cart.itemCount,1);
+  await t.pumpWidget(const SizedBox.shrink());cart.dispose();
+ });
+ testWidgets('mandatory variant readiness remains awaited before enabling payment',(t)async{
+  db.lookupGate=null;final access=_Access(),ready=Completer<VariantSaleAccess>(),cart=CartProvider();
+  cart.addVariant(VariantSaleChoice(scope:access.scope,productId:'shirt',variantId:'blue-p',name:'Blue P',unitPriceCents:1000,availableQuantity:5,epoch:1));
+  await t.pumpWidget(ChangeNotifierProvider.value(value:cart,child:MaterialApp(home:Scaffold(body:PaymentOptionsSheet(storeId:'fixture',notes:'',variantSaleFactory:(_) =>ready.future)))));
+  await t.pump();
+  final row=find.ancestor(of:find.text('Dinheiro'),matching:find.byType(ListTile)).first;
+  expect(t.widget<ListTile>(row).enabled,false);expect(access.prepared,0);expect(cart.itemCount,1);
+  ready.complete(access);await t.pumpAndSettle();expect(t.widget<ListTile>(row).enabled,true);
+  expect(access.prepared,0);expect(find.text('Deseja imprimir o cupom?'),findsNothing);
+  await t.pumpWidget(const SizedBox.shrink());cart.dispose();
+ });
+}

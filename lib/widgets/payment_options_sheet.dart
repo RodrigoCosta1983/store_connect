@@ -1,3 +1,4 @@
+import 'package:store_connect/services/f12a_scope.dart';
 import '../services/offline_sale_command.dart';
 import 'dart:async';
 import '../services/variant_sale.dart';
@@ -129,6 +130,9 @@ class PaymentOptionsSheet extends StatefulWidget {
 }
 
 class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
+  bool get _f12Enabled => f12AForStore(widget.storeId, projectId: FirebaseFirestore.instance.app.options.projectId);
+  bool Function()? _canAutoFinishNativeCapture;
+  String? _splitDialogError;
   VariantSaleAccess? _variantAccess;
   Map<String,dynamic>? _variantPending;
   String? _variantError;
@@ -215,7 +219,7 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
     final uid=FirebaseAuth.instance.currentUser?.uid;
     bool current()=>mounted&&identical(generation,_localViewGeneration)&&widget.storeId==store&&
       FirebaseAuth.instance.currentUser?.uid==uid&&identical(cart.revision,cleared);
-    if(current())ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Venda finalizada e estoque atualizado!')));
+    if(current()&&!_f12Enabled)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Venda finalizada e estoque atualizado!')));
     await _offerSharedReceipt(proof['saleId'] as String,current);
   }
   Future<void> _finalizeVariant(String method,{List<SalePaymentAllocation>? payments}) async {
@@ -233,8 +237,8 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
       : widget.offlineQueueRepository ?? OfflineSalesRepository();
 
   var _isLoading = false;
-  late final _receiptPrompt = PostSaleReceiptPrompt(onActivityChanged: () {
-    if ((kIsWeb || widget.protectedCheckoutFactory != null || _variantAccess!=null) && mounted) setState(() {});
+  late final _receiptPrompt = PostSaleReceiptPrompt(prefetchSavedSale: true, canPrefetch: () => _f12Enabled, onActivityChanged: () {
+    if ((_f12Enabled || kIsWeb || widget.protectedCheckoutFactory != null || _variantAccess!=null) && mounted) setState(() {});
   });
   WebSplitCheckout? _webSplit;
   Map<String,dynamic>? _splitPending;
@@ -272,7 +276,7 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
           widget.storeId==_webSplit!.scope['storeId'] && cart.revision==clearedRevision);
       }
       if(mounted){
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Venda finalizada e estoque atualizado!')));
+        if(!_f12Enabled)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Venda finalizada e estoque atualizado!')));
         await _receiptPrompt.offer(context, storeId: widget.storeId,
           saleId: saved['command']['saleId'] as String, serverConfirmed: true,
           isCurrent: () => mounted && widget.storeId==_webSplit?.scope['storeId'] && cart.revision==clearedRevision);
@@ -319,7 +323,7 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
     final cart=context.read<CartProvider>(),revision=cart.revision;
     if(cart.hasVariants)return;
     final payments=await showDialog<List<SalePaymentAllocation>>(context:context,
-      builder:(_)=>SplitPaymentDialog(totalCents:pilotCents(cart.totalAmount),pixQrCodeUrl:_pixQrCodeUrl));
+      builder:(_)=>SplitPaymentDialog(reuseMethodFields: _f12Enabled, totalCents:pilotCents(cart.totalAmount),pixQrCodeUrl:_pixQrCodeUrl));
     if(!mounted||payments==null)return;
     if(cart.revision!=revision){setState(()=>_splitError='Carrinho alterado. Confira os valores.');return;}
     setState(()=>_isLoading=true);
@@ -352,7 +356,15 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
 
   @override
   void didUpdateWidget(covariant PaymentOptionsSheet oldWidget) {
-    _localViewGeneration = Object();
+    // MediaQuery/keyboard/layout rebuilds do not change the checkout identity.
+    // Invalidate only a real HML context change; PROD behavior stays unchanged.
+    final sameContext = oldWidget.storeId == widget.storeId &&
+        oldWidget.notes == widget.notes &&
+        identical(oldWidget.localV2Checkout, widget.localV2Checkout) &&
+        identical(oldWidget.offlineQueueRepository, widget.offlineQueueRepository) &&
+        identical(oldWidget.offlineQueueSync, widget.offlineQueueSync) &&
+        oldWidget.variantRecovery == widget.variantRecovery;
+    if (!_f12Enabled || !sameContext) _localViewGeneration = Object();
     super.didUpdateWidget(oldWidget);
   }
 
@@ -1139,10 +1151,16 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
       // acknowledgement of the local capture. Never offer a second submission.
       setState(() {
         _nativeOutcome = NativeSaleOutcome.sending;
+        _canAutoFinishNativeCapture = isCurrent;
         _closeNativeCapture = () {
           if (!mounted || _nativeOutcome == NativeSaleOutcome.sending) return;
           final confirmed = _nativeOutcome!.confirmed;
-          if (isCurrent()) cart.clearIfCurrent(revision);
+          if (_f12Enabled && confirmed) {
+            // A later cart/session or synchronous cart listener must not be closed.
+            if (!isCurrent() || !cart.clearIfCurrent(revision)) return;
+          } else if (isCurrent()) {
+            cart.clearIfCurrent(revision);
+          }
           Navigator.of(context).pop(confirmed);
         };
       });
@@ -1195,6 +1213,7 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
 
   Future<void> _showSplitPaymentDialog({bool requireProtected = false}) async {
     if (_isLoading) return;
+    if (_f12Enabled) setState(() => _splitDialogError = null);
     final cart = context.read<CartProvider>();
     final revision = cart.revision;
     final checkout = widget.localV2Checkout;
@@ -1205,7 +1224,7 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
     final generation = _localViewGeneration;
     final notes = widget.notes;
     final payments = await showDialog<List<SalePaymentAllocation>>(
-      context: context, builder: (_) => SplitPaymentDialog(totalCents: (cart.totalAmount * 100).round(),
+      context: context, builder: (_) => SplitPaymentDialog(reuseMethodFields: _f12Enabled, totalCents: (cart.totalAmount * 100).round(),
         pixQrCodeUrl: _pixQrCodeUrl));
     if (!mounted || payments == null) return;
     final sessionChanged = checkout == null ? FirebaseAuth.instance.currentUser?.uid != uid :
@@ -1213,8 +1232,12 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
     if (!identical(cart.revision, revision) || sessionChanged || widget.storeId != store ||
         !identical(generation, _localViewGeneration) || widget.notes != notes ||
         !identical(widget.localV2Checkout, checkout)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('O carrinho ou a conta mudou. Confira a venda antes de pagar.')));
+      if (_f12Enabled) {
+        setState(() => _splitDialogError = 'O carrinho ou a conta mudou. Confira a venda antes de pagar.');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('O carrinho ou a conta mudou. Confira a venda antes de pagar.')));
+      }
       return;
     }
     await _handleInstantSale(splitPaymentMethod, payments: payments, requireProtected: requireProtected);
@@ -1420,10 +1443,18 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
   @override
   Widget build(BuildContext context) {
     if (_nativeOutcome != null) {
+      if (_f12Enabled && _receiptPrompt.isOffering) {
+        return const SizedBox(height: 180);
+      }
       return NativeSaleCompletion(outcome: _nativeOutcome!,
+        autoFinishConfirmed: _f12Enabled,
+        canAutoFinish: _canAutoFinishNativeCapture,
         onClose: () => _closeNativeCapture?.call());
     }
     if (_isLoading) {
+      if (_f12Enabled && _receiptPrompt.isOffering) {
+        return const PopScope(canPop: false, child: SizedBox(height: 180));
+      }
       return PopScope(canPop: false, child: SizedBox(
         height: 300,
         child: Center(child: (kIsWeb || widget.protectedCheckoutFactory != null || _variantAccess!=null) && _receiptPrompt.isOffering
@@ -1442,6 +1473,7 @@ class _PaymentOptionsSheetState extends State<PaymentOptionsSheet> {
             child: Padding(padding: const EdgeInsets.all(20),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
+                  if (_f12Enabled && _splitDialogError != null) Text(_splitDialogError!, textAlign: TextAlign.center),
                   const Text('Escolha a forma de pagamento', textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),

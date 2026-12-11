@@ -1,3 +1,11 @@
+## Estado vigente F12-A — preparação seletiva — 11/12/2026
+
+PROD56 é a referência funcional homologada pelo proprietário na CONECT_FARMA em10/12. Esta composição isolada tem somente preparação local sobre c21091f, sem commit/push. Raiz Android PROD56; HML e referências anteriores separados por manifests em deploy/f12 e deploy/f11. Nunca promover indiscriminadamente overrides HML/Web. F12_A_ANDROID_FARMA_CANDIDATE=true continua nominal à CONECT_FARMA Android PROD, sem ampliar F10/F11.
+
+Exceção pontual de análise aprovada nesta preparação: analysis_options.yaml mantém flutter_lints e todas as regras, excluindo somente os sete diretórios de snapshots históricos/saída de diagnóstico enumerados no arquivo. lib/, test/ e ferramentas ativas permanecem analisados. SDK3.32.6/Dart3.8.1 e lock oficial00222ef... preservados; guards intactos. Auxiliar original do cupom e suas dependências recuperados por hashes, sem inventar fixtures.
+
+CURRENT_WORK.md registra homologação manual, testes técnicos separados e estado Git real. F12-B é a próxima etapa HML; F12-C espera B; caixa depois de toda a F12. Planejamentos não são autorização de implementação. Primeira venda em observação. Não executar commit/push/publicação sem aprovação específica da preparação. Preserve checkout original, índice, trabalhos independentes e tentativas protegidas.
+
 ## Estado vigente F11 — consolidação de 06/12/2026
 
 Branch de consolidação: feat/f11-consolidacao-prod-54. Não fazer merge automático em main/master. O checkout original feat/f11-etiquetagem, seu índice e quatro documentos staged são independentes e devem permanecer intactos.

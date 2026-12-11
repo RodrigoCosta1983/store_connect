@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'product_label_availability.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -12,6 +13,7 @@ bool productLabelsEnabledForStore(String storeId) {
       projectId: AppConfiguration.environment.projectId,
       storeId: storeId,
       web: kIsWeb,
+      android: !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
     );
   } catch (_) {
     return false;

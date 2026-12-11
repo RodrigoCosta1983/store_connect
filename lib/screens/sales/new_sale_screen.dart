@@ -1,3 +1,4 @@
+import 'package:store_connect/services/f12a_scope.dart';
 // ============================================================================
 // STORE CONNECT - NOVA VENDA / PDV / EXPERIÊNCIA OFFLINE
 // ============================================================================
@@ -62,11 +63,13 @@
 
 // lib/screens/sales/new_sale_screen.dart
 
+import 'package:store_connect/utils/sale_display.dart';
 import 'dart:async';
 import 'dart:convert';
 import '../../widgets/product_code_scan_button.dart';
 import '../../services/product_cod_service.dart';
 import '../../services/sale_product_search.dart';
+import '../../services/sale_catalog_build_projection.dart';
 import '../../services/sale_variant_search_reader.dart';
 import '../../services/android_checkout_cart.dart';
 import '../../widgets/variant_sale_widgets.dart';
@@ -160,6 +163,20 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
   SaleProductSearch? _saleSearch;
   Stream<QuerySnapshot>? _hmlProductSearchStream;
+  Stream<DocumentSnapshot>? _f12StoreStream;
+  Stream<QuerySnapshot>? _f12CategoryStream;
+  bool get _f12Enabled => f12AForStore(widget.storeId, projectId: FirebaseFirestore.instance.app.options.projectId);
+  Stream<DocumentSnapshot> _storeStream() {
+    Stream<DocumentSnapshot> open() => FirebaseFirestore.instance
+        .collection('stores').doc(widget.storeId).snapshots();
+    return _f12Enabled ? (_f12StoreStream ??= open()) : open();
+  }
+  Stream<QuerySnapshot> _categoryStream() {
+    Stream<QuerySnapshot> open() => FirebaseFirestore.instance
+        .collection('stores').doc(widget.storeId).collection('categories')
+        .orderBy('name').snapshots();
+    return _f12Enabled ? (_f12CategoryStream ??= open()) : open();
+  }
   StreamSubscription<User?>? _searchAuthSubscription;
 
   void _openHmlSearch() {
@@ -202,6 +219,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
       _saleSearch = null;
       _searchAuthSubscription?.cancel();
       _hmlProductSearchStream = null;
+      _f12StoreStream = null;
+      _f12CategoryStream = null;
       _searchQuery = '';
       _searchWasUsed = false;
       _searchController.clear();
@@ -736,10 +755,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
             DrawerHeader(
               decoration: const BoxDecoration(color: Colors.lightBlueAccent),
               child: StreamBuilder<DocumentSnapshot>(
-                stream: FirebaseFirestore.instance
-                    .collection('stores')
-                    .doc(widget.storeId)
-                    .snapshots(),
+                stream: _storeStream(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(
@@ -1189,12 +1205,25 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
                           final allProductDocs =
                               productSnapshot.data?.docs ?? [];
+                          // One projection per builder invocation, never across snapshots.
+                          final projection = _f12Enabled
+                              ? SaleCatalogBuildProjection<QueryDocumentSnapshot<Object?>>(
+                                  allProductDocs,
+                                  (doc) => doc.data() as Map<String, dynamic>,
+                                )
+                              : null;
+                          Map<String, dynamic> dataFor(
+                            QueryDocumentSnapshot<Object?> doc,
+                          ) => projection?.dataFor(doc) ??
+                              doc.data() as Map<String, dynamic>;
                           if (_searchWasUsed)
                             _saleSearch?.syncParents(
                               {
                                 for (final doc in allProductDocs)
                                   doc.id: Map<String, dynamic>.from(
-                                    doc.data() as Map,
+                                    projection == null
+                                        ? doc.data() as Map
+                                        : projection.dataFor(doc),
                                   ),
                               },
                               confirmed:
@@ -1207,7 +1236,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             );
 
                           final activeProductDocs =
-                              allProductDocs.where((doc) {
+                              projection?.activeSorted() ??
+                              (allProductDocs.where((doc) {
                                 final productData =
                                     doc.data() as Map<String, dynamic>;
 
@@ -1219,7 +1249,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                       '${(b.data() as Map)['name'] ?? ''}'
                                           .toLowerCase(),
                                     ),
-                              );
+                              ));
 
                           if (activeProductDocs.isEmpty) {
                             return const Center(
@@ -1238,9 +1268,12 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                           // PESQUISA + CATEGORIA
                           // ==========================================================================
 
+                          final searchLower = _searchQuery.toLowerCase();
+                          final codSearchEnabled = _f12Enabled
+                              ? saleCodSearchEnabledForStore(widget.storeId)
+                              : null;
                           final productDocs = activeProductDocs.where((doc) {
-                            final productData =
-                                doc.data() as Map<String, dynamic>;
+                            final productData = dataFor(doc);
 
                             // ------------------------------------------------------------------------
                             // 1. PESQUISA
@@ -1249,10 +1282,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             final productName = '${productData['name'] ?? ''}'
                                 .toLowerCase();
 
-                            final searchLower = _searchQuery.toLowerCase();
-
                             final matchesSearch =
-                                saleCodSearchEnabledForStore(widget.storeId)
+                                (codSearchEnabled ??
+                                    saleCodSearchEnabledForStore(widget.storeId))
                                 ? (_saleSearch?.matches(
                                         doc.id,
                                         productData,
@@ -1335,6 +1367,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                             );
                           }
 
+                          final childIndices = !_f12Enabled ? const <String, int>{} : {
+                            for (var index = 0; index < productDocs.length; index++)
+                              widget.storeId + '/' + productDocs[index].id: index,
+                          };
                           return GridView.builder(
                             padding: const EdgeInsets.all(10.0),
                             itemCount: productDocs.length,
@@ -1345,12 +1381,16 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                   crossAxisSpacing: 10,
                                   mainAxisSpacing: 10,
                                 ),
+                            findChildIndexCallback: !_f12Enabled ? null : (key) {
+                              if (key is! ValueKey<String>) return null;
+                              return childIndices[key.value];
+                            },
                             itemBuilder: (ctx, i) {
-                              final productData =
-                                  productDocs[i].data() as Map<String, dynamic>;
+                              final productData = dataFor(productDocs[i]);
                               if (productData['productKind'] ==
                                   'variantParent') {
                                 return VariantParentSaleCard(
+                                  key: _f12Enabled ? ValueKey('${widget.storeId}/${productDocs[i].id}') : null,
                                   storeId: widget.storeId,
                                   productId: productDocs[i].id,
                                   searchLabels:
@@ -1380,7 +1420,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                       ScaffoldMessenger.of(
                                         this.context,
                                       ).showSnackBar(
-                                        SnackBar(content: Text('$e')),
+                                        SnackBar(content: Text((f12AForStore(widget.storeId) ? saleDisplayError(e, fallback: 'Não foi possível adicionar o produto. Confira o carrinho.') : '$e'))),
                                       );
                                     }
                                   },
@@ -1414,6 +1454,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                   : theme.textTheme.bodyMedium?.color;
 
                               return Card(
+                                key: _f12Enabled ? ValueKey('${widget.storeId}/${product.id}') : null,
                                 elevation: 4,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(15),
@@ -1533,7 +1574,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                             label: Text(
                                               isOutOfStock
                                                   ? 'Sem Estoque'
-                                                  : 'R\$ ${product.price.toStringAsFixed(2)}',
+                                                  : (f12AForStore(widget.storeId) ? saleDisplayMoney(product.price) : 'R\$ ${product.price.toStringAsFixed(2)}'),
                                             ),
                                             style: ElevatedButton.styleFrom(
                                               padding:
@@ -1560,7 +1601,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                                         context,
                                                       ).showSnackBar(
                                                         SnackBar(
-                                                          content: Text('$e'),
+                                                          content: Text((f12AForStore(widget.storeId) ? saleDisplayError(e, fallback: 'Não foi possível adicionar o produto. Confira o carrinho.') : '$e')),
                                                         ),
                                                       );
                                                     }
@@ -1623,12 +1664,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     final isDarkMode = theme.brightness == Brightness.dark;
 
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('stores')
-          .doc(widget.storeId)
-          .collection('categories')
-          .orderBy('name')
-          .snapshots(),
+      stream: _categoryStream(),
       builder: (context, snapshot) {
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
           return const SizedBox.shrink();

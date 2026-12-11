@@ -1,0 +1,71 @@
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_connect/services/variant_registration_error_message.dart';
+
+void main() {
+  test('maps admission reason from details without exposing stack or raw data', () {
+    final error = FirebaseFunctionsException(code: 'failed-precondition',
+      message: 'raw server details', details: {'reason': 'variant-sales-not-admitted', 'private': 'secret'},
+      stackTrace: StackTrace.fromString('variant_product_registration.dart:79'));
+    expect(variantRegistrationErrorMessage(error),
+      'Esta loja ainda não está habilitada para cadastrar produtos com variantes neste ambiente.');
+  });
+  test('maps the existing backend message without details', () {
+    expect(variantRegistrationErrorMessage(FirebaseFunctionsException(
+      code: 'failed-precondition', message: 'variant-sales-not-admitted')),
+      contains('ainda não está habilitada'));
+  });
+  test('uncertain operation takes precedence over admission refusal', () {
+    final error = FirebaseFunctionsException(code: 'failed-precondition', message: 'variant-sales-not-admitted');
+    expect(variantRegistrationErrorMessage(error, pendingStatus: 'unknown'),
+      'O resultado do cadastro ainda não foi confirmado. Consulte a operação original, sem reenviar.');
+  });
+  test('rejected and prepared operations remain distinct', () {
+    final error = Exception('private');
+    expect(variantRegistrationErrorMessage(error, pendingStatus: 'rejected'), contains('foi recusado'));
+    expect(variantRegistrationErrorMessage(error, pendingStatus: 'prepared'), contains('cadastro pendente'));
+  });
+  test('changed context remains specific even when an operation is pending', () {
+    expect(variantRegistrationErrorMessage(
+      StateError('Operador ou loja alterado. Intenção preservada na origem.'), pendingStatus: 'unknown'),
+      'A loja ou a sessão mudou. Confira o cadastro na sessão original, sem reenviar.');
+  });
+  test('protected result and persistence failures remain specific', () {
+    expect(variantRegistrationErrorMessage(StateError('Comprovante inválido. Recuperação necessária.')),
+      contains('ainda não foi confirmado'));
+    expect(variantRegistrationErrorMessage(StateError('Não foi possível persistir a intenção. Nenhum envio iniciado.')),
+      contains('Nenhum envio foi iniciado'));
+  });
+  test('auth and authorization are not described as admission or connectivity', () {
+    expect(variantRegistrationErrorMessage(FirebaseFunctionsException(code: 'unauthenticated', message: 'private')), contains('Entre novamente'));
+    expect(variantRegistrationErrorMessage(FirebaseFunctionsException(code: 'permission-denied', message: 'private')), contains('não tem permissão'));
+  });
+  test('network failures do not claim rejection or suggest a resend', () {
+    for (final code in ['unavailable', 'deadline-exceeded']) {
+      expect(variantRegistrationErrorMessage(FirebaseFunctionsException(code: code, message: 'private')),
+        'Não foi possível confirmar o cadastro com o servidor. Confira o estado da operação antes de continuar, sem reenviar.');
+    }
+  });
+  test('other commercial refusals and collisions remain visible', () {
+    expect(variantRegistrationErrorMessage(FirebaseFunctionsException(code: 'failed-precondition', message: 'private')),
+      contains('não foi autorizado'));
+    expect(variantRegistrationErrorMessage(FirebaseFunctionsException(code: 'already-exists', message: 'private')), contains('em conflito'));
+  });
+  test('only reviewed field messages are exposed', () {
+    expect(variantRegistrationErrorMessage(const FormatException('O COD deve ter no máximo 40 caracteres.')),
+      'O COD deve ter no máximo 40 caracteres.');
+    expect(variantRegistrationErrorMessage(const FormatException('secret raw data')),
+      'Não foi possível confirmar o cadastro. Confira o estado da operação antes de continuar.');
+  });
+  test('unknown exceptions cannot expose internal paths or imply success', () {
+    for (final error in [Exception('/private/path'), StateError('stack secret'),
+      FirebaseFunctionsException(code: 'internal', message: 'stack secret')]) {
+      expect(variantRegistrationErrorMessage(error),
+        'Não foi possível confirmar o cadastro. Confira o estado da operação antes de continuar.');
+    }
+  });
+  test('local pending and incomplete reads stay actionable without resending', () {
+    expect(variantRegistrationErrorMessage(StateError('Outra tentativa está usando este cadastro.')), contains('cadastro pendente'));
+    expect(variantRegistrationErrorMessage(StateError('Listagem incompleta.')), contains('Atualize a leitura'));
+  });
+}

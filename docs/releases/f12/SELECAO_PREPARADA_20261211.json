@@ -1,0 +1,298 @@
+{
+  "status": "PREPARED_NOT_STAGED_NOT_COMMITTED_NOT_PUSHED",
+  "baseCommit": "c21091f52e58179c7cc2125e924a739d6c3c48b1",
+  "currentBranch": "feat/f11-consolidacao-prod-54",
+  "proposedBranchAfterExplicitApproval": "feat/f12-a-consolidacao-prod-56",
+  "selectedPaths": [
+    ".gitattributes",
+    "AGENTS.md",
+    "analysis_options.yaml",
+    "android/.gitignore",
+    "android/app/src/hml/AndroidManifest.xml",
+    "android/app/src/hml/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt",
+    "android/app/src/prod/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt",
+    "android/build.gradle.kts",
+    "android/gradle/wrapper/gradle-wrapper.jar",
+    "android/gradlew",
+    "android/gradlew.bat",
+    "deploy/f11/hml/android/overrides/android/build.gradle.kts.source",
+    "deploy/f11/hml/android/overrides/lib/services/offline_sale_queue_sync.dart.source",
+    "deploy/f11/hml/android/overrides/lib/services/variant_catalog_summary.dart.source",
+    "deploy/f11/hml/android/overrides/lib/widgets/native_sale_completion.dart.source",
+    "deploy/f11/hml/android/overrides/lib/widgets/post_sale_receipt_prompt.dart.source",
+    "deploy/f11/hml/android/overrides/lib/widgets/split_payment_dialog.dart.source",
+    "deploy/f11/hml/android/source-manifest.json",
+    "deploy/f11/hml/web/overrides/lib/services/offline_sale_queue_sync.dart.source",
+    "deploy/f11/hml/web/overrides/lib/services/variant_catalog_summary.dart.source",
+    "deploy/f11/hml/web/overrides/lib/widgets/native_sale_completion.dart.source",
+    "deploy/f11/hml/web/overrides/lib/widgets/post_sale_receipt_prompt.dart.source",
+    "deploy/f11/hml/web/overrides/lib/widgets/split_payment_dialog.dart.source",
+    "deploy/f11/hml/web/source-manifest.json",
+    "deploy/f11/prod/android/overrides/android/app/src/prod/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt.source",
+    "deploy/f11/prod/android/overrides/lib/screens/cart/cart_screen.dart.source",
+    "deploy/f11/prod/android/overrides/lib/screens/management/manage_products_screen.dart.source",
+    "deploy/f11/prod/android/overrides/lib/screens/sales/new_sale_screen.dart.source",
+    "deploy/f11/prod/android/overrides/lib/services/offline_sale_queue_sync.dart.source",
+    "deploy/f11/prod/android/overrides/lib/services/product_label_access.dart.source",
+    "deploy/f11/prod/android/overrides/lib/services/product_label_availability.dart.source",
+    "deploy/f11/prod/android/overrides/lib/services/variant_catalog_summary.dart.source",
+    "deploy/f11/prod/android/overrides/lib/widgets/cart_item_widget.dart.source",
+    "deploy/f11/prod/android/overrides/lib/widgets/native_sale_completion.dart.source",
+    "deploy/f11/prod/android/overrides/lib/widgets/payment_options_sheet.dart.source",
+    "deploy/f11/prod/android/overrides/lib/widgets/post_sale_receipt_prompt.dart.source",
+    "deploy/f11/prod/android/overrides/lib/widgets/split_payment_dialog.dart.source",
+    "deploy/f11/prod/android/overrides/lib/widgets/variant_product_management_dialog.dart.source",
+    "deploy/f11/prod/android/overrides/lib/widgets/variant_sale_widgets.dart.source",
+    "deploy/f11/prod/android/overrides/pubspec.yaml.source",
+    "deploy/f11/prod/android/source-manifest.json",
+    "deploy/f11/prod/web/overrides/lib/screens/sales/new_sale_screen.dart.source",
+    "deploy/f11/prod/web/overrides/lib/services/offline_sale_queue_sync.dart.source",
+    "deploy/f11/prod/web/overrides/lib/services/product_label_access.dart.source",
+    "deploy/f11/prod/web/overrides/lib/services/product_label_availability.dart.source",
+    "deploy/f11/prod/web/overrides/lib/widgets/native_sale_completion.dart.source",
+    "deploy/f11/prod/web/overrides/lib/widgets/post_sale_receipt_prompt.dart.source",
+    "deploy/f11/prod/web/overrides/lib/widgets/split_payment_dialog.dart.source",
+    "deploy/f11/prod/web/source-manifest.json",
+    "deploy/f12/CUPOM_HELPER_PROVENANCE.json",
+    "deploy/f12/RECOVERY.md",
+    "deploy/f12/hml/android/overrides/analysis_options.yaml.source",
+    "deploy/f12/hml/android/overrides/lib/screens/cart/cart_screen.dart.source",
+    "deploy/f12/hml/android/overrides/lib/screens/management/manage_products_screen.dart.source",
+    "deploy/f12/hml/android/overrides/lib/screens/sales/new_sale_screen.dart.source",
+    "deploy/f12/hml/android/overrides/lib/services/offline_sale_queue_sync.dart.source",
+    "deploy/f12/hml/android/overrides/lib/services/variant_catalog_summary.dart.source",
+    "deploy/f12/hml/android/overrides/lib/widgets/cart_item_widget.dart.source",
+    "deploy/f12/hml/android/overrides/lib/widgets/payment_options_sheet.dart.source",
+    "deploy/f12/hml/android/overrides/lib/widgets/post_sale_receipt_prompt.dart.source",
+    "deploy/f12/hml/android/overrides/lib/widgets/split_payment_dialog.dart.source",
+    "deploy/f12/hml/android/overrides/lib/widgets/variant_sale_widgets.dart.source",
+    "deploy/f12/hml/android/source-manifest.json",
+    "deploy/f12/prod55/android/overrides/lib/screens/cart/cart_screen.dart.source",
+    "deploy/f12/prod55/android/overrides/lib/screens/management/manage_products_screen.dart.source",
+    "deploy/f12/prod55/android/overrides/lib/screens/sales/new_sale_screen.dart.source",
+    "deploy/f12/prod55/android/overrides/lib/services/offline_sale_queue_sync.dart.source",
+    "deploy/f12/prod55/android/overrides/lib/services/variant_catalog_summary.dart.source",
+    "deploy/f12/prod55/android/overrides/lib/widgets/cart_item_widget.dart.source",
+    "deploy/f12/prod55/android/overrides/lib/widgets/native_sale_completion.dart.source",
+    "deploy/f12/prod55/android/overrides/lib/widgets/payment_options_sheet.dart.source",
+    "deploy/f12/prod55/android/overrides/lib/widgets/post_sale_receipt_prompt.dart.source",
+    "deploy/f12/prod55/android/overrides/lib/widgets/split_payment_dialog.dart.source",
+    "deploy/f12/prod55/android/overrides/lib/widgets/variant_sale_widgets.dart.source",
+    "deploy/f12/prod55/android/source-manifest.json",
+    "deploy/f12/prod56/android/overrides/analysis_options.yaml.source",
+    "deploy/f12/prod56/android/source-manifest.json",
+    "deploy/f12/reference-index.json",
+    "deploy/f12/tests/hml/f12_grid_reuse_test.dart.source",
+    "deploy/f12/tests/hml/f12_native_completion_test.dart.source",
+    "deploy/f12/tests/hml/f12_payment_path_test.dart.source",
+    "deploy/f12/tests/hml/f12_receipt_overlap_test.dart.source",
+    "deploy/f12/tests/hml/f12_refresh_performance_test.dart.source",
+    "deploy/f12/tests/hml/f12a2_panel_opening_test.dart.source",
+    "deploy/f12/tests/hml/f12a2_panel_presentation_test.dart.source",
+    "deploy/f12/tests/hml/f12a2_split_guards_test.dart.source",
+    "deploy/f12/tests/hml/f12a2_split_payment_test.dart.source",
+    "deploy/f12/tests/hml/f12a3_catalog_projection_test.dart.source",
+    "deploy/f12/tests/hml/f12a3_variant_summary_test.dart.source",
+    "deploy/f12/tests/hml/f12a4_sale_display_test.dart.source",
+    "deploy/f12/tests/hml/f12a4_variant_registration_message_test.dart.source",
+    "docs/codex/CURRENT_WORK.md",
+    "docs/f12/F12_A1_FINALIZACAO_VENDA.md",
+    "docs/f12/F12_A2_PAGAMENTO_DIVIDIDO_E_PAINEL.md",
+    "docs/f12/F12_A3_DESEMPENHO_PRODUTOS_VARIANTES.md",
+    "docs/f12/F12_A4_INTERFACE_FORMATACAO_MONETARIA.md",
+    "docs/f12/F12_A_ANDROID_PROD56_COMPILACAO_20261209.md",
+    "docs/f12/F12_A_CONSOLIDACAO_20261211.md",
+    "docs/planejamento/CADASTRO_INTELIGENTE_PRODUTOS_CODIGO_BARRAS.md",
+    "docs/planejamento/GESTAO_E_FECHAMENTO_DE_CAIXA_V1_1.md",
+    "docs/planejamento/OBSERVABILIDADE_E_MONITORAMENTO_PROATIVO.md",
+    "docs/releases/f12/PROD56_EVIDENCIAS_EXISTENTES.json",
+    "docs/releases/f12/SELECAO_PREPARADA_20261211.json",
+    "lib/screens/cart/cart_screen.dart",
+    "lib/screens/management/manage_products_screen.dart",
+    "lib/screens/sales/new_sale_screen.dart",
+    "lib/services/f12a_scope.dart",
+    "lib/services/offline_sale_queue_sync.dart",
+    "lib/services/product_label_access.dart",
+    "lib/services/product_label_availability.dart",
+    "lib/services/product_label_document.dart",
+    "lib/services/sale_catalog_build_projection.dart",
+    "lib/services/variant_catalog_summary.dart",
+    "lib/services/variant_registration_error_message.dart",
+    "lib/utils/sale_display.dart",
+    "lib/widgets/cart_item_widget.dart",
+    "lib/widgets/native_sale_completion.dart",
+    "lib/widgets/payment_options_sheet.dart",
+    "lib/widgets/post_sale_receipt_prompt.dart",
+    "lib/widgets/product_label_dialog.dart",
+    "lib/widgets/split_payment_dialog.dart",
+    "lib/widgets/variant_product_management_dialog.dart",
+    "lib/widgets/variant_sale_widgets.dart",
+    "pubspec.yaml",
+    "scripts/f12/verify_sources.py",
+    "test/f11_scanner_six_formats_test.dart",
+    "test/fixtures/sales_characterization_fixtures.dart",
+    "test/prod_controlled_scope_test.dart",
+    "test/prod_f12a2_split_guards_test.dart",
+    "test/prod_f12a2_split_payment_test.dart",
+    "test/prod_grid_reuse_test.dart",
+    "test/support/sales_characterization_firestore.dart",
+    "tool/validar_cupom_canonico.dart"
+  ],
+  "analysis": {
+    "errors": 0,
+    "warnings": 16,
+    "infos": 253
+  },
+  "receiptTests": {
+    "passed": 6,
+    "failed": 0,
+    "assertionsChanged": false,
+    "realPrinter": false
+  },
+  "activeSourceChanges": [
+    {
+      "path": "lib/screens/cart/cart_screen.dart",
+      "before": "cdff08671d4700fe250e7c7a9c557d75ac1cce1f183a60d779bdef5148437abb",
+      "after": "cae360a47d639d7f61613bc8409c8d03a28ce49beee6335bc8eac05f26342d17"
+    },
+    {
+      "path": "lib/screens/management/manage_products_screen.dart",
+      "before": "992922f2f3ccbf698cd84ed6b97258b245b614f50ad005d8b32bc5a89573b398",
+      "after": "e5f61936034919fe2b596f05598b2c64d4955ec3b2adf2be39a456ae5acb8b90"
+    },
+    {
+      "path": "lib/screens/sales/new_sale_screen.dart",
+      "before": "ed981c5148e5cdb6f36ab61a499b3a133c8ff7e6c690e868c0cb036119d54998",
+      "after": "7703ae02c929aaacffa85cc2b2c9355debfc894d8e2be25bac0743c1b864b5f8"
+    },
+    {
+      "path": "lib/services/f12a_scope.dart",
+      "before": null,
+      "after": "55be2637fb78fce0dee9e068a7c0c2699845cd39fa966518141c4c540adc90e3"
+    },
+    {
+      "path": "lib/services/offline_sale_queue_sync.dart",
+      "before": "00436524803a0ec8abc5fa48a11c0f6346cf13200fa562ef1d64f06341468555",
+      "after": "28bab664abc58869dc6687bddd523dc45146fd937c1294670b9ff36facc71817"
+    },
+    {
+      "path": "lib/services/product_label_access.dart",
+      "before": "4b00f6aaabdced9a5523775d81a5f8c6faf6d5c6e131f705fe880e93ceb20458",
+      "after": "0948467602e0a47e017c4a6f27c76f6f0e929aee79b80fc8d64e9d622a0faa9e"
+    },
+    {
+      "path": "lib/services/product_label_availability.dart",
+      "before": "beabc5b15cb496c149effca1abdedf222caa5cc58b6c6f64052b84613bbc71c4",
+      "after": "a42177708ca2733e231adaf06d855d7a48ce42572f930984583108cba1b32bdb"
+    },
+    {
+      "path": "lib/services/product_label_document.dart",
+      "before": null,
+      "after": "0e9238244e984cbe359a3caaa8f5f5ea27cde8341f0d0782682381a6ad6cc72a"
+    },
+    {
+      "path": "lib/services/sale_catalog_build_projection.dart",
+      "before": null,
+      "after": "f512a6bb80f70d0c3d6e185dadda83da394bcd6d93116cc603d09eecee53ace0"
+    },
+    {
+      "path": "lib/services/variant_catalog_summary.dart",
+      "before": "a39c0878ed8a8b6d0b9d07680a435c52c84f1f8156c54a7fb74f4b0b9bd2edba",
+      "after": "f99d588796361ac3059384cccd75df7995ecf0d506b92ab5deb0b3cc594c1d60"
+    },
+    {
+      "path": "lib/services/variant_registration_error_message.dart",
+      "before": null,
+      "after": "2352a4d36a03da6d9b7a7252fb7e7b2ac4b545c1dce154021b73799b4ebe33f5"
+    },
+    {
+      "path": "lib/utils/sale_display.dart",
+      "before": null,
+      "after": "e77da22015aef13ceadfb98765bd2fda09213e40deb9e00b3222bffb0f9e1b92"
+    },
+    {
+      "path": "lib/widgets/cart_item_widget.dart",
+      "before": "c3a2edbf74de1bc1f82e4578a19850ce65dcf653408ac04a2e3fa4fe95c1e680",
+      "after": "bdd24fc3fff6467570e90e83e686dbfe418df06693fe8d1d6f94b43bbc6eb753"
+    },
+    {
+      "path": "lib/widgets/native_sale_completion.dart",
+      "before": "60485d9f741922ddb5269f605980b7e98e6bf1571e6dbcac49e6a02693803084",
+      "after": "9b7b209bcf0550ae80e733a74161b395a683d4b70c31238db69eadf657e87fc0"
+    },
+    {
+      "path": "lib/widgets/payment_options_sheet.dart",
+      "before": "7f5e299b0757c8b8788933ef4ec866b83c8927ee9db3e36c71be5c2ba2273679",
+      "after": "cbf5238b98854d1d020f6451a2063c3b368cf0b5b4e27d4b6ea7ab64785cddb9"
+    },
+    {
+      "path": "lib/widgets/post_sale_receipt_prompt.dart",
+      "before": "b124bfb733f25fb2d05254c7f91b8b4aa2fa9cee5b4d08a3308c369fe4b70b43",
+      "after": "a99850b3acb056485f1970f267ce535477641518bee688c2fd3770c85cf050f7"
+    },
+    {
+      "path": "lib/widgets/product_label_dialog.dart",
+      "before": null,
+      "after": "e1cbeb5beaeead0d486fe178befa9449b6116010f71b98639522602cb9823852"
+    },
+    {
+      "path": "lib/widgets/split_payment_dialog.dart",
+      "before": "2a661b9f2b78ae5243acd72f356f0a6fe53cb425b1be39e423c343d5bb89af6d",
+      "after": "5c404802c9f602cff2a6ca89104a4e4267d7277d33725ccc32b7db34399d08f5"
+    },
+    {
+      "path": "lib/widgets/variant_product_management_dialog.dart",
+      "before": "2f32887fe9856671f0cac055384da727b37f41c14cb4aec521161eb996fa8b08",
+      "after": "029651b1a45940451c47d67b2f43a6710566aed18171282ae94d0da0d3ae4026"
+    },
+    {
+      "path": "lib/widgets/variant_sale_widgets.dart",
+      "before": "9feaaa2d1b8cc837faec5b6e49a3f5a76597adcbdd306ec55aa9dd393bcddd51",
+      "after": "9084aff5356e75e657357f7673c15f5dc131d3848a475a748ca1552277d93e52"
+    },
+    {
+      "path": "android/app/src/hml/AndroidManifest.xml",
+      "before": null,
+      "after": "7c16f295ea4ef6ae90d4f2e497cf3a9079e5cc408d9eb66c66fd9aed8af56711"
+    },
+    {
+      "path": "android/app/src/hml/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt",
+      "before": null,
+      "after": "9579eb8ffdfdbff6c777761b7cc7d38e517bc202a4348cb986cebfd24b2de444"
+    },
+    {
+      "path": "android/app/src/prod/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt",
+      "before": "afab5d27923d62e448012a2318f190f79275b30539304e16dff49fde4c3d2da3",
+      "after": "9579eb8ffdfdbff6c777761b7cc7d38e517bc202a4348cb986cebfd24b2de444"
+    },
+    {
+      "path": "android/build.gradle.kts",
+      "before": "5ef49c8e4a3966b474c82207c2151484dbc0db84ae6b110401879d398ac1e4f6",
+      "after": "e704c38144ab59a5b51375447918d81d386d9ff49afd6c648b233bca8d759ed2"
+    },
+    {
+      "path": "android/gradle/wrapper/gradle-wrapper.jar",
+      "before": null,
+      "after": "16caeaf66d57a0d1d2087fef6a97efa62de8da69afa5b908f40db35afc4342da"
+    },
+    {
+      "path": "android/gradlew",
+      "before": null,
+      "after": "ec56c02543666d92d9ac5ae7fcc48f88ce4de0deb8b7f9b39928ca46f68c1b2b"
+    },
+    {
+      "path": "android/gradlew.bat",
+      "before": null,
+      "after": "c13c6e91b9a517783976de213d46398c661ea9e17651376d7301e839eaedcc62"
+    },
+    {
+      "path": "pubspec.yaml",
+      "before": "62d693aed242fff29ff0edc61add5fba1c9d5f7110affa98ebdcaee65c5116db",
+      "after": "d8c44cdeacdf1118657e6bb715932f31c8d867f816a2ce149dadf96a4943ac6b"
+    }
+  ],
+  "previousF11ReferencesPreserved": true,
+  "originalCheckoutUntouched": true,
+  "remoteChanges": 0,
+  "builds": 0
+}

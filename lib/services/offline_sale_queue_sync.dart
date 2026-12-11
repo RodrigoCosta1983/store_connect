@@ -1,3 +1,4 @@
+import 'package:store_connect/services/f12a_scope.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -52,10 +53,24 @@ class OfflineSalesSyncService {
           .call({'storeId': scope['storeId'], 'vendaId': command['saleId']});
       }),
       _refresh = refresh ?? ((command) async {
-        for (final item in command['items'] as List) {
-          await (firestore ?? FirebaseFirestore.instance).collection('stores')
-            .doc(command['scope']['storeId'] as String).collection('products')
-            .doc(item['productId'] as String).get(const GetOptions(source: Source.server));
+        final db = firestore ?? FirebaseFirestore.instance;
+        if (f12AForStore(command['scope']['storeId'] as String?, projectId: db.app.options.projectId)) {
+          // Read-only refresh remains awaited before durable completion. Four
+          // bounded reads replace a serial RTT per item.
+          final ids = (command['items'] as List)
+              .map((item) => item['productId'] as String).toList();
+          for (var start = 0; start < ids.length; start += 4) {
+            await Future.wait(ids.skip(start).take(4).map((id) => db
+                .collection('stores').doc(command['scope']['storeId'] as String)
+                .collection('products').doc(id)
+                .get(const GetOptions(source: Source.server))));
+          }
+        } else {
+          for (final item in command['items'] as List) {
+            await db.collection('stores')
+              .doc(command['scope']['storeId'] as String).collection('products')
+              .doc(item['productId'] as String).get(const GetOptions(source: Source.server));
+          }
         }
       });
 

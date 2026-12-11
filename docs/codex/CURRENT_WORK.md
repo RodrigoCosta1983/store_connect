@@ -1,3 +1,17 @@
+## F12-A homologada na CONECT_FARMA — preparação de consolidação — 11/12/2026
+
+Homologação manual informada pelo proprietário em 10/12/2026, Android PROD1.0.12(56), CONECT_FARMA: abertura/utilização do aplicativo, finalização de vendas, pagamento dividido, venda com variantes, oferta de cupom e retorno automático à Nova Venda, com baixa correta do estoque. Não declarar homologação da AMINAH, impressão física ou testes adicionais não comprovados.
+
+Consolidação apenas PREPARADA localmente neste checkout isolado existente, branch feat/f11-consolidacao-prod-54, HEAD c21091f52e58179c7cc2125e924a739d6c3c48b1. Nenhum commit, stage ou push F12-A. Esse commit é a referência F11 anterior; a intermediária PROD55 ainda tinha dez diferenças de fontes/configuração, agora incluídas seletivamente como pré-requisito. O checkout original e seus cinco caminhos staged permanecem protegidos.
+
+A raiz preserva os fontes Android PROD56 efetivamente compilados, com F12-A somente para CONECT_FARMA Android PROD e os dois defines autorizados. AAB oficial SHA256 67995af630d46b096c61adb43402437dc313b210a46839413aab661718c3704d, fora do Git. pubspec.yaml mantém o input histórico1.0.11+55; o build oficial usou explicitamente --build-name=1.0.12 --build-number=56. Reproduzir por deploy/f12/prod56/android/source-manifest.json. HML permanece separado em deploy/f12/hml/android/source-manifest.json; referências F11 históricas preservadas.
+
+Validação desta preparação: Flutter3.32.6 analyze --no-pub, 0 erros, 16 warnings e 253 infos; exit1 pelos avisos mantidos. Seis testes de cupom aprovados após recuperar o auxiliar original e suas duas dependências históricas exatas. Nenhuma asserção alterada. As76 aprovações F12-A e24 testes da candidata controlada são evidências anteriores, não nova execução nem soma de casos únicos.
+
+Próxima etapa: F12-B — cadastro assistido por código de barras, a desenvolver em HML mediante autorização própria. F12-C aguarda conclusão da F12-B. Gestão e fechamento de caixa programados para depois da F12 completa; numeração sugerida no documento ainda provisória. Observabilidade permanece planejada, sem implementação.
+
+A primeira venda continua com latência em observação; não investigar aquecimento, minInstances ou infraestrutura. Nenhuma alteração remota, build APK/AAB, dispositivo, sincronização, recuperação, commit ou push. Preparação aguarda aprovação da seleção e do procedimento Git definitivo.
+
 # Estado vigente F11 — 06/12/2026
 
 Consolidação isolada: feat/f11-consolidacao-prod-54, base ade2c94ea0bb59514a494ecda118b9f296b962ec. Fonte/artefato publicado não é a mesma coisa que homologação comercial.

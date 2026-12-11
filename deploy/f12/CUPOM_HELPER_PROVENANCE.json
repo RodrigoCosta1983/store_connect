@@ -1,0 +1,23 @@
+{
+  "sourceRelativeToKnownRelease": "prod-consolidated-release-20261130/final-candidate/app/tool/validar_cupom_canonico.dart",
+  "matchingReviewCopy": "local-validation-sdk-pinned-review-20261130_140313_151/app/tool/validar_cupom_canonico.dart",
+  "sha256": "ab96bfb4be8bd9274784f45ee6f9bc3d8dfe60fa5e84050bd3be41aee205b094",
+  "bytes": 5958,
+  "restoredPath": "tool/validar_cupom_canonico.dart",
+  "existingTestUnmodified": true,
+  "syntheticDataOnly": true,
+  "transitiveSupport": [
+    {
+      "path": "test/support/sales_characterization_firestore.dart",
+      "sha256": "79b5a84641b4274f98d73fa365c6b44dafcdca79083cf342b8a59c2047760e78",
+      "source": "same original receipt release; identical to original checkout",
+      "newFixture": false
+    },
+    {
+      "path": "test/fixtures/sales_characterization_fixtures.dart",
+      "sha256": "705a420072985c308a2f9c34d5fb5eab187697558c15055b8fd48858bae70b4d",
+      "source": "same original receipt release; identical to original checkout",
+      "newFixture": false
+    }
+  ]
+}

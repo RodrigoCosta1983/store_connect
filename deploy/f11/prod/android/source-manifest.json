@@ -280,7 +280,7 @@
       "sha256": "b01c6b3417197ed808dd25832ac8678ecb4af807d85c79045fb095bf6f30917f"
     },
     "lib/screens/cart/cart_screen.dart": {
-      "source": "lib/screens/cart/cart_screen.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/screens/cart/cart_screen.dart.source",
       "sha256": "cdff08671d4700fe250e7c7a9c557d75ac1cce1f183a60d779bdef5148437abb"
     },
     "lib/screens/dashboard_screen.dart": {
@@ -344,7 +344,7 @@
       "sha256": "a3dbbd208021ab556176b1e807debe506e9d8556cdac42473c6b43629937caee"
     },
     "lib/screens/management/manage_products_screen.dart": {
-      "source": "lib/screens/management/manage_products_screen.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/screens/management/manage_products_screen.dart.source",
       "sha256": "992922f2f3ccbf698cd84ed6b97258b245b614f50ad005d8b32bc5a89573b398"
     },
     "lib/screens/management/product_import_confirmation_screen.dart": {
@@ -420,7 +420,7 @@
       "sha256": "f261221a67d666e791382ef838ea224bf7d858ab8a7ae7a47b7b6a39edee434a"
     },
     "lib/screens/sales/new_sale_screen.dart": {
-      "source": "lib/screens/sales/new_sale_screen.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/screens/sales/new_sale_screen.dart.source",
       "sha256": "ed981c5148e5cdb6f36ab61a499b3a133c8ff7e6c690e868c0cb036119d54998"
     },
     "lib/screens/sales/sales_history_screen.dart": {
@@ -536,7 +536,7 @@
       "sha256": "747197b83d427275dc7f1fd72a3a8391e57fdb70be4ea5ed7e59d03c919e253c"
     },
     "lib/services/offline_sale_queue_sync.dart": {
-      "source": "lib/services/offline_sale_queue_sync.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/services/offline_sale_queue_sync.dart.source",
       "sha256": "00436524803a0ec8abc5fa48a11c0f6346cf13200fa562ef1d64f06341468555"
     },
     "lib/services/pdf_receipt_service.dart": {
@@ -572,11 +572,11 @@
       "sha256": "c3464022860518303868a8e8251ff0f0b57fb523aa1baea8c0a3418399d6a514"
     },
     "lib/services/product_label_access.dart": {
-      "source": "lib/services/product_label_access.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/services/product_label_access.dart.source",
       "sha256": "4b00f6aaabdced9a5523775d81a5f8c6faf6d5c6e131f705fe880e93ceb20458"
     },
     "lib/services/product_label_availability.dart": {
-      "source": "lib/services/product_label_availability.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/services/product_label_availability.dart.source",
       "sha256": "beabc5b15cb496c149effca1abdedf222caa5cc58b6c6f64052b84613bbc71c4"
     },
     "lib/services/product_label_data.dart": {
@@ -668,7 +668,7 @@
       "sha256": "c141a554eff76f56df6826c454904d109baa3b406820a9a7610336dc831f11e1"
     },
     "lib/services/variant_catalog_summary.dart": {
-      "source": "lib/services/variant_catalog_summary.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/services/variant_catalog_summary.dart.source",
       "sha256": "a39c0878ed8a8b6d0b9d07680a435c52c84f1f8156c54a7fb74f4b0b9bd2edba"
     },
     "lib/services/variant_intent_ledger.dart": {
@@ -736,7 +736,7 @@
       "sha256": "f1f56c40a1639e8a877d60e1cf3c5942b1f73b11e2a3506264dafbc26bc66b0d"
     },
     "lib/widgets/cart_item_widget.dart": {
-      "source": "lib/widgets/cart_item_widget.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/widgets/cart_item_widget.dart.source",
       "sha256": "c3a2edbf74de1bc1f82e4578a19850ce65dcf653408ac04a2e3fa4fe95c1e680"
     },
     "lib/widgets/category_management_groups.dart": {
@@ -772,7 +772,7 @@
       "sha256": "699888633fba172e7060a51f801e9e072633b220fe51d27d5fec133da8ab047e"
     },
     "lib/widgets/native_sale_completion.dart": {
-      "source": "lib/widgets/native_sale_completion.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/widgets/native_sale_completion.dart.source",
       "sha256": "60485d9f741922ddb5269f605980b7e98e6bf1571e6dbcac49e6a02693803084"
     },
     "lib/widgets/order_item_widget.dart": {
@@ -780,11 +780,11 @@
       "sha256": "5b677f1e7fd902151db7ed5f2b4925da5c4a82354cde47ebe98e6506c91f4a25"
     },
     "lib/widgets/payment_options_sheet.dart": {
-      "source": "lib/widgets/payment_options_sheet.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/widgets/payment_options_sheet.dart.source",
       "sha256": "7f5e299b0757c8b8788933ef4ec866b83c8927ee9db3e36c71be5c2ba2273679"
     },
     "lib/widgets/post_sale_receipt_prompt.dart": {
-      "source": "lib/widgets/post_sale_receipt_prompt.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/widgets/post_sale_receipt_prompt.dart.source",
       "sha256": "b124bfb733f25fb2d05254c7f91b8b4aa2fa9cee5b4d08a3308c369fe4b70b43"
     },
     "lib/widgets/product_cadastral_edit_dialog.dart": {
@@ -816,7 +816,7 @@
       "sha256": "e15c93ec159ee4d0cd07816a08eee8f7896980b22968ca478e1ceaf80a01d6dc"
     },
     "lib/widgets/split_payment_dialog.dart": {
-      "source": "lib/widgets/split_payment_dialog.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/widgets/split_payment_dialog.dart.source",
       "sha256": "2a661b9f2b78ae5243acd72f356f0a6fe53cb425b1be39e423c343d5bb89af6d"
     },
     "lib/widgets/variant_catalog_summary_builder.dart": {
@@ -832,11 +832,11 @@
       "sha256": "1a39a2fe3758c7474d10ff687f4418e9d1984ea69abe9d4b01eccedc82e16389"
     },
     "lib/widgets/variant_product_management_dialog.dart": {
-      "source": "lib/widgets/variant_product_management_dialog.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/widgets/variant_product_management_dialog.dart.source",
       "sha256": "2f32887fe9856671f0cac055384da727b37f41c14cb4aec521161eb996fa8b08"
     },
     "lib/widgets/variant_sale_widgets.dart": {
-      "source": "lib/widgets/variant_sale_widgets.dart",
+      "source": "deploy/f11/prod/android/overrides/lib/widgets/variant_sale_widgets.dart.source",
       "sha256": "9feaaa2d1b8cc837faec5b6e49a3f5a76597adcbdd306ec55aa9dd393bcddd51"
     },
     "lib/widgets/warning_banner.dart": {
@@ -912,7 +912,7 @@
       "sha256": "45ff3c20e820a9321b333155c53ef541f9260e15d5b218582abe70621ae6ff9a"
     },
     "android/app/src/prod/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt": {
-      "source": "android/app/src/prod/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt",
+      "source": "deploy/f11/prod/android/overrides/android/app/src/prod/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt.source",
       "sha256": "afab5d27923d62e448012a2318f190f79275b30539304e16dff49fde4c3d2da3"
     },
     "android/app/src/profile/AndroidManifest.xml": {
@@ -920,7 +920,7 @@
       "sha256": "30b0832ed8b92dfbd6ae2abfa939ccf26333d37600056b1572bd4a397a18a74b"
     },
     "pubspec.yaml": {
-      "source": "pubspec.yaml",
+      "source": "deploy/f11/prod/android/overrides/pubspec.yaml.source",
       "sha256": "62d693aed242fff29ff0edc61add5fba1c9d5f7110affa98ebdcaee65c5116db"
     },
     "pubspec.lock": {

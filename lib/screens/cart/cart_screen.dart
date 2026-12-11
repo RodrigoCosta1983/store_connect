@@ -1,3 +1,4 @@
+import 'package:store_connect/services/f12a_scope.dart';
 // ============================================================================
 // ARQUIVO: cart_screen.dart
 // ============================================================================
@@ -61,6 +62,7 @@
 //
 // ============================================================================
 
+import 'package:store_connect/utils/sale_display.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:provider/provider.dart';
@@ -121,7 +123,7 @@ class _CartScreenState extends State<CartScreen> {
           if({'confirmed','rejected'}.contains(result['status']))TextButton(
             onPressed:()=>Navigator.of(ctx).pop(true),child:const Text('Encerrar resultado'))]));
       if(close==true)await sales.acknowledgeDeferredSale(storeId);
-    } catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('$e')));}
+    } catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text((f12AForStore(widget.storeId) ? saleDisplayError(e, fallback: 'Não foi possível consultar ou encerrar o resultado do fiado. Confira a venda original antes de iniciar outra.') : '$e'))));}
     finally{if(mounted)setState(()=>_fiadoQueryBusy=false);}
   }
 
@@ -314,7 +316,7 @@ class _CartScreenState extends State<CartScreen> {
 
                       Chip(
                         label: Text(
-                          'R\$${cart.totalAmount.toStringAsFixed(2)}',
+                          (f12AForStore(widget.storeId) ? saleDisplayMoney(cart.totalAmount) : 'R\${cart.totalAmount.toStringAsFixed(2)}'),
 
                           style:
                           TextStyle(

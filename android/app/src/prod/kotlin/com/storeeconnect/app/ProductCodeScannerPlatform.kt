@@ -15,12 +15,12 @@ object ProductCodeScannerPlatform {
             return
         }
         val options = GmsBarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_CODE_128, Barcode.FORMAT_QR_CODE)
+            .setBarcodeFormats(Barcode.FORMAT_CODE_128, Barcode.FORMAT_QR_CODE, Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E)
             .enableAutoZoom()
             .build()
         GmsBarcodeScanning.getClient(activity, options).startScan()
             .addOnSuccessListener { code ->
-                if (code.format in setOf(Barcode.FORMAT_CODE_128, Barcode.FORMAT_QR_CODE) && !code.rawValue.isNullOrBlank()) success(code.rawValue)
+                if (code.format in setOf(Barcode.FORMAT_CODE_128, Barcode.FORMAT_QR_CODE, Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E) && !code.rawValue.isNullOrBlank()) success(code.rawValue)
                 else failure("INVALID_CODE")
             }
             .addOnCanceledListener { success(null) }

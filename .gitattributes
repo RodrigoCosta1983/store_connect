@@ -10,3 +10,61 @@
 
 # F11 exact platform/environment overrides and manifests
 /deploy/f11/** -text whitespace=-blank-at-eol,-blank-at-eof
+
+# F12 approved source bytes and frozen reference data
+/deploy/f12/** -text whitespace=-blank-at-eol,-blank-at-eof
+/analysis_options.yaml -text whitespace=cr-at-eol
+/android/app/src/hml/AndroidManifest.xml -text whitespace=cr-at-eol
+/android/app/src/hml/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt -text whitespace=cr-at-eol
+/android/app/src/prod/kotlin/com/storeeconnect/app/ProductCodeScannerPlatform.kt -text whitespace=cr-at-eol
+/android/build.gradle.kts -text whitespace=cr-at-eol
+/android/gradle/wrapper/gradle-wrapper.jar -text whitespace=cr-at-eol
+/android/gradlew -text whitespace=cr-at-eol
+/android/gradlew.bat -text whitespace=cr-at-eol
+/lib/screens/cart/cart_screen.dart -text whitespace=cr-at-eol
+/lib/screens/management/manage_products_screen.dart -text whitespace=cr-at-eol
+/lib/screens/sales/new_sale_screen.dart -text whitespace=cr-at-eol
+/lib/services/f12a_scope.dart -text whitespace=cr-at-eol
+/lib/services/offline_sale_queue_sync.dart -text whitespace=cr-at-eol
+/lib/services/product_label_access.dart -text whitespace=cr-at-eol
+/lib/services/product_label_availability.dart -text whitespace=cr-at-eol
+/lib/services/product_label_document.dart -text whitespace=cr-at-eol
+/lib/services/sale_catalog_build_projection.dart -text whitespace=cr-at-eol
+/lib/services/variant_catalog_summary.dart -text whitespace=cr-at-eol
+/lib/services/variant_registration_error_message.dart -text whitespace=cr-at-eol
+/lib/utils/sale_display.dart -text whitespace=cr-at-eol
+/lib/widgets/cart_item_widget.dart -text whitespace=cr-at-eol
+/lib/widgets/native_sale_completion.dart -text whitespace=cr-at-eol
+/lib/widgets/payment_options_sheet.dart -text whitespace=cr-at-eol
+/lib/widgets/post_sale_receipt_prompt.dart -text whitespace=cr-at-eol
+/lib/widgets/product_label_dialog.dart -text whitespace=cr-at-eol
+/lib/widgets/split_payment_dialog.dart -text whitespace=cr-at-eol
+/lib/widgets/variant_product_management_dialog.dart -text whitespace=cr-at-eol
+/lib/widgets/variant_sale_widgets.dart -text whitespace=cr-at-eol
+/pubspec.yaml -text whitespace=cr-at-eol
+/test/f11_scanner_six_formats_test.dart -text whitespace=cr-at-eol
+/test/fixtures/sales_characterization_fixtures.dart -text whitespace=cr-at-eol
+/test/prod_controlled_scope_test.dart -text whitespace=cr-at-eol
+/test/prod_f12a2_split_guards_test.dart -text whitespace=cr-at-eol
+/test/prod_f12a2_split_payment_test.dart -text whitespace=cr-at-eol
+/test/prod_grid_reuse_test.dart -text whitespace=cr-at-eol
+/test/support/sales_characterization_firestore.dart -text whitespace=cr-at-eol
+/tool/validar_cupom_canonico.dart -text whitespace=cr-at-eol
+/docs/planejamento/CADASTRO_INTELIGENTE_PRODUTOS_CODIGO_BARRAS.md -text whitespace=-blank-at-eol,-blank-at-eof
+/docs/planejamento/OBSERVABILIDADE_E_MONITORAMENTO_PROATIVO.md -text whitespace=-blank-at-eol,-blank-at-eof
+/docs/planejamento/GESTAO_E_FECHAMENTO_DE_CAIXA_V1_1.md -text whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve only selected consolidation document/tool bytes against autocrlf
+/.gitattributes -text whitespace=cr-at-eol
+/AGENTS.md -text whitespace=cr-at-eol
+/docs/codex/CURRENT_WORK.md -text whitespace=cr-at-eol
+/docs/f12/F12_A1_FINALIZACAO_VENDA.md -text whitespace=cr-at-eol
+/docs/f12/F12_A2_PAGAMENTO_DIVIDIDO_E_PAINEL.md -text whitespace=cr-at-eol
+/docs/f12/F12_A3_DESEMPENHO_PRODUTOS_VARIANTES.md -text whitespace=cr-at-eol
+/docs/f12/F12_A4_INTERFACE_FORMATACAO_MONETARIA.md -text whitespace=cr-at-eol
+/docs/f12/F12_A_ANDROID_PROD56_COMPILACAO_20261209.md -text whitespace=cr-at-eol
+/docs/f12/F12_A_CONSOLIDACAO_20261211.md -text whitespace=cr-at-eol
+/docs/releases/f12/PROD56_EVIDENCIAS_EXISTENTES.json -text whitespace=cr-at-eol
+/docs/releases/f12/SELECAO_PREPARADA_20261211.json -text whitespace=cr-at-eol
+/scripts/f12/verify_sources.py -text whitespace=cr-at-eol
+/android/.gitignore -text whitespace=cr-at-eol

@@ -12,3 +12,8 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# F12 reproducible approved Gradle launchers; keep caches/keys ignored
+!/gradlew
+!/gradlew.bat
+!/gradle/wrapper/gradle-wrapper.jar

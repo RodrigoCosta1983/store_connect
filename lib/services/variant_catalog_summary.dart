@@ -1,3 +1,4 @@
+import 'package:store_connect/services/f12a_scope.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -45,7 +46,9 @@ class VariantCatalogSummary {
       throw const FormatException('Configuração comercial inválida.');
     }
     var quantity = 0;
+    final optimized = f12AForStore(storeId, projectId: projectId);
     final prices = <int>[];
+    int? minimumPrice, maximumPrice;
     for (final entry in variants.entries) {
       final row = entry.value;
       if (row['productId'] != productId || row['variantSchemaVersion'] != 1) {
@@ -60,13 +63,24 @@ class VariantCatalogSummary {
       final price = !config.containsKey('priceCents') || policy is Map && policy['mode'] == 'inherit' ? base :
         policy is Map && policy['mode'] == 'override' ? policy['value'] : null;
       if (price is! int || price < 0) throw const FormatException('Preço indisponível.');
-      prices.add(price);
+      if (!optimized) prices.add(price);
+      if (minimumPrice == null || price < minimumPrice) minimumPrice = price;
+      if (maximumPrice == null || price > maximumPrice) maximumPrice = price;
     }
-    if (prices.isEmpty && base is int) prices.add(base);
-    prices.sort();
+    if (!optimized) {
+      if (prices.isEmpty && base is int) prices.add(base);
+      prices.sort();
+      return VariantCatalogSummary(imageUrl: image as String?, quantity: quantity,
+        minimumPriceCents: prices.isEmpty ? null : prices.first,
+        maximumPriceCents: prices.isEmpty ? null : prices.last);
+    }
+    if (minimumPrice == null && base is int) {
+      minimumPrice = base;
+      maximumPrice = base;
+    }
     return VariantCatalogSummary(imageUrl: image as String?, quantity: quantity,
-      minimumPriceCents: prices.isEmpty ? null : prices.first,
-      maximumPriceCents: prices.isEmpty ? null : prices.last);
+      minimumPriceCents: minimumPrice,
+      maximumPriceCents: maximumPrice);
   }
 }
 

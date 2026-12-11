@@ -1,0 +1,55 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_connect/models/sale_order_model.dart';
+import 'package:store_connect/widgets/post_sale_receipt_prompt.dart';
+
+SaleOrder _sale({String id='synthetic-sale'})=>SaleOrder(id:id,storeId:'synthetic-store',totalAmount:10,
+  products:[],createdAt:DateTime(2026),isPaid:true,paymentMethod:'Dinheiro',notes:'',totalPaidAmount:10,installmentCount:1,installments:[]);
+Future<BuildContext> _mount(WidgetTester t)async {late BuildContext c;await t.pumpWidget(MaterialApp(home:Scaffold(body:Builder(builder:(context){c=context;return const Text('Synthetic checkout');}))));return c;}
+void main(){
+  testWidgets('saved receipt loads during dialog; print reuses same load once', (t)async {
+    final context=await _mount(t),read=Completer<SaleOrder>();var reads=0,prints=0;
+    final prompt=PostSaleReceiptPrompt(prefetchSavedSale:true,loadSavedSale:(store,id){reads++;expect(store,'synthetic-store');expect(id,'synthetic-sale');return read.future;},printReceipt:(_)async{prints++;});
+    final future=prompt.offer(context,storeId:'synthetic-store',saleId:'synthetic-sale',serverConfirmed:true);
+    await t.pumpAndSettle();expect(reads,1);expect(prints,0);expect(find.text('Deseja imprimir o cupom?'),findsOneWidget);
+    read.complete(_sale());await t.pump();await t.tap(find.text('Imprimir cupom'));await t.pumpAndSettle();await future;
+    expect(reads,1);expect(prints,1);expect(prompt.isOffering,false);
+  });
+  testWidgets('controlled dialog/read overlap removes post-decision 200ms wait', (t)async {
+    final times=<bool,int>{};
+    for(final preload in [false,true]){
+      final context=await _mount(t);var printed=false,reads=0;
+      final prompt=PostSaleReceiptPrompt(prefetchSavedSale:preload,loadSavedSale:(store,id)async{reads++;await Future<void>.delayed(const Duration(milliseconds:200));return _sale();},printReceipt:(_)async{printed=true;});
+      final future=prompt.offer(context,storeId:'synthetic-store',saleId:'synthetic-sale',serverConfirmed:true);
+      await t.pump();await t.pump(const Duration(milliseconds:250));
+      await t.tap(find.text('Imprimir cupom'));await t.pump();
+      if(preload){expect(printed,true);times[preload]=0;}else{expect(printed,false);await t.pump(const Duration(milliseconds:200));expect(printed,true);times[preload]=200;}
+      await t.pumpAndSettle();await future;expect(reads,1);
+    }
+    print('F12_CONTROLLED_RECEIPT_WAIT_MS sequential=${times[false]} overlap=${times[true]}');
+  });
+  testWidgets('decline + late read failure is harmless and never prints/retries', (t)async {
+    final context=await _mount(t),read=Completer<SaleOrder>();var reads=0,prints=0;
+    final prompt=PostSaleReceiptPrompt(prefetchSavedSale:true,loadSavedSale:(store,id){reads++;return read.future;},printReceipt:(_)async{prints++;});
+    final future=prompt.offer(context,storeId:'synthetic-store',saleId:'synthetic-sale',serverConfirmed:true);
+    await t.pumpAndSettle();await t.tap(find.text('Não, finalizar'));await t.pumpAndSettle();await future;
+    read.completeError(StateError('synthetic read error'));await t.pump();
+    expect(reads,1);expect(prints,0);expect(t.takeException(),isNull);
+  });
+  testWidgets('uncertain sale never preloads; session change refuses late receipt', (t)async {
+    final context=await _mount(t),read=Completer<SaleOrder>();var current=true,reads=0,prints=0;
+    final prompt=PostSaleReceiptPrompt(prefetchSavedSale:true,loadSavedSale:(store,id){reads++;return read.future;},printReceipt:(_)async{prints++;});
+    await prompt.offer(context,storeId:'synthetic-store',saleId:'synthetic-sale',serverConfirmed:false);
+    expect(reads,0);
+    final future=prompt.offer(context,storeId:'synthetic-store',saleId:'synthetic-sale',serverConfirmed:true,isCurrent:()=>current);
+    await t.pumpAndSettle();current=false;read.complete(_sale());await t.pump();
+    await t.tap(find.text('Imprimir cupom'));await t.pumpAndSettle();await future;expect(reads,1);expect(prints,0);
+  });
+  testWidgets('wrong saved identity blocks prefetched print', (t)async {
+    final context=await _mount(t);var prints=0;
+    final prompt=PostSaleReceiptPrompt(prefetchSavedSale:true,loadSavedSale:(store,id)async=>_sale(id:'other-sale'),printReceipt:(_)async{prints++;});
+    final future=prompt.offer(context,storeId:'synthetic-store',saleId:'synthetic-sale',serverConfirmed:true);
+    await t.pumpAndSettle();await t.tap(find.text('Imprimir cupom'));await t.pumpAndSettle();await future;expect(prints,0);
+  });
+}

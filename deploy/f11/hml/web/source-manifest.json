@@ -530,7 +530,7 @@
       "sha256": "747197b83d427275dc7f1fd72a3a8391e57fdb70be4ea5ed7e59d03c919e253c"
     },
     "lib/services/offline_sale_queue_sync.dart": {
-      "source": "lib/services/offline_sale_queue_sync.dart",
+      "source": "deploy/f11/hml/web/overrides/lib/services/offline_sale_queue_sync.dart.source",
       "sha256": "00436524803a0ec8abc5fa48a11c0f6346cf13200fa562ef1d64f06341468555"
     },
     "lib/services/pdf_receipt_service.dart": {
@@ -662,7 +662,7 @@
       "sha256": "c141a554eff76f56df6826c454904d109baa3b406820a9a7610336dc831f11e1"
     },
     "lib/services/variant_catalog_summary.dart": {
-      "source": "lib/services/variant_catalog_summary.dart",
+      "source": "deploy/f11/hml/web/overrides/lib/services/variant_catalog_summary.dart.source",
       "sha256": "a39c0878ed8a8b6d0b9d07680a435c52c84f1f8156c54a7fb74f4b0b9bd2edba"
     },
     "lib/services/variant_intent_ledger.dart": {
@@ -766,7 +766,7 @@
       "sha256": "dce199f528c0baf404580036a2ff0914a9c207d2cbc72fe7a885ebfe71b0c0d8"
     },
     "lib/widgets/native_sale_completion.dart": {
-      "source": "lib/widgets/native_sale_completion.dart",
+      "source": "deploy/f11/hml/web/overrides/lib/widgets/native_sale_completion.dart.source",
       "sha256": "60485d9f741922ddb5269f605980b7e98e6bf1571e6dbcac49e6a02693803084"
     },
     "lib/widgets/order_item_widget.dart": {
@@ -778,7 +778,7 @@
       "sha256": "42dcc3efccb4110071c59bff308cb9f1a727dd8cabfc25e4e3ffdf94a0801495"
     },
     "lib/widgets/post_sale_receipt_prompt.dart": {
-      "source": "lib/widgets/post_sale_receipt_prompt.dart",
+      "source": "deploy/f11/hml/web/overrides/lib/widgets/post_sale_receipt_prompt.dart.source",
       "sha256": "b124bfb733f25fb2d05254c7f91b8b4aa2fa9cee5b4d08a3308c369fe4b70b43"
     },
     "lib/widgets/product_cadastral_edit_dialog.dart": {
@@ -814,7 +814,7 @@
       "sha256": "3e92ea88db8131dec75dc53a3c04966b317020a356ad80f63bc34aacd47b77a0"
     },
     "lib/widgets/split_payment_dialog.dart": {
-      "source": "lib/widgets/split_payment_dialog.dart",
+      "source": "deploy/f11/hml/web/overrides/lib/widgets/split_payment_dialog.dart.source",
       "sha256": "2a661b9f2b78ae5243acd72f356f0a6fe53cb425b1be39e423c343d5bb89af6d"
     },
     "lib/widgets/variant_catalog_summary_builder.dart": {

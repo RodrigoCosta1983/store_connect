@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_connect/services/native_sale_finalization.dart';
+import 'package:store_connect/widgets/native_sale_completion.dart';
+import 'package:store_connect/widgets/post_sale_receipt_prompt.dart';
+
+void main() {
+  testWidgets('confirmed HML completion closes once, on the next frame', (t) async {
+    var closes=0;
+    await t.pumpWidget(MaterialApp(home:NativeSaleCompletion(outcome:NativeSaleOutcome.confirmed,
+      autoFinishConfirmed:true,canAutoFinish:()=>true,onClose:()=>closes++)));
+    expect(closes,1);
+    await t.pump();await t.pump();expect(closes,1);
+  });
+  for(final outcome in NativeSaleOutcome.values.where((s)=>s!=NativeSaleOutcome.confirmed)) {
+    testWidgets('${outcome.name} never auto-finishes or hides its message', (t)async {
+      var closes=0;
+      await t.pumpWidget(MaterialApp(home:NativeSaleCompletion(outcome:outcome,
+        autoFinishConfirmed:true,canAutoFinish:()=>true,onClose:()=>closes++)));
+      await t.pump();expect(closes,0);expect(find.text(outcome.message),findsOneWidget);
+    });
+  }
+  testWidgets('default/PROD behavior still requires explicit acknowledgement', (t)async {
+    var closes=0;
+    await t.pumpWidget(MaterialApp(home:NativeSaleCompletion(outcome:NativeSaleOutcome.confirmed,
+      canAutoFinish:()=>true,onClose:()=>closes++)));
+    await t.pump();expect(closes,0);
+    await t.tap(find.text('Finalizar'));expect(closes,1);
+  });
+  testWidgets('changed or unavailable scope blocks automatic navigation', (t)async {
+    var closes=0;
+    for(final guard in <bool Function()?>[null,()=>false]) {
+      await t.pumpWidget(MaterialApp(home:NativeSaleCompletion(key:UniqueKey(),
+        outcome:NativeSaleOutcome.confirmed,autoFinishConfirmed:true,
+        canAutoFinish:guard,onClose:()=>closes++)));
+      await t.pump();expect(closes,0);
+    }
+  });
+  testWidgets('sending becomes confirmed without enabling another submission', (t)async {
+    var closes=0;late StateSetter update;var outcome=NativeSaleOutcome.sending;
+    await t.pumpWidget(MaterialApp(home:StatefulBuilder(builder:(c,set){update=set;
+      return NativeSaleCompletion(outcome:outcome,autoFinishConfirmed:true,
+        canAutoFinish:()=>true,onClose:()=>closes++);} )));
+    expect(closes,0);expect(t.widget<FilledButton>(find.byType(FilledButton)).onPressed,isNull);
+    update(()=>outcome=NativeSaleOutcome.confirmed);await t.pump();expect(closes,1);
+  });
+  testWidgets('receipt choice completes before automatic return to Nova Venda', (t)async {
+    var returned=0,loads=0,prints=0;
+    await t.pumpWidget(MaterialApp(home:Builder(builder:(home)=>Scaffold(body:TextButton(
+      child:const Text('Nova Venda'),onPressed:()async {
+        await Navigator.of(home).push(MaterialPageRoute<void>(builder:(_)=>Builder(builder:(checkout)=>Scaffold(body:TextButton(
+          child:const Text('Comprovante confirmado'),onPressed:()async {
+            final prompt=PostSaleReceiptPrompt(loadSavedSale:(_,__)async {loads++;throw StateError('Decline must not read');},printReceipt:(_)async{prints++;});
+            await prompt.offer(checkout,storeId:'hml-store',saleId:'synthetic-confirmed',serverConfirmed:true);
+            if(!checkout.mounted)return;
+            await showModalBottomSheet<void>(context:checkout,isDismissible:false,
+              builder:(sheet)=>NativeSaleCompletion(outcome:NativeSaleOutcome.confirmed,
+                autoFinishConfirmed:true,canAutoFinish:()=>sheet.mounted,
+                onClose:()=>Navigator.of(sheet).pop()));
+            if(checkout.mounted)Navigator.of(checkout).pop();
+          })))));
+        returned++;
+      })))));
+    await t.tap(find.text('Nova Venda'));await t.pumpAndSettle();
+    await t.tap(find.text('Comprovante confirmado'));await t.pumpAndSettle();
+    expect(find.text('Deseja imprimir o cupom?'),findsOneWidget);expect(returned,0);
+    await t.tap(find.text('Não, finalizar'));await t.pumpAndSettle();
+    expect(returned,1);expect(find.text('Nova Venda'),findsOneWidget);expect(loads,0);expect(prints,0);
+  });
+}

@@ -1,3 +1,5 @@
+import 'package:store_connect/services/f12a_scope.dart';
+import 'package:store_connect/utils/sale_display.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'variant_catalog_summary_builder.dart';
 import '../services/variant_catalog_summary.dart';
@@ -119,7 +121,7 @@ class VariantParentSaleCard extends StatelessWidget {
                     } catch (e) {
                       ScaffoldMessenger.of(
                         context,
-                      ).showSnackBar(SnackBar(content: Text('$e')));
+                      ).showSnackBar(SnackBar(content: Text((f12AForStore(storeId) ? saleDisplayError(e, fallback: 'Não foi possível adicionar a variante. Confira o carrinho.') : '$e'))));
                     }
                   }
                 },
@@ -178,7 +180,7 @@ class _VariantChoiceDialogState extends State<_VariantChoiceDialog> {
       if (mounted) setState(() => data = result);
     } catch (e) {
       if (mounted)
-        setState(() => error = 'Não foi possível confirmar as variantes: $e');
+        setState(() => error = (f12AForStore(widget.storeId) ? saleDisplayError(e, fallback: 'Não foi possível confirmar as variantes. Verifique o acesso e a conexão.') : 'Não foi possível confirmar as variantes: $e'));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -236,7 +238,7 @@ class _VariantChoiceDialogState extends State<_VariantChoiceDialog> {
                       ),
                       subtitle: Text(
                         available
-                            ? 'R\$ ${((row['unitPriceCents'] as int) / 100).toStringAsFixed(2)} · Disponível: ${row['availableQuantity']}'
+                            ? (f12AForStore(widget.storeId) ? '${saleDisplayMoney((row['unitPriceCents'] as int) / 100)} · Disponível: ${row['availableQuantity']}' : 'R\$ ${((row['unitPriceCents'] as int) / 100).toStringAsFixed(2)} · Disponível: ${row['availableQuantity']}')
                             : row['status'] == 'archived'
                             ? 'Arquivada — venda bloqueada'
                             : 'Sem estoque — venda bloqueada',
@@ -276,7 +278,7 @@ class VariantCartLineWidget extends StatelessWidget {
       child: ListTile(
         title: Text(line.choice.name),
         subtitle: Text(
-          'R\$ ${(line.subtotalCents / 100).toStringAsFixed(2)} · Estoque na seleção: ${line.choice.availableQuantity}',
+          (f12AForStore(line.choice.scope['storeId'] as String?) ? '${saleDisplayMoney(line.subtotalCents / 100)} · Estoque na seleção: ${line.choice.availableQuantity}' : 'R\$ ${(line.subtotalCents / 100).toStringAsFixed(2)} · Estoque na seleção: ${line.choice.availableQuantity}'),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -296,7 +298,7 @@ class VariantCartLineWidget extends StatelessWidget {
                 } catch (e) {
                   ScaffoldMessenger.of(
                     context,
-                  ).showSnackBar(SnackBar(content: Text('$e')));
+                  ).showSnackBar(SnackBar(content: Text((f12AForStore(line.choice.scope['storeId'] as String?) ? saleDisplayError(e, fallback: 'Não foi possível adicionar a variante. Confira o carrinho.') : '$e'))));
                 }
               },
             ),
@@ -402,7 +404,7 @@ class _VariantSalePaymentState extends State<VariantSalePayment> {
               : Map<String, dynamic>.from(saved!['result'] as Map);
         });
     } catch (e) {
-      if (mounted) setState(() => error = '$e');
+      if (mounted) setState(() => error = (f12AForStore(widget.storeId) ? saleDisplayError(e, fallback: 'Não foi possível consultar as pendências. Confira a venda original antes de iniciar outra.') : '$e'));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -482,7 +484,7 @@ class _VariantSalePaymentState extends State<VariantSalePayment> {
           ? 'Ainda não foi possível confirmar o resultado. Consulte a venda original sem reenviar.'
           : e is StateError
           ? e.message
-          : '$e';
+          : f12AForStore(widget.storeId) ? 'Não foi possível confirmar o resultado. Consulte a venda original sem reenviar.' : '$e';
       if (mounted)
         setState(() {
           error = message;
@@ -608,7 +610,7 @@ class _VariantSalePaymentState extends State<VariantSalePayment> {
           result = proof;
         });
     } catch (e) {
-      if (mounted) setState(() => error = '$e');
+      if (mounted) setState(() => error = (f12AForStore(widget.storeId) ? saleDisplayError(e, fallback: 'Não foi possível consultar o resultado. Consulte a venda original sem reenviar.') : '$e'));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -654,7 +656,7 @@ class _VariantSalePaymentState extends State<VariantSalePayment> {
         ),
       );
     } catch (e) {
-      if (mounted) setState(() => error = '$e');
+      if (mounted) setState(() => error = (f12AForStore(widget.storeId) ? saleDisplayError(e, fallback: 'Não foi possível obter a evidência. Preserve a venda original.') : '$e'));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -731,7 +733,7 @@ class _VariantSalePaymentState extends State<VariantSalePayment> {
                             await access!.acknowledge();
                             if (context.mounted) Navigator.pop(context, false);
                           } catch (e) {
-                            if (mounted) setState(() => error = '$e');
+                            if (mounted) setState(() => error = (f12AForStore(widget.storeId) ? saleDisplayError(e, fallback: 'Não foi possível encerrar o resultado. Preserve a venda original.') : '$e'));
                           }
                         },
                   child: const Text('Reconhecer resultado e revisar carrinho'),

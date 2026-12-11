@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:store_connect/providers/cart_provider.dart';
+import 'package:store_connect/services/variant_sale.dart';
+import 'package:store_connect/utils/sale_display.dart';
+import 'package:store_connect/widgets/variant_sale_widgets.dart';
+
+void main() {
+  test('BRL display uses decimal comma, grouping and standard space', () {
+    expect(saleDisplayMoney(8.49), r'R$ 8,49');
+    expect(saleDisplayMoney(1500), r'R$ 1.500,00');
+    expect(saleDisplayMoney(0), r'R$ 0,00');
+    expect(saleDisplayMoney(25.9), r'R$ 25,90');
+  });
+  test('display of exact cents does not change the original amount', () {
+    const cents = 26600;
+    expect(saleDisplayMoney(cents / 100), r'R$ 266,00');
+    expect(cents, 26600);
+  });
+  test('stock and changed-price messages stay specific', () {
+    expect(saleDisplayError(StateError('Estoque insuficiente para esta variante.'), fallback: 'fallback'),
+        'Estoque insuficiente para esta variante.');
+    expect(saleDisplayError(StateError('Preço alterado. Remova a linha e selecione a variante novamente.'), fallback: 'fallback'),
+        'Preço alterado. Remova a linha e selecione a variante novamente.');
+  });
+  test('context change still requires cart review', () {
+    expect(saleDisplayError(StateError('Contexto ou admissão alterado. Revise o carrinho.'), fallback: 'fallback'),
+        'O contexto da venda mudou. Revise o carrinho.');
+  });
+  test('unexpected errors cannot expose raw text or imply sale failure', () {
+    const fallback = 'Consulte a venda original sem reenviar.';
+    for (final error in [StateError('internal path /private'), Exception('technical detail'), const FormatException('raw data')]) {
+      expect(saleDisplayError(error, fallback: fallback), fallback);
+    }
+  });
+  testWidgets('real variant cart shows BRL and stock refusal without changing quantity', (tester) async {
+    final cart = CartProvider();
+    final choice = VariantSaleChoice(scope: {'storeId': 'fixture'}, productId: 'p', variantId: 'v', name: 'Variante', unitPriceCents: 150000, availableQuantity: 1, epoch: 1);
+    cart.addVariant(choice);
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: cart,
+      child: MaterialApp(home: Scaffold(body: VariantCartLineWidget(line: cart.variantItems.single)))));
+    expect(find.textContaining(r'R$ 1.500,00'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('plus-v')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Estoque insuficiente para esta variante.'), findsOneWidget);
+    expect(cart.variantItems.single.quantity, 1);
+    expect(cart.variantItems.single.subtotalCents, 150000);
+    await tester.pumpWidget(const SizedBox.shrink());
+    cart.dispose();
+  });
+}
