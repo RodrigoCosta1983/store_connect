@@ -24,11 +24,12 @@ class _Auth extends Fake implements FirebaseAuth {
 
 class _Snapshot extends Fake
     implements DocumentSnapshot<Map<String, dynamic>> {
-  _Snapshot(this.exists);
+  _Snapshot(this.exists, [this.profile]);
+  final Map<String, dynamic>? profile;
   @override
   final bool exists;
   @override
-  Map<String, dynamic>? data() => exists ? {'storeId': ''} : null;
+  Map<String, dynamic>? data() => exists ? (profile ?? {'storeId': ''}) : null;
 }
 
 class _Document extends Fake
@@ -121,6 +122,19 @@ void main() {
     expect(document.sets, 0);
     expect(document.updates, isEmpty);
     expect(find.byType(CreateStoreScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    unawaited(document.events.close());
+  });
+
+  testWidgets('revoked profile cannot enter onboarding or store', (tester) async {
+    final document = _Document(true);
+    await open(tester, document);
+    document.events.add(_Snapshot(true, {
+      'storeId': 'existing-store', 'accessStatus': ' Revoked ',
+    }));
+    await tester.pump();
+    expect(find.byType(CreateStoreScreen), findsNothing);
+    expect(find.text('Acesso revogado. Contate o administrador.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     unawaited(document.events.close());
   });

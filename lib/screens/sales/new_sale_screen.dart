@@ -63,6 +63,11 @@
 // lib/screens/sales/new_sale_screen.dart
 
 import 'dart:async';
+import 'dart:convert';
+import '../../widgets/product_code_scan_button.dart';
+import '../../services/product_cod_service.dart';
+import '../../services/sale_product_search.dart';
+import '../../services/sale_variant_search_reader.dart';
 import '../../services/android_checkout_cart.dart';
 import '../../widgets/variant_sale_widgets.dart';
 import '../../services/product_variants_form_draft.dart';
@@ -118,6 +123,52 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  bool _searchWasUsed = false;
+  String? _cameraSearchScope() {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (!mounted || !saleCodSearchHml || uid == null) return null;
+    return jsonEncode([FirebaseFirestore.instance.app.options.projectId, uid,
+      widget.storeId, _searchController.text]);
+  }
+  void _onProductSearchChanged(String value) {
+    setState(() {
+      _searchQuery = value;
+      if (saleCodSearchHml && value.trim().isNotEmpty) _searchWasUsed = true;
+    });
+  }
+  void _applyScannedCod(String code) {
+    if (mounted) fillCodSearch(_searchController, code, _onProductSearchChanged);
+  }
+  SaleProductSearch? _saleSearch;
+  Stream<QuerySnapshot>? _hmlProductSearchStream;
+  StreamSubscription<User?>? _searchAuthSubscription;
+
+  void _openHmlSearch() {
+    if (!saleCodSearchHml) return;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    _hmlProductSearchStream = FirebaseFirestore.instance.collection('stores')
+        .doc(widget.storeId).collection('products').snapshots(includeMetadataChanges: true);
+    _saleSearch = SaleProductSearch(storeId: widget.storeId,
+        reader: (id) => watchSaleVariantSearch(widget.storeId, id));
+    _saleSearch!.addListener(_searchChanged);
+    _searchAuthSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user?.uid != uid) {
+        _saleSearch?.dispose(); _saleSearch = null;
+        if (mounted) setState(() { _searchQuery = ''; _searchController.clear(); });
+      }
+    });
+  }
+  void _searchChanged() { if (mounted) setState(() {}); }
+
+  @override
+  void didUpdateWidget(covariant NewSaleScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.storeId != widget.storeId) {
+      _saleSearch?.dispose(); _saleSearch = null;
+      _searchAuthSubscription?.cancel(); _hmlProductSearchStream = null;
+      _searchQuery = ''; _searchWasUsed = false; _searchController.clear(); _openHmlSearch();
+    }
+  }
   // --- NOVA VARIÁVEL PARA CONTROLAR O ESTADO DA LUPA ---
   bool _isSearching = false;
 
@@ -164,6 +215,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
   @override
   void initState() {
     super.initState();
+    _openHmlSearch();
 
     if (kIsWeb) {
       // A versão Web opera online e não inicializa o banco SQLite local.
@@ -185,6 +237,8 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
   @override
   void dispose() {
+    _searchAuthSubscription?.cancel();
+    _saleSearch?.dispose();
     _offlineClaimRetryTimer?.cancel();
     _internetSubscription?.cancel();
 
@@ -478,6 +532,13 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        bottom: saleCodSearchHml && _isSearching ? PreferredSize(
+          preferredSize: const Size.fromHeight(64),
+          child: Padding(padding: const EdgeInsets.all(8), child: Text(
+            !_searchWasUsed ? 'Digite nome ou COD. A pesquisa não adiciona itens automaticamente.' : _saleSearch?.partial != false
+              ? 'Pesquisa parcial: variantes ainda não confirmadas. Ausência de resultado não confirma inexistência.'
+              : 'Pesquisa nos dados consultados. COD não é barcode de fabricante. Selecione manualmente; códigos iguais podem ter vários resultados.',
+            style: const TextStyle(fontSize: 12), textAlign: TextAlign.center))) : null,
         centerTitle: false,
         titleSpacing: 0,
         // --- LÓGICA DO TÍTULO VS BARRA DE PESQUISA ---
@@ -498,17 +559,14 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                         fontSize: 18,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Pesquisar produtos...',
+                        suffixIcon: productCodeScanAction(currentScope: _cameraSearchScope, onCode: _applyScannedCod),
+                        hintText: saleCodSearchHml ? 'Pesquisar por nome ou COD...' : 'Pesquisar produtos...',
                         hintStyle: TextStyle(
                           color: isDarkMode ? Colors.white54 : Colors.black54,
                         ),
                         border: InputBorder.none, // Remove a linha de baixo do campo
                       ),
-                      onChanged: (value) {
-                        setState(() {
-                          _searchQuery = value;
-                        });
-                      },
+                      onChanged: _onProductSearchChanged,
                     )
                   : const Text(
                       'Nova Venda',
@@ -966,7 +1024,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
                     Expanded(
                       child: StreamBuilder<QuerySnapshot>(
-                        stream: FirebaseFirestore.instance
+                        stream: _hmlProductSearchStream ?? FirebaseFirestore.instance
                             .collection('stores')
                             .doc(widget.storeId)
                             .collection('products')
@@ -1008,6 +1066,11 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
                           final allProductDocs =
                               productSnapshot.data?.docs ?? [];
+                          if (_searchWasUsed) _saleSearch?.syncParents({for (final doc in allProductDocs)
+                            doc.id: Map<String, dynamic>.from(doc.data() as Map)},
+                            confirmed: productSnapshot.data != null &&
+                              !productSnapshot.data!.metadata.isFromCache &&
+                              !productSnapshot.data!.metadata.hasPendingWrites);
 
                           final activeProductDocs = allProductDocs.where((doc) {
                             final productData =
@@ -1048,9 +1111,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
                             final searchLower = _searchQuery.toLowerCase();
 
-                            final matchesSearch = productName.contains(
-                              searchLower,
-                            );
+                            final matchesSearch = saleCodSearchHml
+                              ? (_saleSearch?.matches(doc.id, productData, _searchQuery) ?? matchesProductSearch(productData, _searchQuery))
+                              : productName.contains(searchLower);
 
                             // ------------------------------------------------------------------------
                             // 2. CATEGORIA
@@ -1138,6 +1201,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                   productDocs[i].data() as Map<String, dynamic>;
                               if (productData['productKind'] == 'variantParent') {
                                 return VariantParentSaleCard(storeId: widget.storeId, productId: productDocs[i].id,
+                                  searchLabels: _saleSearch?.selectionFilter(productDocs[i].id, productData, _searchQuery) ?? const {},
                                   name: '${productData['name'] ?? 'Produto com variantes'}', factory: widget.variantSaleFactory,
                                   onSelected: (choice) {
                                     // A grid card may be recycled while the selector is open.
@@ -1249,8 +1313,11 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                             horizontal: 8.0,
                                             vertical: 4.0,
                                           ),
-                                          child: Text(
-                                            product.name,
+                                          child: Tooltip(
+                                            message: saleCodSearchHml ? '${product.name} · COD ${productData['cod'] ?? ''} · Produto ${productDocs[i].id}' : product.name,
+                                            child: Text(
+                                            saleCodSearchHml && _searchQuery.trim().isNotEmpty
+                                              ? '${product.name}\nCOD ${productData['cod'] ?? ''} · ${productDocs[i].id}' : product.name,
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               color: textColor,
@@ -1258,7 +1325,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                                             textAlign: TextAlign.center,
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
-                                          ),
+                                          )),
                                         ),
                                         Padding(
                                           padding: const EdgeInsets.fromLTRB(

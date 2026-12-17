@@ -18,6 +18,7 @@ const PRODUCT_FIELDS = new Set([
   "minimumStock",
   "imageUrl",
   "barcode",
+  "cod",
   "costPrice",
   "fiscal",
 ]);
@@ -355,7 +356,18 @@ function validateProduct(product) {
       quantidade,
     );
 
+  let cod;
+  if (Object.prototype.hasOwnProperty.call(product, "cod")) {
+    if (typeof product.cod !== "string") {
+      throw new TypeError("product.cod deve ser uma string.");
+    }
+    cod = product.cod.trim().toUpperCase();
+    if (cod.length > 40) {
+      throw new TypeError("O COD deve ter no máximo 40 caracteres.");
+    }
+  }
   const normalized = {
+    ...(cod ? {cod} : {}),
     name,
     price,
     quantidade:

@@ -75,6 +75,7 @@
 // ============================================================================
 
 "use strict";
+const {createStoreWriterAdmission} = require("../sales/storeWriterAdmission");
 
 const {
   onCall,
@@ -82,6 +83,7 @@ const {
 } = require("firebase-functions/v2/https");
 
 const admin = require("firebase-admin");
+const {prepareCodeChange} = require("./productCodeReservation");
 
 function normalizeString(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -283,6 +285,7 @@ const restoreProduct = onCall(
     // 5. RESTAURAÇÃO TRANSACIONAL
     // ========================================================================
 
+    const admitWriter = createStoreWriterAdmission(db, "restoreProduct", uid);
     const result =
       await db.runTransaction(
         async (transaction) => {
@@ -300,6 +303,7 @@ const restoreProduct = onCall(
 
           const productData =
             productSnapshot.data() || {};
+          await prepareCodeChange(transaction, storeRef, productId, productData.cod, productData.cod);
 
           // ================================================================
           // IDEMPOTÊNCIA
@@ -315,6 +319,7 @@ const restoreProduct = onCall(
             };
           }
 
+          await admitWriter(transaction, storeId);
           const before =
             productAuditSnapshot(
               productData,
@@ -340,6 +345,9 @@ const restoreProduct = onCall(
           // - imagem
           // ================================================================
 
+          // Archived products retain their product-code reservation so restoration
+          // preserves identity and historical uniqueness.
+          // Missing or conflicting reservations abort before any state write.
           transaction.update(
             productRef,
             {

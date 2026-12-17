@@ -54,6 +54,71 @@ class ProtectedWebOperations {
     } finally { await router.close(); }
   }
 
+  Future<Map<String, dynamic>?> cashConsult(
+      String storeId, {
+      required Map<String,dynamic> expectedScope,
+      required bool Function() isCurrent,
+      required bool lookup,
+  }) async {
+    final router = await open(storeId);
+    if (router == null) return null;
+    try {
+      void check() {
+        if (!isCurrent() ||
+            router.writer.scope['storeId'] != storeId ||
+            !mapEquals(router.writer.scope, expectedScope)) {
+          throw StateError('Sessão comercial alterada.');
+        }
+      }
+      check();
+      final protected = await router.protected();
+      check();
+      if (!protected) return null;
+
+      final pending = await router.writer.pending();
+      check();
+
+      if (pending == null) {
+        if (lookup) throw StateError('Sem intenção original.');
+        return {'pending': null};
+      }
+
+      if (pending['kind'] != 'cash') {
+        throw StateError('Outra operação comercial pendente.');
+      }
+
+      if (!lookup) {
+        return {'pending': {
+          'status': pending['status'],
+          'localTerminal':
+              {'confirmed','rejected'}.contains(pending['status']),
+        }};
+      }
+
+      final result = await router.writer.recover(
+        allowFirstSend: false,
+        expectedKind: 'cash',
+        expectedEnvelope: saleObject(pending['envelope']),
+      );
+
+      check();
+      final saved = await router.writer.pending();
+      check();
+
+      return {'pending': {
+        ...result,
+        'localTerminal': saved != null &&
+            saved['kind'] == 'cash' &&
+            saved['status'] == result['status'] &&
+            {'confirmed','rejected'}.contains(saved['status']) &&
+            saleJson(saved['envelope']) ==
+                saleJson(pending['envelope']),
+      }};
+    } finally {
+      await router.close();
+    }
+  }
+
   /// Explicit UI acknowledgement only. No query, send, new ID or slot clearing
   /// is allowed while the result is unknown or belongs to a different operation.
   Future<bool> acknowledge(String storeId, String kind,

@@ -118,6 +118,18 @@ const SUBSCRIPTION_PRICE_POLICY = {
   },
 };
 
+// A2/01 - Bloqueio preventivo: a sincronizacao automatica de precos
+// opera SOMENTE no Sandbox enquanto nao houver politica de alteracao
+// de assinaturas/cobrancas PROD aprovada, isolamento de vinculos e testes.
+// Este guard tambem protege chamadas diretas, nao apenas o agendador.
+function assertSandboxPriceSyncOnly() {
+  const config = resolveAsaasConfig();
+  if (config.environment !== "sandbox" || config.operationsEnabled !== true) {
+    throw new Error("A2/01: sincronizacao de precos bloqueada fora do Sandbox");
+  }
+  return config;
+}
+
 // =============================================================================
 // NORMALIZA VALOR MONETÁRIO
 //
@@ -213,6 +225,8 @@ async function syncOverdueSubscriptionPayments({
   expectedPrice,
   headers,
 }) {
+  assertSandboxPriceSyncOnly();
+
   console.log(
     `🔎 Procurando cobranças vencidas da assinatura ${subscriptionId}...`
   );
@@ -355,6 +369,9 @@ async function syncAsaasSubscriptionPrice({
     SUBSCRIPTION_PRICE_POLICY
       .updatePendingPayments,
 }) {
+  // Antes de ler credenciais, consultar Asaas ou alterar Firestore.
+  assertSandboxPriceSyncOnly();
+
   // ===========================================================================
   // 1. VALIDAÇÕES
   // ===========================================================================
@@ -653,7 +670,7 @@ updatePendingPayments =
 SUBSCRIPTION_PRICE_POLICY
     .updatePendingPayments,
 } = {}) {
-resolveAsaasConfig();
+assertSandboxPriceSyncOnly();
 getAsaasApiKey();
 const db =
 admin.firestore();

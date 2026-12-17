@@ -300,6 +300,17 @@ async function createStoreSnapshotCore({
           storeRef.collection("cash_flow"),
       );
 
+  let f10Graph = null;
+  if (products.some(p => p.data.productKind === "variantParent")) {
+    const complete = await require("./variantSnapshotV2").capture(db, storeRef, encodeFirestoreValue);
+    for (const [name, target] of Object.entries({products, customers, categories, sales, cashFlow})) {
+      target.length = 0;
+      for (const document of complete.collections[name]) target.push(document);
+    }
+    f10Graph = complete.graph;
+  }
+  const snapshotVersion = f10Graph ? 2 : 1;
+
 
   // --------------------------------------------------------------------------
   // 10. CONTADORES DO SNAPSHOT
@@ -332,7 +343,8 @@ async function createStoreSnapshotCore({
       admin.firestore.Timestamp.now();
 
   const snapshotData = {
-    snapshotVersion: 1,
+    snapshotVersion,
+    ...(f10Graph ? {f10Graph} : {}),
 
     metadata: {
       storeId,
@@ -496,7 +508,7 @@ async function createStoreSnapshotCore({
             metadata: {
               storeId,
               backupId,
-              snapshotVersion: "1",
+              snapshotVersion: String(snapshotVersion),
               checksumSha256,
             },
           },
@@ -548,7 +560,7 @@ async function createStoreSnapshotCore({
       "ready",
 
     snapshotVersion:
-      1,
+      snapshotVersion,
 
     storagePath,
 
@@ -616,7 +628,7 @@ async function createStoreSnapshotCore({
         backupType,
 
       snapshotVersion:
-        1,
+        snapshotVersion,
 
       storagePath,
 
@@ -716,7 +728,7 @@ async function createStoreSnapshotCore({
     counts,
 
     snapshotVersion:
-      1,
+      snapshotVersion,
 
     originalSizeBytes,
     compressedSizeBytes,

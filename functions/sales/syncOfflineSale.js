@@ -1,5 +1,7 @@
 // ============================================================================
 // STORE CONNECT - SINCRONIZAÇÃO DE VENDA OFFLINE
+// C09: legado em quarentena para novos efeitos. Somente replay histórico;
+// intenções novas usam syncOfflineSaleV1/getOfflineSaleResultV1.
 // ============================================================================
 //
 // Arquivo:
@@ -117,6 +119,7 @@
 // ============================================================================
 
 "use strict";
+const {createStoreWriterAdmission} = require("./storeWriterAdmission");
 
 const {
   onCall,
@@ -124,6 +127,8 @@ const {
 } = require("firebase-functions/v2/https");
 
 const admin = require("firebase-admin");
+const {Timestamp} = require("firebase-admin/firestore");
+const {assertOfflineItems, assertOfflineProduct} = require("./offlineSaleEligibilityE4D");
 
 // ============================================================================
 // NORMALIZA STRING
@@ -213,7 +218,7 @@ function parseCreatedAt(value) {
   const text = normalizeString(value);
 
   if (!text) {
-    return admin.firestore.Timestamp.now();
+    return Timestamp.now();
   }
 
   const date = new Date(text);
@@ -225,7 +230,7 @@ function parseCreatedAt(value) {
     );
   }
 
-  return admin.firestore.Timestamp
+  return Timestamp
       .fromDate(date);
 }
 
@@ -586,7 +591,8 @@ function buildUpdatedLots({
 const syncOfflineSale = onCall(
     {
       timeoutSeconds: 60,
-      memory: "256MiB",
+        memory: "256MiB",
+        enforceAppCheck: true,
     },
 
     async (request) => {
@@ -710,6 +716,7 @@ const syncOfflineSale = onCall(
         // 5. TRANSAÇÃO
         // ====================================================================
 
+        const admitWriter = createStoreWriterAdmission(db, "syncOfflineSale", uid);
         const result =
           await db.runTransaction(
               async (transaction) => {
@@ -834,6 +841,16 @@ const syncOfflineSale = onCall(
                 // PRODUTOS
                 // ============================================================
 
+                // New-effect-only policy. Historical replay above never reaches it.
+                // C09: this payload has no immutable actor-bound command or
+                // request hash. Historical replay above remains read-only;
+                // fresh effects must use syncOfflineSaleV1 and its receipt.
+                await Promise.reject(new HttpsError("failed-precondition",
+                    "Pendência offline legada preservada para reconciliação.",
+                    {reason: "legacy-offline-intent-unproven"}));
+                await admitWriter(transaction, storeId);
+                assertOfflineItems(request.data.products, products);
+
                 const productSnapshots =
                   new Map();
 
@@ -870,6 +887,16 @@ const syncOfflineSale = onCall(
                     productSnapshot
                         .data() ||
                     {};
+
+                  const commercialSnapshot = await transaction.get(
+                      productRef.collection("commercialProfiles").doc("current"),
+                  );
+                  assertOfflineProduct({
+                    scope: {projectId: admin.app().options.projectId, storeId},
+                    productId: item.productId,
+                    product: productSnapshot,
+                    commercial: commercialSnapshot,
+                  });
 
                   const canonicalName =
                     normalizeString(
@@ -952,9 +979,10 @@ const syncOfflineSale = onCall(
                 }
 
                 // ============================================================
-                // FASE 2 - ESCRITAS DE ESTOQUE
+                // FASE 2 - PREPARAÇÃO DE TODOS OS EFEITOS DE ESTOQUE
                 // ============================================================
 
+                const stockWrites = [];
                 for (
                   const item of products
                 ) {
@@ -1019,7 +1047,7 @@ const syncOfflineSale = onCall(
                       );
                     }
 
-                    transaction.update(
+                    stockWrites.push([
                         productRef,
                         {
                           quantidade:
@@ -1030,7 +1058,7 @@ const syncOfflineSale = onCall(
                                         .quantity,
                                 ),
                         },
-                    );
+                    ]);
 
                     continue;
                   }
@@ -1050,7 +1078,7 @@ const syncOfflineSale = onCall(
                         canonicalName,
                     });
 
-                  transaction.update(
+                  stockWrites.push([
                       productRef,
                       {
                         quantidade:
@@ -1061,7 +1089,7 @@ const syncOfflineSale = onCall(
                           lotResult
                               .updatedLots,
                       },
-                  );
+                  ]);
                 }
 
                 // ============================================================
@@ -1072,6 +1100,10 @@ const syncOfflineSale = onCall(
                   archivedProductsAtSync
                       .length >
                   0;
+
+                // All real snapshots and historical predicates have passed.
+                // No new-effect gate or FIFO preparation runs after the first write.
+                for (const [ref, patch] of stockWrites) transaction.update(ref, patch);
 
                 transaction.create(
                     saleRef,

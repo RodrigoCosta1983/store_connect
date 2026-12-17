@@ -5,13 +5,25 @@ const axios = require("axios");
 const {asaasApiKey, getAsaasApiKey} = require("./asaasSecrets");
 
 const {resolveAsaasConfig} = require("./asaasConfig");
+const {assertStoreFinancialAdmission} = require("./storeFinancialAdmission");
+const {completeListResponse} = require("./asaasCompleteList");
+const {billingReadState, billingReadFailure} = require("./billingReadPolicy");
+const readFinancialList = (url, options) => completeListResponse(axios.get, url, options);
+async function verifyOfficialSubscription(storeId, store, key) {
+  const response = await axios.get(`${resolveAsaasConfig().baseUrl}/subscriptions/${store.asaasSubscriptionId}`,
+    {headers: {access_token: key, "User-Agent": "StoreConnectApp/1.0"}});
+  const sub = response.data;
+  if (!sub || sub.id !== store.asaasSubscriptionId || sub.customer !== store.asaasCustomerId || sub.externalReference !== storeId) {
+    throw new HttpsError("failed-precondition", "Assinatura oficial exige conferencia.");
+  }
+}
 
 
   /**
    * --- PORTAL DO CLIENTE (ASAAS) ---
    * --- FUNÇÃO PARA PEGAR O LINK DO PORTAL DO CLIENTE (ASAAS) ---
    */
-  exports.getAsaasPortalUrl = onCall({secrets: [asaasApiKey]}, async (request) => {
+  exports.getAsaasPortalUrl = onCall({secrets: [asaasApiKey], enforceAppCheck: true}, async (request) => {
     if (!request.auth) {
       throw new HttpsError(
         "unauthenticated",
@@ -23,19 +35,16 @@ const {resolveAsaasConfig} = require("./asaasConfig");
       request.auth.uid;
 
     const storeId =
-      request.data.storeId;
+      request.data?.storeId;
 
-    if (!storeId) {
+    if (typeof storeId !== "string" || !storeId.trim() || storeId.includes("/")) {
       throw new HttpsError(
         "invalid-argument",
         "O ID da loja é obrigatório."
       );
     }
 
-    resolveAsaasConfig();
-    const ASAAS_API_KEY =
-      getAsaasApiKey();
-
+    const config = resolveAsaasConfig();
     const db =
       admin.firestore();
 
@@ -130,16 +139,22 @@ const {resolveAsaasConfig} = require("./asaasConfig");
       const asaasSubscriptionId =
         storeData.asaasSubscriptionId;
 
-      if (!asaasSubscriptionId) {
+      if (billingReadState(storeData) !== "bound") {
         throw new HttpsError(
           "failed-precondition",
-          "Esta loja ainda não possui uma assinatura financeira oficial."
+          "Esta loja ainda não possui uma assinatura financeira oficial.",
+          {reason: billingReadState(storeData) === "unbound" ? "no_subscription" : "incomplete_binding"}
         );
       }
+      if (!config.operationsEnabled) throw new HttpsError("failed-precondition",
+          "Consulta ao provedor bloqueada neste ambiente.", {reason: "provider_operations_disabled"});
+      await assertStoreFinancialAdmission({db, config, storeId, storeData, operation: "subscription.read"});
+      const ASAAS_API_KEY = getAsaasApiKey();
+      await verifyOfficialSubscription(storeId, storeData, ASAAS_API_KEY);
 
       // Busca somente cobranças da assinatura oficial da loja.
       const response =
-        await axios.get(
+        await readFinancialList(
           `${resolveAsaasConfig().baseUrl}/payments`,
           {
             headers: {
@@ -162,6 +177,11 @@ const {resolveAsaasConfig} = require("./asaasConfig");
 
       const payments =
         response.data?.data || [];
+      if (!Array.isArray(response.data?.data) || response.data.hasMore !== false ||
+          payments.some(p => p.subscription !== asaasSubscriptionId || p.customer !== storeData.asaasCustomerId ||
+            (p.externalReference && p.externalReference !== storeId))) {
+        throw new HttpsError("failed-precondition", "Consulta de cobrancas incompleta ou divergente.");
+      }
 
       // Somente cobranças que ainda podem ser pagas.
       //
@@ -233,16 +253,11 @@ const {resolveAsaasConfig} = require("./asaasConfig");
         throw error;
       }
 
-      console.error(
-        "Erro ao buscar cobrança Asaas:",
-        error.response?.data ||
-        error.message ||
-        error
-      );
-
+      const failure = billingReadFailure(error);
       throw new HttpsError(
-        "internal",
-        "Erro ao conectar com o financeiro."
+        failure.code,
+        "Consulta financeira indisponível.",
+        {reason: failure.reason}
       );
     }
   });
@@ -251,17 +266,17 @@ const {resolveAsaasConfig} = require("./asaasConfig");
    * --- LISTAR FATURAS DO ASAAS ---
    * Busca o histórico de cobranças de uma loja para exibir no app.
    */
-  exports.listAsaasInvoices = onCall({secrets: [asaasApiKey]}, async (request) => {
+  exports.listAsaasInvoices = onCall({secrets: [asaasApiKey], enforceAppCheck: true}, async (request) => {
     if (!request.auth) {
       throw new HttpsError("unauthenticated", "O usuário deve estar logado.");
     }
 
-    resolveAsaasConfig();
-    const ASAAS_API_KEY = getAsaasApiKey();
     const userId = request.auth.uid;
 
-    const storeId = request.data.storeId;
-    if (!storeId) {
+    const config = resolveAsaasConfig();
+
+    const storeId = request.data?.storeId;
+    if (typeof storeId !== "string" || !storeId.trim() || storeId.includes("/")) {
       throw new HttpsError("invalid-argument", "O ID da loja é obrigatório.");
     }
 
@@ -358,20 +373,31 @@ const {resolveAsaasConfig} = require("./asaasConfig");
       const asaasSubscriptionId =
         storeData.asaasSubscriptionId;
 
-      if (!asaasSubscriptionId) {
+      if (billingReadState(storeData) === "unbound") {
+        return {invoices: [], hasMore: false, billingState: "no_subscription"};
+      }
+      if (billingReadState(storeData) !== "bound") {
         throw new HttpsError(
           "failed-precondition",
-          "Loja sem assinatura financeira oficial."
+          "Vínculo financeiro incompleto; conferência necessária.",
+          {reason: "incomplete_binding"}
         );
       }
 
       // Busca somente cobranças da assinatura oficial da loja.
       //
       // IMPORTANTE:
+      if (!config.operationsEnabled) throw new HttpsError("failed-precondition",
+          "Consulta ao provedor bloqueada neste ambiente.", {reason: "provider_operations_disabled"});
+      await assertStoreFinancialAdmission({db, config, storeId, storeData, operation: "subscription.read"});
+      const ASAAS_API_KEY = getAsaasApiKey();
+      await verifyOfficialSubscription(storeId, storeData, ASAAS_API_KEY);
+
+      // IMPORTANTE:
       // Não usamos apenas customer/asaasCustomerId porque um mesmo customer
       // pode estar associado a mais de uma loja no Asaas. O isolamento
       // financeiro deve seguir a asaasSubscriptionId oficial do Firestore.
-      const response = await axios.get(`${resolveAsaasConfig().baseUrl}/payments`, {
+      const response = await readFinancialList(`${resolveAsaasConfig().baseUrl}/payments`, {
         headers: {
           "access_token": ASAAS_API_KEY,
           "User-Agent": "StoreConnectApp/1.0"
@@ -382,8 +408,10 @@ const {resolveAsaasConfig} = require("./asaasConfig");
         }
       });
 
-      if (!response.data || !response.data.data) {
-        return { invoices: [] };
+      if (!Array.isArray(response.data?.data) || typeof response.data.hasMore !== "boolean" ||
+          response.data.data.some(p => p.subscription !== asaasSubscriptionId || p.customer !== storeData.asaasCustomerId ||
+            (p.externalReference && p.externalReference !== storeId))) {
+        throw new HttpsError("failed-precondition", "Consulta de faturas incompleta ou divergente.");
       }
 
       // Mapeia apenas os dados que o Flutter precisa
@@ -398,21 +426,18 @@ const {resolveAsaasConfig} = require("./asaasConfig");
       // Ordena da mais antiga para a mais nova, para as faturas atrasadas/atuais aparecerem primeiro
       invoices.sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
 
-      return { invoices: invoices };
+      return { invoices, hasMore: response.data.hasMore };
 
     } catch (error) {
       if (error instanceof HttpsError) {
         throw error;
       }
 
-      console.error(
-        "Erro ao listar faturas:",
-        error.message
-      );
-
+      const failure = billingReadFailure(error);
       throw new HttpsError(
-        "internal",
-        "Erro ao conectar com o servidor financeiro."
+        failure.code,
+        "Consulta financeira indisponível.",
+        {reason: failure.reason}
       );
     }
   });

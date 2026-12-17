@@ -1,4 +1,5 @@
 "use strict";
+const {createStoreWriterAdmission} = require("../sales/storeWriterAdmission");
 
 const {
   onCall,
@@ -235,6 +236,7 @@ async function upsertCategoryHandler(
   // de qualquer escrita.
   // ============================================================
 
+  const admitWriter = createStoreWriterAdmission(db, "upsertCategory", uid);
   const transactionResult =
     await db.runTransaction(
       async (transaction) => {
@@ -318,6 +320,7 @@ async function upsertCategoryHandler(
           );
         }
 
+        await admitWriter(transaction, storeId);
         const categoriesRef =
           storeRef.collection(
             "categories",

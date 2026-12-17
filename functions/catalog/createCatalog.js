@@ -224,6 +224,8 @@ async function resolveDynamicCatalogSections({
   storeRef,
   storedDynamicSections,
   excludedProductIds = new Set(),
+  reader = null,
+  includeVariants = false,
 }) {
   const normalizedSections =
     normalizeStoredDynamicSections(
@@ -248,25 +250,10 @@ async function resolveDynamicCatalogSections({
   const queryPromises = [];
 
   for (const categoryId of activeCategoryIds) {
-    queryPromises.push(
-        productsCollection
-            .where(
-                "categoryIds",
-                "array-contains",
-                categoryId,
-            )
-            .get(),
-    );
-
-    queryPromises.push(
-        productsCollection
-            .where(
-                "categoryId",
-                "==",
-                categoryId,
-            )
-            .get(),
-    );
+    const modern = productsCollection.where("categoryIds", "array-contains", categoryId);
+    const legacy = productsCollection.where("categoryId", "==", categoryId);
+    queryPromises.push(reader ? reader.get(modern) : modern.get());
+    queryPromises.push(reader ? reader.get(legacy) : legacy.get());
   }
 
   const querySnapshots =
@@ -359,6 +346,16 @@ async function resolveDynamicCatalogSections({
             productSnapshot,
             sectionProducts.length,
         );
+
+      if (includeVariants && productData.productKind === "variantParent" && productData.isArchived !== true) {
+        const options = await require("./variantCatalogV1").publicRows(storeRef.firestore, storeRef, productSnapshot.id, reader);
+        if (sectionProducts.length + options.length > MAX_DYNAMIC_PRODUCTS_PER_SECTION) {
+          throw new HttpsError("failed-precondition", "As opções excedem o limite da seção dinâmica. Publique esse pai na seleção principal.");
+        }
+        sectionProducts.push(...options.map((row, i) => ({...row, position: sectionProducts.length + i, categoryName: productData.categoryName || ""})));
+        if (options.length) allowedProductIds.add(productSnapshot.id);
+        continue;
+      }
 
       if (!product) {
         continue;
@@ -788,6 +785,14 @@ function validateCatalogProduct(productSnapshot, productId) {
     );
   }
 
+  // Selecting a parent explicitly publishes its active options, never the parent.
+  if (productData.productKind === "variantParent") {
+    if (productData.variantSchemaVersion !== 1 || productData.quantidade !== 0 ||
+        !Array.isArray(productData.lotes) || productData.lotes.length) {
+      throw new HttpsError("failed-precondition", "Estrutura do produto pai inválida.");
+    }
+    return;
+  }
   const availableQuantity = Number(productData.quantidade ?? 0);
 
   if (
@@ -1846,7 +1851,8 @@ const getCatalogRequest = onCall(
       }
       let lifecycle;
       try {
-        lifecycle = projectCatalogRequestDetailFields(saved);
+        lifecycle = projectCatalogRequestDetailFields(saved.requestVersion === 3 ? {...saved, requestVersion: 2} : saved);
+        if (saved.requestVersion === 3) lifecycle.requestVersion = 3;
       } catch (error) {
         throw invalidSnapshot();
       }
@@ -1860,15 +1866,16 @@ const getCatalogRequest = onCall(
       const productIds = new Set();
       const items = itemsSnapshot.docs.map((itemDocument) => {
         const item = itemDocument.data();
+        const identity = saved.requestVersion === 3 ? JSON.stringify([item.productId, item.variantId ?? null]) : item.productId;
         if (
           !normalizeString(item.productId) || item.productId.includes("/") ||
-          productIds.has(item.productId) || !normalizeString(item.name) ||
+          productIds.has(identity) || !normalizeString(item.name) ||
           !Number.isSafeInteger(item.quantity) || item.quantity < 1 ||
           !validMoney(item.price) || !validMoney(item.subtotal)
         ) {
           throw invalidSnapshot();
         }
-        productIds.add(item.productId);
+        productIds.add(identity);
         return {
           itemId: itemDocument.id,
           productId: item.productId,
@@ -1876,6 +1883,9 @@ const getCatalogRequest = onCall(
           quantity: item.quantity,
           price: item.price,
           subtotal: item.subtotal,
+          ...(saved.requestVersion === 3 ? {schemaVersion: 3, variantId: item.variantId ?? null,
+            parentName: item.parentName ?? null, attributes: item.attributes ?? [], cod: item.cod ?? null,
+            unitPriceCents: item.unitPriceCents, subtotalCents: item.subtotalCents} : {}),
         };
       });
       return {
@@ -2331,6 +2341,13 @@ const getPublicCatalog = onCall(
           continue;
         }
 
+        if (productData.productKind === "variantParent") {
+          const options = await require("./variantCatalogV1").publicRows(db, storeRef, item.productId);
+          products.push(...options.map(row => ({...row, position: item.position, categoryName: productData.categoryName || ""})));
+          if (products.length > 400) throw new HttpsError("failed-precondition", "Reduza as opções deste catálogo.");
+          continue;
+        }
+
         const quantidade =
           Number(productData.quantidade ?? 0);
 
@@ -2397,6 +2414,7 @@ const getPublicCatalog = onCall(
           catalogData.dynamicSections,
         excludedProductIds:
           mainCatalogProductIds,
+        includeVariants: true,
       });
 
       // ======================================================================
@@ -2974,6 +2992,7 @@ const submitPublicCatalogSelection = onCall(
 );
 
 module.exports = {
+  variantCatalogSupport: {resolveDynamicCatalogSections},
   previewCatalog,
   createCatalog,
   listCatalogs,

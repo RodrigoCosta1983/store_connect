@@ -88,11 +88,16 @@ void main(){
  testWidgets('ordinary legacy checkout still commits one sale and stock decrement before the receipt',(tester)async{
   h.root={};await open(tester);
   // Existing legacy path inspects IndexedDB; keep its completion in runAsync.
-  late Completer<void> confirmed;
+  final confirmed=Completer<void>();
   void changed(){if(cart.items.isEmpty&&!confirmed.isCompleted)confirmed.complete();}
   cart.addListener(changed);addTearDown(()=>cart.removeListener(changed));
   await tester.runAsync(()async{
-    confirmed=Completer<void>();await tester.tap(find.text('Dinheiro'));await confirmed.future;
+    await tester.tap(find.text('Dinheiro'));
+    await confirmed.future.timeout(
+      const Duration(seconds: 12),
+      onTimeout: () => throw TimeoutException(
+        'Legacy checkout: cart confirmation not observed'),
+    );
   });
   await tester.pumpAndSettle();
   expect(writes,0);expect(h.calls,isEmpty);expect(cart.items,isEmpty);
@@ -101,7 +106,7 @@ void main(){
   expect(find.text('Imprimir cupom'),findsOneWidget);
   await tester.tap(find.text('Não, finalizar'));await tester.pumpAndSettle();
   expect(db.commits,hasLength(1));expect(find.text('Escolha a forma de pagamento'),findsNothing);
- });
+ }, timeout: const Timeout(Duration(seconds: 45)));
  testWidgets('read-only original-result action preserves a changed current cart and never resends',(tester)async{
   loseResponse=true;await open(tester);await tester.tap(find.text('Dinheiro'));await tester.pumpAndSettle();
   final revision=cart.revision;
@@ -110,8 +115,11 @@ void main(){
   await tester.pump();await tester.pump(const Duration(milliseconds:300));
   expect(find.text('Resultado da venda protegida'),findsOneWidget);expect(writes,1);
   expect(identical(cart.revision,revision),true);expect(cart.items,isNotEmpty);
-  await tester.tap(find.text('Manter referencia'));await tester.pumpAndSettle();
+  await tester.tap(find.text('Manter referencia'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds:300));
+  expect(find.text('Resultado da venda protegida'),findsNothing);
   expect((await h.open().writer.pending())!['status'],'confirmed');expect(writes,1);
   expect(db.commits,isEmpty);
- });
+ }, timeout: const Timeout(Duration(seconds: 45)));
 }

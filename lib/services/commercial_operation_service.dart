@@ -91,6 +91,44 @@ class CommercialOperationService {
     return record;
   }
 
+  // F15: expose the original slot without sending, acknowledging or modifying it.
+  Future<Map<String,dynamic>?> _manualRecord(Map<String,dynamic> scope,bool Function() current)async{
+    if(!current())throw StateError('Sessão comercial substituída.');
+    final raw=await store.read(_key(scope,CommercialOperation.manualCash));
+    if(!current())throw StateError('Sessão comercial substituída.');
+    if(raw==null)return null;
+    final record=_decode(raw,scope);
+    if(record['state']=='idle')return null;
+    if(record['state']!='active'||record['operation']!='manual-cash-v1')throw StateError('Registro comercial inválido. Intenção preservada.');
+    final command=saleObject(record['command']);
+    saleKeys(command,{'schemaVersion','requestId','scope','amountCents','type','category','reason','occurredAtMs','paymentMethod'},{'schemaVersion','requestId','scope','amountCents','type','category','reason','occurredAtMs'});
+    if(command['schemaVersion']!=1||saleJson(command['scope'])!=saleJson(scope)||!{'Entrada','Saída'}.contains(command['type'])||saleInteger(command['amountCents'],positive:true)>100000000000||saleInteger(command['occurredAtMs'])<946684800000||saleInteger(command['occurredAtMs'])>4165516800000||command['category'] is! String||command['reason'] is! String)throw StateError('Comando financeiro inválido. Intenção preservada.');
+    saleId(command['requestId']);
+    if(command.containsKey('paymentMethod')&&!{'Dinheiro','PIX','Cartão de crédito','Cartão de débito'}.contains(command['paymentMethod']))throw StateError('Meio de pagamento inválido. Intenção preservada.');
+    final result=saleObject(record['result']??{});
+    if({'confirmed','rejected'}.contains(result['status'])){
+      if(result['requestId']!=command['requestId']||result['status']=='confirmed'&&(result['cashFlowId']!='manual-cash-v1-${saleHash(command['requestId'])}'||result['replayed'] is! bool))throw StateError('Resultado financeiro incompatível. Intenção preservada.');
+    }
+    return record;
+  }
+
+  Future<Map<String,dynamic>?> inspectManualCash(Map<String,dynamic> scope,bool Function() current)async{
+    final record=await _manualRecord(scope,current);if(record==null)return null;
+    final result=saleObject(record['result']??{});
+    return {'status':result['status']??'pending','localTerminal':{'confirmed','rejected'}.contains(result['status'])};
+  }
+
+  Future<Map<String,dynamic>> lookupManualCashOnly(Map<String,dynamic> scope,bool Function() current)async{
+    final record=await _manualRecord(scope,current);
+    if(record==null)throw StateError('Nenhuma movimentação anterior neste dispositivo.');
+    final command=saleObject(record['command']);
+    final result=await call(CommercialOperation.manualCash.queryEndpoint,command);
+    if(!current())throw StateError('Sessão comercial substituída.');
+    if(result['requestId']!=command['requestId']||!{'confirmed','rejected','not-recorded','pending','identity-conflict'}.contains(result['status'])||result['status']=='confirmed'&&result['cashFlowId']!='manual-cash-v1-${saleHash(command['requestId'])}')throw const FormatException('Resultado incompatível. Intenção preservada.');
+    final local=saleObject(record['result']??{});
+    return {...result,'localTerminal':{'confirmed','rejected'}.contains(local['status'])&&local['status']==result['status']};
+  }
+
   Future<Map<String, dynamic>> execute({
     required CommercialOperation operation,
     required Map<String, dynamic> scope,

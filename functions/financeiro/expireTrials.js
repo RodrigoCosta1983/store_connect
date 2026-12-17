@@ -212,6 +212,7 @@ async function expireStoreIfNeeded({
 
     transaction.update(storeRef, {
       subscriptionStatus: "inactive",
+      subscriptionInactiveReason: "trial_expired",
       trialExpiredAt: serverTimestamp,
       subscriptionStatusUpdatedAt: serverTimestamp,
       subscriptionStatusUpdatedBy: "system:expireTrials",

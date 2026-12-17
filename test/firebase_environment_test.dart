@@ -174,6 +174,9 @@ void main() {
   );
 
   group('Android bootstrap with native channel and Firebase mocked', () {
+    // Match the flavor supplied to flutter test; test the opposite identity explicitly.
+    final selectedEnvironment = appFlavor == 'prod' ? AppEnvironment.production : AppEnvironment.hml;
+    final otherEnvironment = selectedEnvironment == AppEnvironment.production ? AppEnvironment.hml : AppEnvironment.production;
     late _FirebaseHost host;
     late Map<String, String> native;
     final messenger =
@@ -185,9 +188,9 @@ void main() {
       host = _FirebaseHost();
       TestFirebaseCoreHostApi.setUp(host);
       native = {
-        'flavor': 'hml',
-        'projectId': AppEnvironment.hml.projectId,
-        'appId': AppEnvironment.hml.androidAppId,
+        'flavor': selectedEnvironment.androidFlavor,
+        'projectId': selectedEnvironment.projectId,
+        'appId': selectedEnvironment.androidAppId,
       };
       messenger.setMockMethodCallHandler(
         nativeConfigurationChannel,
@@ -203,7 +206,7 @@ void main() {
     });
     test('opposite entrypoint fails before Firebase initialization', () async {
       await expectLater(
-        initializeEnvironmentFirebase(AppEnvironment.production),
+        initializeEnvironmentFirebase(otherEnvironment),
         throwsStateError,
       );
       expect(host.initializes, 0);
@@ -211,9 +214,9 @@ void main() {
     test(
       'native flavor mismatch fails before Firebase initialization',
       () async {
-        native['flavor'] = 'prod';
+        native['flavor'] = otherEnvironment.androidFlavor;
         await expectLater(
-          initializeEnvironmentFirebase(AppEnvironment.hml),
+          initializeEnvironmentFirebase(selectedEnvironment),
           throwsStateError,
         );
         expect(host.initializes, 0);
@@ -222,28 +225,48 @@ void main() {
     test(
       'native project mismatch fails before Firebase initialization',
       () async {
-        native['projectId'] = 'store-connect-app';
+        native['projectId'] = otherEnvironment.projectId;
         await expectLater(
-          initializeEnvironmentFirebase(AppEnvironment.hml),
+          initializeEnvironmentFirebase(selectedEnvironment),
           throwsStateError,
         );
         expect(host.initializes, 0);
       },
     );
     test('native app mismatch fails before Firebase initialization', () async {
-      native['appId'] = AppEnvironment.production.androidAppId;
+      native['appId'] = otherEnvironment.androidAppId;
       await expectLater(
-        initializeEnvironmentFirebase(AppEnvironment.hml),
+        initializeEnvironmentFirebase(selectedEnvironment),
         throwsStateError,
       );
       expect(host.initializes, 0);
     });
+    for (final field in ['projectId', 'appId']) {
+      for (final invalid in [null, '', '   ']) {
+        test(
+          'native $field missing or blank ($invalid) fails closed',
+          () async {
+            if (invalid == null) {
+              native.remove(field);
+            } else {
+              native[field] = invalid;
+            }
+            await expectLater(
+              initializeEnvironmentFirebase(selectedEnvironment),
+              throwsStateError,
+            );
+            expect(host.initializes, 0);
+            expect(() => AppConfiguration.environment, throwsStateError);
+          },
+        );
+      }
+    }
     test('native channel failures are sanitized', () async {
       messenger.setMockMethodCallHandler(nativeConfigurationChannel, (_) async {
         throw PlatformException(code: 'failure', message: 'sensitive-fixture');
       });
       await expectLater(
-        initializeEnvironmentFirebase(AppEnvironment.hml),
+        initializeEnvironmentFirebase(selectedEnvironment),
         throwsA(
           isA<StateError>().having(
             (error) => error.message,
@@ -257,7 +280,7 @@ void main() {
     test('post-initialize project mismatch is rejected', () async {
       host.mismatch = true;
       await expectLater(
-        initializeEnvironmentFirebase(AppEnvironment.hml),
+        initializeEnvironmentFirebase(selectedEnvironment),
         throwsStateError,
       );
       expect(host.initializes, 1);
@@ -266,7 +289,7 @@ void main() {
     test('unsupported iOS is explicitly rejected', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       await expectLater(
-        initializeEnvironmentFirebase(AppEnvironment.hml),
+        initializeEnvironmentFirebase(selectedEnvironment),
         throwsUnsupportedError,
       );
       expect(host.initializes, 0);
@@ -274,15 +297,15 @@ void main() {
     test(
       'matching native flavor and identity initialize the selected app',
       () async {
-        await initializeEnvironmentFirebase(AppEnvironment.hml);
-        expect(Firebase.app().options.projectId, 'store-connect-hml');
-        expect(AppConfiguration.environment, AppEnvironment.hml);
+        await initializeEnvironmentFirebase(selectedEnvironment);
+        expect(Firebase.app().options.projectId, selectedEnvironment.projectId);
+        expect(AppConfiguration.environment, selectedEnvironment);
         final googleSignIn = createGoogleSignIn();
         expect(googleSignIn.clientId, isNull);
         expect(googleSignIn.serverClientId, isNull);
         expect(host.initializes, 1);
         expect(
-          () => AppConfiguration.configure(AppEnvironment.production),
+          () => AppConfiguration.configure(otherEnvironment),
           throwsStateError,
         );
       },

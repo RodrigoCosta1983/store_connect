@@ -1,4 +1,5 @@
 "use strict";
+const {createStoreWriterAdmission} = require("../sales/storeWriterAdmission");
 
 const {
   onCall,
@@ -140,6 +141,7 @@ const deleteCategory =
       // 2. TRANSACAO
       // =========================================================
 
+      const admitWriter = createStoreWriterAdmission(db, "deleteCategory", uid);
       await db.runTransaction(
         async (transaction) => {
           // -----------------------------------------------------
@@ -230,6 +232,7 @@ const deleteCategory =
           // CATEGORIA
           // -----------------------------------------------------
 
+          await admitWriter(transaction, storeId);
           const categoryRef =
             storeRef
               .collection("categories")

@@ -1,3 +1,5 @@
+import '../../services/product_label_access.dart';
+import '../../widgets/product_label_dialog.dart';
 import '../../services/prod_f10_target.dart';
 import '../../services/variant_catalog_summary.dart';
 import '../../widgets/variant_catalog_summary_builder.dart';
@@ -4160,6 +4162,9 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                               _showProductDialog(product: productDoc),
                           tooltip: 'Editar',
                         ),
+                        if (f11HmlEnabled && !isVariantParent)
+                          IconButton(tooltip: 'Imprimir etiqueta', icon: const Icon(Icons.label_outline),
+                            onPressed: () => showSimpleProductLabel(context, widget.storeId, productDoc.id)),
                         if (canArchiveProducts)
                           IconButton(
                             icon: Icon(
@@ -4571,6 +4576,9 @@ class _ManageProductsScreenState extends State<ManageProductsScreen> {
                     icon: const Icon(Icons.edit, color: Colors.blueAccent),
                     onPressed: () => _showProductDialog(product: productDoc),
                   ),
+                  if (f11HmlEnabled && !isVariantParent)
+                    IconButton(tooltip: 'Imprimir etiqueta', icon: const Icon(Icons.label_outline),
+                      onPressed: () => showSimpleProductLabel(context, widget.storeId, productDoc.id)),
 
                   if (canArchiveProducts)
                     IconButton(

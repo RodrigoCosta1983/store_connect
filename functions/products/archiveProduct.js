@@ -55,6 +55,7 @@
 // ============================================================================
 
 "use strict";
+const {createStoreWriterAdmission} = require("../sales/storeWriterAdmission");
 
 const {
   onCall,
@@ -62,6 +63,7 @@ const {
 } = require("firebase-functions/v2/https");
 
 const admin = require("firebase-admin");
+const {prepareCodeChange} = require("./productCodeReservation");
 
 function normalizeString(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -198,6 +200,7 @@ const archiveProduct = onCall(
       // 4. TRANSAÇÃO
       // ======================================================================
 
+      const admitWriter = createStoreWriterAdmission(db, "archiveProduct", uid);
       const result = await db.runTransaction(async (transaction) => {
         const productSnapshot = await transaction.get(productRef);
 
@@ -209,6 +212,7 @@ const archiveProduct = onCall(
         }
 
         const productData = productSnapshot.data() || {};
+        await prepareCodeChange(transaction, storeRef, productId, productData.cod, productData.cod);
 
         // ------------------------------------------------------------------
         // IDEMPOTÊNCIA
@@ -220,9 +224,12 @@ const archiveProduct = onCall(
           };
         }
 
+        await admitWriter(transaction, storeId);
         const before = productAuditSnapshot(productData);
         const now = admin.firestore.FieldValue.serverTimestamp();
 
+        // Archived products retain their product-code reservation so restoration
+        // preserves identity and historical uniqueness.
         transaction.update(
             productRef,
             {

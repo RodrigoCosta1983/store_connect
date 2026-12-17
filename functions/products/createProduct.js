@@ -1,4 +1,6 @@
 "use strict";
+const pilotContexts=new WeakMap(),pilotPolicy=require('../pilot/pilotWriterPolicy');
+const {createStoreWriterAdmission} = require("../sales/storeWriterAdmission");
 
 const {
   createHash,
@@ -24,6 +26,8 @@ const {
 const {
   normalizeStoredParentCategoryId,
 } = require("../categories/categoryHierarchyContract");
+
+const {prepareCodeChange} = require("./productCodeReservation");
 
 const ALLOWED_ROLES =
   new Set([
@@ -249,6 +253,7 @@ const createProduct =
       memory: "256MiB",
     },
     async (request) => {
+      const pilot=pilotContexts.get(request);pilotContexts.delete(request);
       // ============================================================
       // 1. AUTENTICACAO
       // ============================================================
@@ -309,6 +314,7 @@ const createProduct =
       // 3. TRANSACAO
       // ============================================================
 
+      const admitWriter = pilot ? pilot.composition.makeAdmission(db,uid,{scope:pilot.scope,requestId}) : createStoreWriterAdmission(db, "createProduct", uid);
       const transactionResult =
         await db.runTransaction(
           async (transaction) => {
@@ -398,6 +404,7 @@ const createProduct =
             // O ID nunca usa requestId diretamente como document ID.
             // ------------------------------------------------------
 
+            if(pilot && storeId!==pilot.scope.storeId)throw new HttpsError('permission-denied','pilot-product-store-changed');
             const receiptId =
               buildReceiptId({
                 storeId,
@@ -441,6 +448,8 @@ const createProduct =
             // Apenas a persistencia de fiscal exige Business ativo.
             // ------------------------------------------------------
 
+            if(pilot?.queryOnly)return {status:'not-recorded',requestId,definitive:false};
+            const admissionCommit=await admitWriter(transaction, storeId);
             if (
               Object.prototype.hasOwnProperty.call(
                 product,
@@ -487,6 +496,10 @@ const createProduct =
                 .doc(
                   candidateProductId,
                 );
+
+            const applyCodeChange = await prepareCodeChange(
+              transaction, storeRef, candidateProductId, "", product.cod,
+            );
 
             const productSnapshot =
               await transaction.get(
@@ -665,6 +678,8 @@ const createProduct =
                 serverTimestamp,
             };
 
+            if (product.cod) productDocument.cod = product.cod;
+
             if (
               Object.prototype.hasOwnProperty.call(
                 product,
@@ -714,6 +729,8 @@ const createProduct =
               );
 
             // Todas as leituras terminaram antes de qualquer write.
+            if(admissionCommit)admissionCommit();
+            applyCodeChange();
             transaction.set(
               productRef,
               productDocument,
@@ -764,6 +781,7 @@ const createProduct =
           },
         );
 
+      if(transactionResult.status==='not-recorded')return transactionResult;
       return {
         success: true,
 
@@ -779,3 +797,4 @@ const createProduct =
 module.exports = {
   createProduct,
 };
+module.exports.createPilotHandlers=(p,scope)=>require('./pilotProductAdapter')(createProduct,pilotContexts,p,scope);

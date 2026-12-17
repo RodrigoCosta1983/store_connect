@@ -57,7 +57,8 @@
 const { onRequest } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const axios = require("axios");
-const {asaasApiKey, getAsaasApiKey} = require("./asaasSecrets");
+const {asaasApiKey, getAsaasApiKey, asaasWebhookToken} = require("./asaasSecrets");
+const {authenticateAsaasWebhook} = require("./asaasWebhookAuth");
 
 const {
   SUBSCRIPTION_PLANS,
@@ -68,7 +69,27 @@ const {
 // -----------------------------------------------------------------------------
 
 const {resolveAsaasConfig} = require("./asaasConfig");
+const {classifyAsaasBindingOrigin} = require("./asaasBindingOrigin");
+const {checkStoreFinancialAdmission} = require("./storeFinancialAdmission");
 
+
+// A2/03c: cada escrita deve usar a versao do documento lida antes da
+// consulta ao Asaas; nao sobrescrever mudanca de outro webhook, reconciliador
+// ou outro processo. Em conflito, devolver erro transitorio, nunca HTTP 200.
+function isConcurrentStoreChange(error) {
+  const code = String(error?.code || "").toUpperCase();
+  return code === "9" || code === "FAILED-PRECONDITION" ||
+    code === "FAILED_PRECONDITION";
+}
+
+async function updateStoreAtSnapshot(storeRef, snapshot, updateData) {
+  if (!snapshot || !snapshot.updateTime) {
+    const error = new Error("Versao do documento indisponivel para escrita financeira.");
+    error.code = "FAILED_PRECONDITION";
+    throw error;
+  }
+  await storeRef.update(updateData, {lastUpdateTime: snapshot.updateTime});
+}
 
 // -----------------------------------------------------------------------------
 // FUNÇÃO AUXILIAR
@@ -110,8 +131,12 @@ async function getSubscriptionBillingState(
     }
   );
 
-  const overduePayments =
-    overdueRes.data?.data || [];
+  // A2/03a: resposta ausente ou malformada nao equivale a zero atrasos.
+  if (!Array.isArray(overdueRes.data?.data)) {
+    throw new Error("asaas_overdue_payload_invalid");
+  }
+
+  const overduePayments = overdueRes.data.data;
 
   if (overduePayments.length > 0) {
     overduePayments.sort(
@@ -149,8 +174,12 @@ async function getSubscriptionBillingState(
     }
   );
 
-  const pendingPayments =
-    pendingRes.data?.data || [];
+  // A2/03a: nao presumir adimplencia diante de payload inesperado.
+  if (!Array.isArray(pendingRes.data?.data)) {
+    throw new Error("asaas_pending_payload_invalid");
+  }
+
+  const pendingPayments = pendingRes.data.data;
 
   if (pendingPayments.length > 0) {
     pendingPayments.sort(
@@ -252,10 +281,13 @@ async function getSubscriptionBillingState(
       );
     }
   } catch (error) {
-    console.log(
-      `ℹ️ Não foi possível consultar a assinatura ${subscriptionId}:`,
-      error.response?.data || error.message
+    // A2/03a: a consulta de fallback faz parte da conciliacao. Se falhar,
+    // nenhum evento de pagamento pode assumir que a loja esta regular.
+    console.warn(
+      "Consulta de assinatura para estado financeiro indisponivel.",
+      error.response?.status || error.code || "unknown"
     );
+    throw new Error("asaas_subscription_fallback_unavailable");
   }
 
   return {
@@ -270,8 +302,18 @@ async function getSubscriptionBillingState(
 // =============================================================================
 
 exports.asaasWebhook = onRequest(
-  {secrets: [asaasApiKey]},
+  {secrets: [asaasApiKey, asaasWebhookToken]},
   async (req, res) => {
+
+    if (req.method === "POST") {
+      const status = authenticateAsaasWebhook(req);
+      if (status !== 200) {
+        return res.status(status).send(status === 401 ? "Unauthorized" : "Service Unavailable");
+      }
+      if (!resolveAsaasConfig().operationsEnabled) {
+        return res.status(503).send("Service Unavailable");
+      }
+    }
 
     console.log(
       "\n\n╔════════════════════════════════════════════════════════════╗"
@@ -468,9 +510,57 @@ exports.asaasWebhook = onRequest(
       const storeData =
         storeSnap.data();
 
+      // A2/02c: IDs sem origem comprovada ou de outro ambiente nao
+      // podem modificar acesso, vencimentos ou vinculos financeiros.
+      // Nenhuma chamada Asaas ou escrita Firestore ocorre apos rejeicao.
+      const bindingOrigin = classifyAsaasBindingOrigin(
+        storeData,
+        resolveAsaasConfig()
+      );
+      if (!bindingOrigin.allowed) {
+        console.warn(
+          `Origem financeira nao comprovada. Motivo: ${bindingOrigin.reason}`
+        );
+        return res.json({
+          received: true,
+          status: "ignored_unverified_binding_origin",
+        });
+      }
+
+      const admission = await checkStoreFinancialAdmission({
+        db, storeId: storeIdParaAtualizar, storeData, config: resolveAsaasConfig(),
+        operation: "subscription.webhook",
+      });
+      if (!admission.allowed) {
+        return res.status(503).json({received: false, status: "financial_admission_denied"});
+      }
+
       const currentSubscriptionId =
         storeData.asaasSubscriptionId ||
         null;
+
+
+      // A2/02a: eventos com efeitos em acesso/vinculo exigem que a loja
+      // possua uma assinatura oficial, mesmo na busca por externalReference.
+      // A comparacao de IDs divergentes continua no guardiao abaixo.
+      const requiresOfficialSubscription =
+        event === "SUBSCRIPTION_DELETED" ||
+        event === "PAYMENT_OVERDUE" ||
+        event === "PAYMENT_CONFIRMED" ||
+        event === "PAYMENT_RECEIVED" ||
+        event === "PAYMENT_CREATED";
+
+      if (requiresOfficialSubscription &&
+          (!eventSubscriptionId || !currentSubscriptionId)) {
+        console.warn(
+          "Evento ignorado: assinatura oficial ausente para esta loja."
+        );
+
+        return res.json({
+          received: true,
+          status: "ignored_missing_official_subscription",
+        });
+      }
 
 
       // =======================================================================
@@ -569,7 +659,7 @@ exports.asaasWebhook = onRequest(
           `🗑️ Assinatura oficial removida: ${eventSubscriptionId}`
         );
 
-        await storeRef.update({
+        await updateStoreAtSnapshot(storeRef, storeSnap, {
 
           subscriptionStatus:
             "inactive",
@@ -659,12 +749,18 @@ exports.asaasWebhook = onRequest(
             );
 
         } catch (error) {
-
+          // A2/03a FAIL-CLOSED: nao transformar falha de API Asaas
+          // em billingState.hasOverdue=false para ativar/desbloquear loja.
+          // HTTP 503 permite tratar a entrega como nao processada.
+          // Nao registrar payload financeiro, token ou stack da resposta.
           console.error(
-            "⚠️ Não foi possível sincronizar cobranças:",
-            error.response?.data ||
-              error.message
+            "Estado financeiro indisponivel; evento nao processado.",
+            error.response?.status || error.code || "unavailable"
           );
+          return res.status(503).json({
+            received: false,
+            status: "billing_state_unavailable",
+          });
         }
       }
 
@@ -677,47 +773,51 @@ exports.asaasWebhook = onRequest(
         event === "PAYMENT_OVERDUE"
       ) {
 
-        const updateData = {
-          subscriptionStatus:
-            "overdue",
-        };
-
-
-        // ---------------------------------------------------------------------
-        // A DATA VENCIDA TEM PRIORIDADE
-        //
-        // Primeiro usamos a própria cobrança que gerou o webhook.
-        // Depois usamos a conciliação da assinatura.
-        // ---------------------------------------------------------------------
-
-        if (payment?.dueDate) {
-
-          updateData.nextDueDate =
-            payment.dueDate;
-
-        } else if (
-          billingState.nextDueDate
-        ) {
-
-          updateData.nextDueDate =
-            billingState.nextDueDate;
+        // A2/03b: o evento pode ter chegado depois da regularizacao.
+        // A fonte de verdade e a situacao atual consultada no Asaas,
+        // nunca o dueDate de um payload antigo.
+        if (!billingState.hasOverdue) {
+          console.log("PAYMENT_OVERDUE antigo ignorado: assinatura sem atraso atual.");
+          return res.json({
+            received: true,
+            status: "ignored_stale_overdue",
+          });
         }
 
-
-        const canonicalOverdueDueDate =
-          billingState.hasOverdue &&
-          billingState.nextDueDate
-            ? billingState.nextDueDate
-            : payment?.dueDate || null;
-
-
+        const canonicalOverdueDueDate = billingState.nextDueDate;
         if (
-          canonicalOverdueDueDate
+          typeof canonicalOverdueDueDate !== "string" ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(canonicalOverdueDueDate)
         ) {
-
-          updateData.overdueDueDate =
-            canonicalOverdueDueDate;
+          // Sem vencimento canonico valido nao alteramos o acesso.
+          // Falha temporaria para que a entrega nao seja dada como concluida.
+          console.error("Vencimento canonico invalido em conciliacao OVERDUE.");
+          return res.status(503).json({
+            received: false,
+            status: "invalid_overdue_date",
+          });
         }
+
+        // Eventos OVERDUE duplicados com metadados ja sincronizados
+        // nao geram novas escritas nem reiniciam o periodo de tolerancia.
+        if (
+          storeData.subscriptionStatus === "overdue" &&
+          storeData.overdueSince &&
+          storeData.nextDueDate === canonicalOverdueDueDate &&
+          storeData.overdueDueDate === canonicalOverdueDueDate
+        ) {
+          return res.json({
+            received: true,
+            status: "overdue_unchanged",
+            updatedStore: storeIdParaAtualizar,
+          });
+        }
+
+        const updateData = {
+          subscriptionStatus: "overdue",
+          nextDueDate: canonicalOverdueDueDate,
+          overdueDueDate: canonicalOverdueDueDate,
+        };
 
 
         // ---------------------------------------------------------------------
@@ -749,9 +849,7 @@ exports.asaasWebhook = onRequest(
         }
 
 
-        await storeRef.update(
-          updateData
-        );
+        await updateStoreAtSnapshot(storeRef, storeSnap, updateData);
 
         console.log(
           `⚠️ Loja ${storeIdParaAtualizar} entrou/permanece em ATRASO.`
@@ -814,9 +912,7 @@ exports.asaasWebhook = onRequest(
                 .serverTimestamp();
           }
 
-          await storeRef.update(
-            updateData
-          );
+          await updateStoreAtSnapshot(storeRef, storeSnap, updateData);
 
           // ===================================================================
           // 🔄 FINALIZA DOWNGRADE BUSINESS -> PRO
@@ -844,6 +940,24 @@ exports.asaasWebhook = onRequest(
           ) {
 
             try {
+
+              // Um outro evento pode ter alterado vinculo/plano depois da
+              // escrita de atraso. Releia antes de um PUT remoto.
+              const downgradeSnap = await storeRef.get();
+              const downgradeStore = downgradeSnap.exists
+                ? downgradeSnap.data() || {}
+                : {};
+              if (!downgradeSnap.exists ||
+                  downgradeStore.asaasSubscriptionId !== eventSubscriptionId ||
+                  downgradeStore.subscriptionType !== "business" ||
+                  downgradeStore.pendingPlanChange !== "pro" ||
+                  !classifyAsaasBindingOrigin(
+                    downgradeStore, resolveAsaasConfig()
+                  ).allowed) {
+                const changed = new Error("Downgrade requer nova verificacao da loja.");
+                changed.code = "FAILED_PRECONDITION";
+                throw changed;
+              }
 
               const PRO_PRICE =
                 SUBSCRIPTION_PLANS.pro.price;
@@ -888,7 +1002,7 @@ exports.asaasWebhook = onRequest(
               // com sucesso.
               // ---------------------------------------------------------------
 
-              await storeRef.update({
+              await updateStoreAtSnapshot(storeRef, downgradeSnap, {
                 subscriptionType:
                   "pro",
 
@@ -915,6 +1029,12 @@ exports.asaasWebhook = onRequest(
               );
 
             } catch (downgradeError) {
+              // Conflito de versao nao pode ser reconhecido como evento processado.
+              // Se o Asaas ja respondeu ao PUT, pendingPlanChange continua
+              // preservado e sera conciliado em etapa propria antes do PROD.
+              if (isConcurrentStoreChange(downgradeError)) {
+                throw downgradeError;
+              }
 
               // ---------------------------------------------------------------
               // IMPORTANTE:
@@ -925,11 +1045,17 @@ exports.asaasWebhook = onRequest(
               // a assinatura no Asaas ainda estiver como Business.
               // ---------------------------------------------------------------
 
+              // A2/03d: falha no downgrade NAO pode resultar em HTTP 200.
+              // Preservar pendingPlanChange e solicitar nova tentativa;
+              // nao expor payload/credenciais da resposta financeira nos logs.
               console.error(
-                "⚠️ Pagamento confirmado, mas falhou ao concluir downgrade:",
-                downgradeError.response?.data ||
-                  downgradeError.message
+                "Falha no downgrade; evento requer reprocessamento.",
+                downgradeError.response?.status || downgradeError.code || "unavailable"
               );
+              return res.status(503).json({
+                received: false,
+                status: "pending_downgrade_unresolved",
+              });
             }
           }
 
@@ -983,9 +1109,7 @@ exports.asaasWebhook = onRequest(
         }
 
 
-        await storeRef.update(
-          updateData
-        );
+        await updateStoreAtSnapshot(storeRef, storeSnap, updateData);
 
         console.log(
           `🎉 Loja ${storeIdParaAtualizar} ATIVADA.`
@@ -1078,9 +1202,7 @@ exports.asaasWebhook = onRequest(
             .length > 0
         ) {
 
-          await storeRef.update(
-            updateData
-          );
+          await updateStoreAtSnapshot(storeRef, storeSnap, updateData);
         }
 
 
@@ -1120,6 +1242,13 @@ exports.asaasWebhook = onRequest(
       });
 
     } catch (error) {
+      if (isConcurrentStoreChange(error)) {
+        console.warn("Mudanca simultanea no estado da loja; webhook sera reprocessado.");
+        return res.status(503).json({
+          received: false,
+          status: "store_concurrent_change",
+        });
+      }
 
       console.error(
         "❌ Erro crítico no webhook:",

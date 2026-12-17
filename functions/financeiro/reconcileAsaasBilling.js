@@ -10,6 +10,7 @@ const admin =
 const axios =
   require("axios");
 const {asaasApiKey, getAsaasApiKey} = require("./asaasSecrets");
+const {readCompleteAsaasList} = require("./asaasCompleteList");
 
 
 if (!admin.apps.length) {
@@ -22,6 +23,8 @@ const db =
 
 
 const {resolveAsaasConfig} = require("./asaasConfig");
+const {classifyAsaasBindingOrigin} = require("./asaasBindingOrigin");
+const {checkStoreFinancialAdmission} = require("./storeFinancialAdmission");
 
 
 const PAYMENT_PAGE_SIZE =
@@ -94,7 +97,12 @@ function getTodaySaoPaulo() {
 
 function getAsaasHeaders() {
 
-  resolveAsaasConfig();
+  // A2/02c: PRODUCAO permanece desabilitada, inclusive para leituras.
+  // Bloquear antes de consultar o secret ou o Firestore.
+  const config = resolveAsaasConfig();
+  if (!config.operationsEnabled) {
+    throw new Error("Asaas reconciliation operations disabled");
+  }
   const apiKey =
     getAsaasApiKey();
 
@@ -109,77 +117,13 @@ function getAsaasHeaders() {
 }
 
 
-async function fetchPaymentsByStatus(
-  subscriptionId,
-  status,
-  headers
-) {
-
-  const payments =
-    [];
-
-
-  for (
-    let page = 0;
-    page < MAX_PAYMENT_PAGES;
-    page++
-  ) {
-
-    const offset =
-      page *
-      PAYMENT_PAGE_SIZE;
-
-
-    const response =
-      await axios.get(
-        `${resolveAsaasConfig().baseUrl}/payments`,
-        {
-          headers,
-
-          params: {
-            subscription:
-              subscriptionId,
-
-            status,
-
-            limit:
-              PAYMENT_PAGE_SIZE,
-
-            offset,
-          },
-        }
-      );
-
-
-    const pagePayments =
-      response.data &&
-      Array.isArray(
-        response.data.data
-      )
-        ? response.data.data
-        : [];
-
-
-    payments.push(
-      ...pagePayments
-    );
-
-
-    if (
-      pagePayments.length <
-      PAYMENT_PAGE_SIZE
-    ) {
-
-      return payments;
-    }
-  }
-
-
-  throw new Error(
-    `Limite de paginacao excedido para ${status} da assinatura ${subscriptionId}.`
-  );
+async function fetchPaymentsByStatus(subscriptionId, status, headers) {
+  const rows = await readCompleteAsaasList({get: axios.get,
+    url: `${resolveAsaasConfig().baseUrl}/payments`, headers,
+    params: {subscription: subscriptionId, status}, pageSize: PAYMENT_PAGE_SIZE, maxPages: MAX_PAYMENT_PAGES});
+  if (rows.some(p => p.subscription !== subscriptionId || p.status !== status)) throw new Error('billing_identity_inconclusive');
+  return rows;
 }
-
 
 function isEffectiveOverdue(
   payment,
@@ -528,10 +472,31 @@ async function reconcileStore(
     };
   }
 
+  // A2/02c: nunca reconciliar uma assinatura sem origem explicitamente
+  // vinculada ao projeto/ambiente atual. Nao consulta a API nesse caso.
+  const bindingOrigin = classifyAsaasBindingOrigin(
+    store,
+    resolveAsaasConfig()
+  );
+  if (!bindingOrigin.allowed) {
+    console.warn(`Reconciliacao ignorou origem financeira nao comprovada para loja ${storeId}. Motivo: ${bindingOrigin.reason}`);
+    return {
+      storeId,
+      action: "SKIP_UNVERIFIED_BINDING_ORIGIN",
+    };
+  }
 
   // ===========================================================================
   // GUARDIAO DA ASSINATURA OFICIAL
   // ===========================================================================
+
+  const admission = await checkStoreFinancialAdmission({
+    db, storeId, storeData: store, config: resolveAsaasConfig(),
+    operation: "subscription.reconcile",
+  });
+  if (!admission.allowed) {
+    return {storeId, action: "SKIP_FINANCIAL_ADMISSION", reason: admission.reason};
+  }
 
   const subscriptionResponse =
     await axios.get(

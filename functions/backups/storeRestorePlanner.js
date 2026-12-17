@@ -18,6 +18,11 @@ function buildStoreRestorePlan(input) {
   validateState(targetState);
   const baseline = canonicalState(targetState);
   const {desiredState} = transformed;
+  // Snapshot v1 excludes reservations; never present COD restoration as ready.
+  if ([...desiredState.collections.products, ...baseline.collections.products]
+    .some((doc) => Object.hasOwn(doc.data, "cod") && doc.data.cod !== null && doc.data.cod !== "")) {
+    transformed.blockers.push({code: "PRODUCT_CODES_REQUIRE_RESTORE_POLICY"});
+  }
   const collections = {};
   const plannedCounts = {collections: {}, totals: {create: 0, overwrite: 0, delete: 0, unchanged: 0, preserve: 0}};
   for (const name of COLLECTION_NAMES) {

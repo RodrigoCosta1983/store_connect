@@ -46,6 +46,7 @@ const {onCall, HttpsError} = require("firebase-functions/v2/https");
 const {defineSecret} = require("firebase-functions/params");
 const admin = require("firebase-admin");
 const axios = require("axios");
+const {buildSalePayments} = require("./salePayments");
 
 const focusCredentialsEncryptionKey = defineSecret(
     "FOCUS_CREDENTIALS_ENCRYPTION_KEY",
@@ -353,16 +354,18 @@ async function buildFocusItems({
         .collection("products")
         .doc(productId);
 
-    const productSnapshot = await productRef.get();
+    const historicalFiscal = saleProduct.variantId != null || saleProduct.fiscalSnapshotV1 ?
+      require("./variantFiscalSnapshotV1").read(saleProduct) : null;
+    const productSnapshot = historicalFiscal ? null : await productRef.get();
 
-    if (!productSnapshot.exists) {
+    if (!historicalFiscal && !productSnapshot.exists) {
       throw new HttpsError(
           "failed-precondition",
           `O produto "${saleName || productId}" não existe mais no cadastro.`,
       );
     }
 
-    const product = productSnapshot.data() || {};
+    const product = historicalFiscal || productSnapshot.data() || {};
     const fiscal = asMap(product.fiscal);
 
     const ncm = onlyDigits(fiscal.ncm);
@@ -468,7 +471,7 @@ async function buildFocusItems({
 
     const item = {
       numero_item: index + 1,
-      codigo_produto: productId,
+      codigo_produto: historicalFiscal ? historicalFiscal.codigoProduto : productId,
       descricao: displayName,
 
       codigo_ncm: ncm,
@@ -740,6 +743,16 @@ const emitirNfce = onCall(
         const sale =
             saleSnapshot.data() || {};
 
+        if (Array.isArray(sale.products) && sale.products.some(item => item?.variantId != null)) {
+          // New immutable snapshots are usable only in HML/homologacao. Old
+          // sales are never backfilled from today's product or parent state.
+          if (admin.app().options.projectId !== "store-connect-hml" || ambiente !== "homologacao") {
+            throw new HttpsError("failed-precondition", "Fiscal de variantes restrito à homologação após autorização.",
+              {reason: "variant-fiscal-homologation-required"});
+          }
+          for (const item of sale.products) require("./variantFiscalSnapshotV1").read(item);
+        }
+
         if (
           normalizeString(sale.storeId) &&
           normalizeString(sale.storeId) !==
@@ -834,11 +847,7 @@ const emitirNfce = onCall(
         // PAGAMENTO
         // ================================================================
 
-        const payment =
-            buildPayment(
-                sale.paymentMethod,
-                totalAmount,
-            );
+        const payments = buildSalePayments(sale, totalAmount, buildPayment);
 
         // ================================================================
         // PAYLOAD
@@ -865,9 +874,7 @@ const emitirNfce = onCall(
 
           items,
 
-          formas_pagamento: [
-            payment,
-          ],
+          formas_pagamento: payments,
         };
 
         const reference =

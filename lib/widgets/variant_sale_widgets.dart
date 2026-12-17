@@ -19,8 +19,9 @@ class VariantParentSaleCard extends StatelessWidget {
   final VariantSaleFactory? factory;
   final void Function(VariantSaleChoice)? onSelected;
   final VariantCatalogWatcher? summaryWatcher;
+  final Map<String, String> searchLabels;
   const VariantParentSaleCard({super.key, required this.storeId, required this.productId,
-    required this.name, this.factory, this.onSelected, this.summaryWatcher});
+    required this.name, this.factory, this.onSelected, this.summaryWatcher, this.searchLabels = const {}});
   @override
   Widget build(BuildContext context) => VariantCatalogSummaryBuilder(storeId: storeId,
     productIds: [productId], watcher: summaryWatcher, builder: (context, summaries) {
@@ -40,13 +41,16 @@ class VariantParentSaleCard extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.bold))),
       Text(summary.priceLabel, textAlign: TextAlign.center),
       Text(summary.stockLabel, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+      if (searchLabels.isNotEmpty) Tooltip(message: searchLabels.values.join('\n'),
+        child: Text(searchLabels.values.join('\n'), maxLines: 2, overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall)),
       ElevatedButton(key: ValueKey('select-variants-$productId'),
         style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurple, foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 8), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
         onPressed: () async {
         final cart = context.read<CartProvider>();
         final choice = await showDialog<VariantSaleChoice>(context: context,
-          builder: (_) => _VariantChoiceDialog(storeId: storeId, productId: productId, name: name, factory: factory));
+          builder: (_) => _VariantChoiceDialog(storeId: storeId, productId: productId, name: name, factory: factory, searchLabels: searchLabels));
         if (choice != null && onSelected != null) {
           onSelected!(choice);
         } else if (choice != null && context.mounted) {
@@ -60,7 +64,8 @@ class VariantParentSaleCard extends StatelessWidget {
 class _VariantChoiceDialog extends StatefulWidget {
   final String storeId, productId, name;
   final VariantSaleFactory? factory;
-  const _VariantChoiceDialog({required this.storeId, required this.productId, required this.name, this.factory});
+  final Map<String, String> searchLabels;
+  const _VariantChoiceDialog({required this.storeId, required this.productId, required this.name, this.factory, this.searchLabels = const {}});
   @override State<_VariantChoiceDialog> createState() => _VariantChoiceDialogState();
 }
 class _VariantChoiceDialogState extends State<_VariantChoiceDialog> {
@@ -89,11 +94,15 @@ class _VariantChoiceDialogState extends State<_VariantChoiceDialog> {
         Text(data!['source'] == 'cache' ? 'Última disponibilidade informativa. Reconecte para vender variantes.' :
           'Disponibilidade consultada no servidor. Preço e estoque serão revalidados ao concluir.'),
         if ((data!['variants'] as List).isEmpty) const Text('Nenhuma variante cadastrada.'),
-        for (final raw in data!['variants'] as List) Builder(builder: (context) {
+        if (widget.searchLabels.isNotEmpty && !(data!['variants'] as List).any((r) => widget.searchLabels.containsKey((r as Map)['variantId'])))
+          const Text('A variante pesquisada não consta na consulta atual. Atualize a pesquisa.'),
+        for (final raw in (data!['variants'] as List).where((r) => widget.searchLabels.isEmpty || widget.searchLabels.containsKey((r as Map)['variantId']))) Builder(builder: (context) {
           final row = Map<String, dynamic>.from(raw as Map);
           final available = row['status'] == 'available';
           return ListTile(key: ValueKey('choose-variant-${row['variantId']}'),
-            title: Text(row['name'] as String? ?? 'Variante arquivada'),
+            title: Text(widget.searchLabels[row['variantId']] == null
+              ? row['name'] as String? ?? 'Variante arquivada'
+              : '${row['name'] ?? 'Variante'} · ${widget.searchLabels[row['variantId']]}'),
             subtitle: Text(available ? 'R\$ ${((row['unitPriceCents'] as int) / 100).toStringAsFixed(2)} · Disponível: ${row['availableQuantity']}' :
               row['status'] == 'archived' ? 'Arquivada — venda bloqueada' : 'Sem estoque — venda bloqueada'),
             enabled: available, onTap: available ? () => Navigator.pop(context, access!.choice(data!, row)) : null);

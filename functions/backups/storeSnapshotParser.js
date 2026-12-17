@@ -153,7 +153,7 @@ function validateMarker(result, inventory) {
  * Returns null-prototype snapshot maps, calculated technical metadata and inventory.
  * No Firebase SDK reconstruction or I/O. All thrown validation messages are codes.
  */
-function parseStoreSnapshotV1(gzipBytes, options = {}) {
+function parseVersion(gzipBytes, options = {}, version = 1) {
   if (!map(options) || Object.keys(options).some((key) => !["expectedMetadata", "limits"].includes(key))) fail("INVALID_INPUT");
   const {expectedMetadata = {}, limits = {}} = options;
   if (!(gzipBytes instanceof Uint8Array) || !map(expectedMetadata) || !map(limits)) fail("INVALID_INPUT");
@@ -198,8 +198,8 @@ function parseStoreSnapshotV1(gzipBytes, options = {}) {
     timestamp: 0, geoPoint: 0, bytes: 0, documentReference: 0,
   }, documentIds: Object.create(null), documentJsonBytes: Object.create(null), totalDocuments: 0};
   const snapshot = safeValue(parsed, inventory);
-  exact(snapshot, ["snapshotVersion", "metadata", "storeSettings", "collections"], "INVALID_ROOT");
-  if (snapshot.snapshotVersion !== SNAPSHOT_VERSION) fail("UNSUPPORTED_VERSION");
+  exact(snapshot, ["snapshotVersion", "metadata", "storeSettings", "collections", ...(version === 2 ? ["f10Graph"] : [])], "INVALID_ROOT");
+  if (snapshot.snapshotVersion !== version) fail("UNSUPPORTED_VERSION");
   const metadata = snapshot.metadata;
   exact(metadata, ["storeId", "createdAt", "createdBy", "createdByRole", "type", "reason", "counts"], "INVALID_METADATA");
   if (!id(metadata.storeId) || ![metadata.createdBy, metadata.createdByRole, metadata.type].every(
@@ -238,6 +238,9 @@ function parseStoreSnapshotV1(gzipBytes, options = {}) {
     }
   }
   compare("snapshotVersion", snapshot.snapshotVersion, "SNAPSHOT_VERSION_MISMATCH");
+  if (version === 2) {
+    try { require("./variantSnapshotV2").validate(snapshot); } catch (_) { fail("INVALID_F10_GRAPH"); }
+  }
   compare("storeId", metadata.storeId, "STORE_ID_MISMATCH");
   return {snapshot, technicalMetadata: {
     checksumSha256, compressedSizeBytes, originalSizeBytes,
@@ -246,4 +249,6 @@ function parseStoreSnapshotV1(gzipBytes, options = {}) {
   }, inventory};
 }
 
-module.exports = {parseStoreSnapshotV1, StoreSnapshotValidationError};
+const parseStoreSnapshotV1 = (bytes, options) => parseVersion(bytes, options, SNAPSHOT_VERSION);
+const parseStoreSnapshotV2 = (bytes, options) => parseVersion(bytes, options, 2);
+module.exports = {parseStoreSnapshotV1, parseStoreSnapshotV2, StoreSnapshotValidationError};

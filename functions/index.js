@@ -55,10 +55,11 @@ admin.initializeApp();
 const {resolveAsaasConfig} = require("./financeiro/asaasConfig");
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const {completeListResponse} = require("./financeiro/asaasCompleteList");
+const readFinancialList = (url, options) => completeListResponse(axios.get, url, options);
 
 const {
   SUBSCRIPTION_PLANS,
-  syncAsaasSubscriptionPrice,
   syncAllAsaasSubscriptionPrices,
 } = require(
   "./financeiro/subscriptionPricing"
@@ -71,6 +72,25 @@ const {
 } = require(
   "./financeiro/subscriptionLegacyRegistry"
 );
+
+const {
+  classifyAsaasBindingOrigin,
+  stampAsaasBindingOrigin,
+} = require("./financeiro/asaasBindingOrigin");
+const {checkStoreFinancialAdmission, assertStoreFinancialAdmission} =
+  require("./financeiro/storeFinancialAdmission");
+const {syncExistingSubscriptionPrice} =
+  require("./financeiro/subscriptionPriceSyncPolicy");
+
+function assertAsaasBindingOrigin(storeData, config) {
+  const result = classifyAsaasBindingOrigin(storeData, config);
+  if (!result.allowed) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Vinculo financeiro exige verificacao manual antes de operacoes Asaas."
+    );
+  }
+}
 
 /**
  * 🔵 FUNÇÃO: createAsaasSubscription
@@ -96,9 +116,19 @@ const {
  * - "inactive" → Assinatura cancelada, vencida ou pagamento rejeitado (Bloqueia o app).
  */
 
- exports.createAsaasSubscription = onCall(
-   { timeoutSeconds: 120, secrets: [asaasApiKey] },
-   async (request) => {
+const {runSubscriptionAttempt, subscriptionStateCallable} = require("./financeiro/subscriptionAttempt");
+exports.getAsaasSubscriptionStateV1 = subscriptionStateCallable({db: () => admin.firestore(), config: resolveAsaasConfig});
+exports.createAsaasSubscription = onCall(
+  {timeoutSeconds: 120, secrets: [asaasApiKey], enforceAppCheck: true},
+  async request => {
+    if (!request.auth) throw new HttpsError("unauthenticated", "Autenticacao necessaria.");
+    const config = resolveAsaasConfig();
+    getAsaasApiKey(); // Global environment/credential gate precedes even Firestore IO.
+    return runSubscriptionAttempt({db: admin.firestore(), FieldValue: admin.firestore.FieldValue,
+      config, request, execute: () => createAsaasSubscriptionLegacy(request)});
+  },
+);
+async function createAsaasSubscriptionLegacy(request) {
      console.log(
        "\n\n╔════════════════════════════════════════════════════════════╗"
      );
@@ -116,7 +146,7 @@ const {
        );
      }
 
-     resolveAsaasConfig();
+     const asaasConfig = resolveAsaasConfig();
      const ASAAS_API_KEY = getAsaasApiKey();
      const userId = request.auth.uid;
 
@@ -273,6 +303,14 @@ const {
                "Somente o proprietário da loja pode gerenciar a assinatura."
              );
            }
+
+           // A2/02b: recusa IDs antigos/estrangeiros antes da trava e do CPF.
+           assertAsaasBindingOrigin(freshData, asaasConfig);
+
+           await assertStoreFinancialAdmission({
+             db, storeId, storeData: freshData, config: asaasConfig,
+             operation: "subscription.create", transaction,
+           });
 
            const storedDocument = String(
              freshData.document || ""
@@ -509,6 +547,9 @@ const {
        const storeData =
          storeDoc.data() || {};
 
+       // Recusa troca concorrente da origem entre a transacao e a leitura.
+       assertAsaasBindingOrigin(storeData, asaasConfig);
+
        let legacyVerifiedSubscriptionId = null;
        let legacyVerifiedSubscription = null;
 
@@ -684,6 +725,8 @@ const {
 
              const freshData =
                freshStoreDoc.data() || {};
+
+             assertAsaasBindingOrigin(freshData, asaasConfig);
 
              const userStoreId = String(
                userData.storeId || ""
@@ -1065,6 +1108,12 @@ const {
            const existingCustomer =
              existingCustomerResponse.data;
 
+           if (existingCustomer?.id !== customerId ||
+               String(existingCustomer?.cpfCnpj || "").replace(/\D/g, "") !== cleanDocument ||
+               existingCustomer?.deleted === true) {
+             throw new HttpsError("failed-precondition", "Customer oficial exige conferencia; nenhuma substituicao automatica.");
+           }
+
            const externalReference =
              existingCustomer?.externalReference ||
              null;
@@ -1091,20 +1140,7 @@ const {
            // podemos corrigir o externalReference com segurança.
 
            if (!externalReference) {
-             console.log(
-               `🔧 Customer ${customerId} sem externalReference. Vinculando à loja ${storeId}.`
-             );
-
-             await axios.put(
-               `${resolveAsaasConfig().baseUrl}/customers/${customerId}`,
-               {
-                 externalReference:
-                   storeId,
-               },
-               {
-                 headers,
-               }
-             );
+             throw new HttpsError("failed-precondition", "Vinculo financeiro sem referencia oficial. Conferencia necessaria; nenhuma normalizacao automatica.");
            }
 
            console.log(
@@ -1143,7 +1179,7 @@ const {
          );
 
          const search =
-           await axios.get(
+           await readFinancialList(
              `${resolveAsaasConfig().baseUrl}/customers`,
              {
                headers,
@@ -1160,6 +1196,12 @@ const {
 
          const customers =
            search.data?.data || [];
+
+         if (!Array.isArray(search.data?.data) || search.data.hasMore !== false ||
+             customers.some(c => !c?.id || String(c.cpfCnpj || "").replace(/\D/g, "") !== cleanDocument) ||
+             customers.filter(c => c.externalReference === storeId).length > 1) {
+           throw new HttpsError("failed-precondition", "Busca de customer incompleta ou ambigua; nenhuma criacao permitida.");
+         }
 
          // ==========================================================
          // PROCURA SOMENTE CUSTOMER QUE PERTENCE À LOJA ATUAL
@@ -1262,6 +1304,7 @@ const {
          // ==========================================================
 
          await storeRef.update({
+           ...stampAsaasBindingOrigin(asaasConfig),
            asaasCustomerId:
              customerId,
          });
@@ -1283,7 +1326,7 @@ const {
        );
 
        const subscriptionsRes =
-         await axios.get(
+         await readFinancialList(
            `${resolveAsaasConfig().baseUrl}/subscriptions`,
            {
              headers,
@@ -1298,6 +1341,12 @@ const {
 
        const activeSubscriptions =
          subscriptionsRes.data?.data || [];
+
+       if (!Array.isArray(subscriptionsRes.data?.data) || subscriptionsRes.data.hasMore !== false ||
+           activeSubscriptions.some(s => !s?.id || s.customer !== customerId || s.externalReference !== storeId || s.status !== "ACTIVE") ||
+           activeSubscriptions.length > 1) {
+         throw new HttpsError("failed-precondition", "Listagem financeira incompleta ou ambigua. Nenhuma criacao permitida.");
+       }
 
        // No caminho legado, a assinatura oficial ja foi validada
        // diretamente por ID no Asaas.
@@ -1353,6 +1402,18 @@ const {
            );
          }
 
+         // Nao substituir automaticamente um ID ja registrado por outro.
+         const storedSubscriptionId = String(
+           storeData.asaasSubscriptionId || ""
+         ).trim();
+         if (storedSubscriptionId &&
+             storedSubscriptionId !== String(existingSubscription.id)) {
+           throw new HttpsError(
+             "failed-precondition",
+             "Assinatura divergente: reconciliacao manual necessaria."
+           );
+         }
+
          if (
            activeSubscriptions.length > 1
          ) {
@@ -1370,91 +1431,9 @@ const {
          }
 
           // ----------------------------------------------------------
-          // NORMALIZA FORMA DE PAGAMENTO DA ASSINATURA EXISTENTE
-          //
-          // O Store Connect permite ao cliente escolher a forma
-          // de pagamento na fatura.
-          //
-          // Novas assinaturas ja sao criadas como UNDEFINED.
-          // Assinaturas antigas podem permanecer como CREDIT_CARD,
-          // BOLETO ou PIX.
-          //
-          // Alteramos somente a assinatura.
-          // Isso faz as proximas cobrancas seguirem UNDEFINED.
-          //
-          // Nao alteramos cobrancas ja emitidas.
-          // Nao alteramos vencimento.
-          // Nao usamos updatePendingPayments.
-          // ----------------------------------------------------------
-
-          const existingBillingType =
-            String(
-              existingSubscription.billingType || ""
-            )
-              .trim()
-              .toUpperCase();
-
-          if (
-            existingBillingType &&
-            existingBillingType !== "UNDEFINED"
-          ) {
-            try {
-              const billingTypeUpdate =
-                await axios.put(
-                  `${resolveAsaasConfig().baseUrl}/subscriptions/${existingSubscription.id}`,
-                  {
-                    billingType:
-                      "UNDEFINED",
-                  },
-                  {
-                    headers,
-                  }
-                );
-
-              const confirmedBillingType =
-                String(
-                  billingTypeUpdate.data?.billingType || ""
-                )
-                  .trim()
-                  .toUpperCase();
-
-              if (
-                confirmedBillingType === "UNDEFINED"
-              ) {
-                existingSubscription.billingType =
-                  "UNDEFINED";
-
-                console.log(
-                  `✅ Assinatura ${existingSubscription.id} normalizada para billingType UNDEFINED.`
-                );
-              } else {
-                console.warn(
-                  `⚠️ Asaas não confirmou billingType UNDEFINED para assinatura ${existingSubscription.id}.`
-                );
-              }
-            } catch (billingTypeError) {
-              const billingTypeStatus =
-                billingTypeError.response?.status ||
-                billingTypeError.code ||
-                "sem_status";
-
-              console.warn(
-                `⚠️ Não foi possível normalizar billingType da assinatura ${existingSubscription.id}. Status: ${billingTypeStatus}.`
-              );
-            }
-          } else if (
-            existingBillingType === "UNDEFINED"
-          ) {
-            console.log(
-              `✅ Assinatura ${existingSubscription.id} já usa billingType UNDEFINED.`
-            );
-          } else {
-            console.warn(
-              `⚠️ Assinatura ${existingSubscription.id} não informou billingType. Nenhuma alteração automática foi feita.`
-            );
-          }
-
+          // Existing billing type is preserved; changes require a separate command.
          await storeRef.update({
+           ...stampAsaasBindingOrigin(asaasConfig),
            asaasSubscriptionId:
              existingSubscription.id,
 
@@ -1491,7 +1470,7 @@ const {
          // ----------------------------------------------------------
 
          const paymentsRes =
-           await axios.get(
+           await readFinancialList(
              `${resolveAsaasConfig().baseUrl}/payments`,
              {
                headers,
@@ -1507,33 +1486,31 @@ const {
            paymentsRes.data?.data || [];
 
          // Prioridade:
-         // OVERDUE -> PENDING -> qualquer outra
+         // Only an outstanding official payment is suitable for this flow.
+         if (!Array.isArray(paymentsRes.data?.data) || paymentsRes.data.hasMore !== false ||
+             payments.some(p => p.subscription !== existingSubscription.id || p.customer !== customerId)) {
+           throw new HttpsError("failed-precondition", "Cobrancas sem identidade conclusiva; nenhum novo pagamento permitido.");
+         }
          const payment =
            payments.find(
              (p) => p.status === "OVERDUE"
            ) ||
            payments.find(
              (p) => p.status === "PENDING"
-           ) ||
-           payments[0];
+           );
 
          const paymentLink =
            payment?.invoiceUrl ||
            payment?.billUrl ||
            null;
 
-         await syncAsaasSubscriptionPrice({
-           storeId,
-           subscriptionId:
-             existingSubscription.id,
-           plan:
-             storeData.subscriptionType ||
-             "pro",
-         });
+         // Looking up an existing invoice must not change recurring prices.
+         const priceSync = {skipped: true, reason: "explicit_plan_change_required"};
 
          return {
            success: true,
            alreadyExists: true,
+           priceSyncStatus: priceSync.skipped ? priceSync.reason : "completed",
            subscriptionId:
              existingSubscription.id,
            paymentUrl: paymentLink,
@@ -1550,6 +1527,14 @@ const {
        // 6. NÃO EXISTE ASSINATURA ACTIVE:
        // AGORA SIM PODE CRIAR UMA NOVA
        // ============================================================
+
+       // Nao criar nova assinatura apenas porque a anterior nao aparece ACTIVE.
+       if (storeData.asaasSubscriptionId) {
+         throw new HttpsError(
+           "failed-precondition",
+           "Assinatura anterior requer verificacao antes de uma nova cobranca."
+         );
+       }
 
        console.log(
          "💳 Nenhuma assinatura ativa encontrada. Criando nova assinatura..."
@@ -1596,6 +1581,7 @@ const {
        // ============================================================
 
        await storeRef.update({
+         ...stampAsaasBindingOrigin(asaasConfig),
          asaasSubscriptionId:
            subscriptionId,
 
@@ -1648,7 +1634,7 @@ const {
          i++
        ) {
          const payments =
-           await axios.get(
+           await readFinancialList(
              `${resolveAsaasConfig().baseUrl}/payments`,
              {
                headers,
@@ -1665,11 +1651,16 @@ const {
            payments.data.data.length > 0
          ) {
            const payment =
-             payments.data.data[0];
+             payments.data.data.find(p => p.status === "PENDING" || p.status === "OVERDUE");
+
+           if (payments.data.data.some(p => p.subscription !== subscriptionId || p.customer !== customerId ||
+               (p.externalReference && p.externalReference !== storeId))) {
+             throw new HttpsError("failed-precondition", "Identidade da cobranca inconclusiva.");
+           }
 
            const linkGerado =
-             payment.invoiceUrl ||
-             payment.billUrl;
+             payment?.invoiceUrl ||
+             payment?.billUrl;
 
            if (linkGerado) {
              finalPaymentLink =
@@ -1782,8 +1773,7 @@ const {
          }`
        );
      }
-   }
- );
+}
 
 /**
  * 🔔 WEBHOOK DO ASAAS
@@ -1892,11 +1882,64 @@ const {
 exports.syncOfflineSale =
   syncOfflineSale;
 
+// F9 Comercial 06–09: existing secured handlers, HML admission only.
+const {
+  confirmCommercialSaleV2,
+  getCommercialSaleMutationResultV1,
+} = require("./sales/confirmSaleV2");
+const {
+  receiveDebtPaymentV1,
+  getDebtPaymentResultV1,
+} = require("./f15/sales/receiveDebtPaymentV1");
+const {
+  createDeferredSaleV1,
+  getDeferredSaleResultV1,
+} = require("./sales/createDeferredSaleV1");
+const {
+  createManualCashV1,
+  getManualCashResultV1,
+} = require("./f15/sales/createManualCashV1");
+const {
+  syncOfflineSaleV1,
+  getOfflineSaleResultV1,
+} = require("./sales/syncOfflineSaleV1");
+
+exports.confirmCommercialSaleV2 = confirmCommercialSaleV2;
+exports.getCommercialSaleMutationResultV1 = getCommercialSaleMutationResultV1;
+exports.receiveDebtPaymentV1 = receiveDebtPaymentV1;
+exports.getDebtPaymentResultV1 = getDebtPaymentResultV1;
+exports.createDeferredSaleV1 = createDeferredSaleV1;
+exports.getDeferredSaleResultV1 = getDeferredSaleResultV1;
+exports.createManualCashV1 = createManualCashV1;
+exports.getManualCashResultV1 = getManualCashResultV1;
+exports.syncOfflineSaleV1 = syncOfflineSaleV1;
+exports.getOfflineSaleResultV1 = getOfflineSaleResultV1;
+
+// F10 operational registration: existing C1/C2/C3/C5 contracts, HML opt-in.
+const variantRegistration = require("./products/registerVariantProductV1");
+const variantManagement = require("./products/manageVariantProductV1");
+exports.manageVariantProductV1 = variantManagement.manageVariantProductV1;
+exports.getVariantProductManagementResultV1 = variantManagement.getVariantProductManagementResultV1;
+exports.getVariantProductManagementStateV1 = variantManagement.getVariantProductManagementStateV1;
+exports.registerVariantProductV1 = variantRegistration.registerVariantProductV1;
+exports.getVariantProductRegistrationResultV1 = variantRegistration.getVariantProductRegistrationResultV1;
+exports.listRegisteredProductVariantsV1 = variantRegistration.listRegisteredProductVariantsV1;
+
+// F10 immediate online variants: separate protocol; no F9 contract extension.
+const variantSales = require("./sales/variantSaleV1");
+const variantCommercial = require("./sales/variantCommercialV2");
+exports.confirmVariantCommercialV2 = variantCommercial.confirmVariantCommercialV2;
+exports.getVariantCommercialResultV2 = variantCommercial.getVariantCommercialResultV2;
+exports.inspectVariantSaleEvidenceV1 = require("./sales/variantSaleEvidenceV1").inspectVariantSaleEvidenceV1;
+exports.getVariantSaleChoicesV1 = variantSales.getVariantSaleChoicesV1;
+exports.confirmVariantSaleV1 = variantSales.confirmVariantSaleV1;
+exports.getVariantSaleResultV1 = variantSales.getVariantSaleResultV1;
+
 
   /**
    * ⏰ CRON JOB: Verificador de Inadimplência
    * Roda todos os dias às 02:00 AM.
-   * Bloqueia lojas com mais de 3 dias de atraso e cancela a assinatura no Asaas.
+   * Bloqueia lojas com mais de 3 dias de atraso; preserva a assinatura Asaas.
    */
   exports.checkOverdueSubscriptions = onSchedule(
     {
@@ -2090,6 +2133,18 @@ exports.syncOfflineSale =
           const storeId =
             doc.id;
 
+          // P2.6.4: origem comprovada antes de qualquer bloqueio. PROD
+          // continua fechado globalmente; futura admissao exige grant backend.
+          const admission = await checkStoreFinancialAdmission({
+            db, storeId, storeData, config: resolveAsaasConfig(),
+            operation: "subscription.overdue",
+          });
+          if (!admission.allowed) {
+            skippedCount++;
+            console.warn("Bloqueio financeiro ignorado:", admission.reason);
+            continue;
+          }
+
 
           // =====================================================
           // DATA CANONICA DO ATRASO
@@ -2187,6 +2242,8 @@ exports.syncOfflineSale =
               subscriptionStatus:
                 "inactive",
 
+              subscriptionInactiveReason: "overdue",
+
               blockedAt:
                 admin.firestore
                   .FieldValue
@@ -2244,8 +2301,30 @@ exports.onProductDelete = onDocumentDeleted("stores/{storeId}/products/{productI
 // -----------------------------------------------------------------------
 // 💰 MÓDULO FINANCEIRO (ASAAS)
 // -----------------------------------------------------------------------
-const webhook = require("./financeiro/asaasWebhook");
+const webhook = require("./financeiro/asaasDurableWebhook");
 exports.asaasWebhook = webhook.asaasWebhook;
+const {billingReader} = require("./financeiro/asaasDurableWebhook");
+const {reconcileFinancialState} = require("./financeiro/reconcileFinancialState");
+exports.reconcileAsaasSubscriptionV1 = onCall({secrets: [asaasApiKey], enforceAppCheck: true}, async request => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Autenticacao necessaria.");
+  const config = resolveAsaasConfig();
+  const key = getAsaasApiKey();
+  return reconcileFinancialState({db: admin.firestore(), FieldValue: admin.firestore.FieldValue, config, request,
+    readBillingState: billingReader({config, get: axios.get, headers: {access_token: key, "User-Agent": "StoreConnectApp/1.0"}})});
+});
+const {reviewSubscriptionAttempt} = require("./financeiro/reviewSubscriptionAttempt");
+exports.reviewAsaasSubscriptionAttemptV1 = onCall({secrets: [asaasApiKey], enforceAppCheck: true}, async request => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Autenticacao necessaria.");
+  const config = resolveAsaasConfig(), key = getAsaasApiKey();
+  const headers = {access_token: key, "User-Agent": "StoreConnectApp/1.0"};
+  return reviewSubscriptionAttempt({db: admin.firestore(), FieldValue: admin.firestore.FieldValue, config, request,
+    readOfficial: async (customerId, subscriptionId) => {
+      const [customer, subscription] = await Promise.all([
+        axios.get(`${config.baseUrl}/customers/${customerId}`, {headers}),
+        axios.get(`${config.baseUrl}/subscriptions/${subscriptionId}`, {headers})]);
+      return {customer: customer.data, subscription: subscription.data};
+    }});
+});
 
 const faturas = require("./financeiro/faturas");
 exports.listAsaasInvoices = faturas.listAsaasInvoices;
@@ -2342,6 +2421,14 @@ const {
 exports.createProduct =
   createProduct;
 
+exports.updateProduct = require("./products/updateProduct").updateProduct;
+
+// A5 additive core. V1 and its receipts remain unchanged during local rollout.
+exports.updateProductV2 = require("./products/productMutationV2").updateProductV2;
+exports.adjustProductStockV1 = require("./products/productMutationV2").adjustProductStockV1;
+exports.getProductEditState = require("./products/productEditState").getProductEditState;
+exports.getProductMutationResult = require("./products/productMutationResult").getProductMutationResult;
+
 // ============================================================================
 // STORE CONNECT - CRIACAO E EDICAO SEGURA DE CATEGORIAS
 // ============================================================================
@@ -2432,7 +2519,7 @@ exports.changeAsaasPlan = onCall(
       );
     }
 
-    resolveAsaasConfig();
+    const asaasConfig = resolveAsaasConfig();
     const ASAAS_API_KEY = getAsaasApiKey();
     const db = admin.firestore();
 
@@ -2500,6 +2587,14 @@ exports.changeAsaasPlan = onCall(
         "Você não tem permissão para alterar este plano."
       );
     }
+
+    // Antes do downgrade ou da alteracao de plano.
+    assertAsaasBindingOrigin(storeData, asaasConfig);
+
+    await assertStoreFinancialAdmission({
+      db, storeId, storeData, config: asaasConfig,
+      operation: "subscription.change-plan",
+    });
 
     // ------------------------------------------------------------
     // 3. VERIFICA ASSINATURA ATUAL
@@ -2591,7 +2686,7 @@ exports.changeAsaasPlan = onCall(
     if (currentPlan === newPlan) {
       try {
         const syncResult =
-          await syncAsaasSubscriptionPrice({
+          await syncExistingSubscriptionPrice({
             storeId,
 
             subscriptionId,
@@ -2599,6 +2694,15 @@ exports.changeAsaasPlan = onCall(
             plan:
               currentPlan,
           });
+
+        if (syncResult.skipped) {
+          return {
+            success: true, alreadyOnPlan: true, plan: currentPlan, subscriptionId,
+            priceUpdated: false, priceVerified: false,
+            priceSyncStatus: syncResult.reason,
+            message: "A loja ja esta neste plano. O preco nao foi verificado nem alterado; sincronizacao automatica desabilitada em PROD.",
+          };
+        }
 
         return {
           success: true,
@@ -2818,6 +2922,7 @@ exports.getCatalogRequest = getCatalogRequest;
 exports.transitionCatalogRequest = transitionCatalogRequest;
 exports.getPublicCatalog = getPublicCatalog;
 exports.submitPublicCatalogSelection = submitPublicCatalogSelection;
+exports.submitPublicVariantCatalogSelectionV1 = require("./catalog/variantCatalogV1").submitPublicVariantCatalogSelectionV1;
 
 // -----------------------------------------------------------------------
 // 💰 RECONCILIACAO DIARIA ASAAS -> FIRESTORE
@@ -2828,3 +2933,36 @@ const {
 
 exports.reconcileAsaasBilling =
   reconcileAsaasBilling;
+
+// Fully paid split purchases use their own immutable receipt namespace.
+exports.syncSplitPaymentSaleV1 = require("./sales/syncOfflineSaleV1").syncSplitPaymentSaleV1;
+exports.getSplitPaymentSaleResultV1 = require("./sales/syncOfflineSaleV1").getSplitPaymentSaleResultV1;
+
+
+exports.getCashDayStateV1 = require("./f15/cash/cashDayV1").getCashDayStateV1;
+exports.recordCashCheckV1 = require("./f15/cash/cashDayV1").recordCashCheckV1;
+
+
+/*
+ * F15 - proposta de composicao isolada.
+ * NAO PUBLICAR: candidata isolada pendente de validacao integral.
+ */
+
+const readyFirestoreF15 =
+    require('./f15/pilot/firestoreBootstrap').createBootstrap(admin);
+
+function exposeF15(handler){return onCall({region:'us-central1',timeoutSeconds:60,memory:'256MiB',enforceAppCheck:true},async request=>{const db=await readyFirestoreF15();require('./f15/pilot/pilotWriterPolicy').environment(db);if(db.projectId==='store-connect-app'){try{const target=require('./f15/pilot/pharmacyProductionTarget');target.caller(db,request);const scope=request.data?.scope??request.data?.command?.scope;target.store(db,scope?.storeId);if(scope?.projectId!==target.PROJECT||scope?.uid!==request.auth?.uid)throw Error('pilot-scope-required');}catch(_){throw new HttpsError('permission-denied','pilot-web-app-check-identity-required');}}return handler.run(request);});}
+
+exports.pilotInstantV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').pilotInstantV1);
+exports.getPilotInstantResultV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').getPilotInstantResultV1);
+exports.pilotDeferredV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').pilotDeferredV1);
+exports.getPilotDeferredResultV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').getPilotDeferredResultV1);
+exports.pilotCashV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').pilotCashV1);
+exports.getPilotCashResultV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').getPilotCashResultV1);
+exports.pilotDebtV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').pilotDebtV1);
+exports.getPilotDebtResultV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').getPilotDebtResultV1);
+exports.getPilotWriterCapabilitiesV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').getPilotWriterCapabilitiesV1);
+exports.pilotProductCreateV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').pilotProductCreateV1);
+exports.getPilotProductCreateResultV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').getPilotProductCreateResultV1);
+exports.pilotProductUpdateV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').pilotProductUpdateV1);
+exports.getPilotProductUpdateResultV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').getPilotProductUpdateResultV1);

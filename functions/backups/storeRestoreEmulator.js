@@ -151,6 +151,11 @@ async function restoreStoreToEmulator({plan, desiredState, targetStoreId, projec
           action === "create" ? batch.create(ref, docs.get(id)) : batch.set(ref, docs.get(id)));
       }
     }
+    // R1 has neither a concurrent-writer barrier nor global atomicity. Until a
+    // reviewed execution protocol covers productCodes (including variants), no
+    // materializing restore is safe, even when the input has no COD: a product
+    // can acquire one after the baseline read. Keep parsing/dry-run available.
+    if (writes.length) fail("RESTORE_EXECUTION_BLOCKED_INTEGRITY");
     const prepared = [];
     // Prepare every operation after validating the complete materializable state.
     // Batches are atomic individually; a multi-batch restore is not atomic globally.

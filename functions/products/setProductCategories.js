@@ -1,4 +1,5 @@
 "use strict";
+const {createStoreWriterAdmission} = require("../sales/storeWriterAdmission");
 
 const {
   onCall,
@@ -329,6 +330,7 @@ const setProductCategories =
           .doc()
           .id;
 
+      const admitWriter = createStoreWriterAdmission(db, "setProductCategories", uid);
       const transactionResult =
         await db.runTransaction(
           async (transaction) => {
@@ -405,6 +407,7 @@ const setProductCategories =
               );
             }
 
+            await admitWriter(transaction, storeId);
             const productRef =
               storeRef
                 .collection("products")
