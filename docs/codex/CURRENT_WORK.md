@@ -477,3 +477,14 @@ naturalmente se o cartao permaneceria recorrente no proximo ciclo,
 pois o estado foi deliberadamente normalizado durante o experimento.
 
 Nenhuma alteracao adicional de codigo foi decidida nesta etapa.
+## F16-B — consolidação GitHub da F16-A homologada — 18/12/2026
+
+F16-A homologada em HML foi consolidada seletivamente na branch `feat/f16a-admissao-f15`, baseada em `f3f13a175037accbde843914c236c258f9876c60`. Commit funcional: `f64abb837c7304e2d9eaa40c7eee68fad15037a0`, publicado no GitHub com SHA remoto idêntico. Foram versionados somente fontes F15/F16, Rules correspondentes, testes direcionados, procedimento administrativo restrito, documentação técnica/operacional e AGENTS atualizado. Nenhum build, deploy, Firebase, PROD, HML publicado, Asaas, IAM, dispositivo ou operação protegida foi alterado.
+
+HOMOLOGACAO_F16A=PASS
+CONSOLIDACAO_F16A=PASS
+VERSIONAMENTO_GITHUB=PASS
+BRANCH=feat/f16a-admissao-f15
+COMMIT_LOCAL=f64abb837c7304e2d9eaa40c7eee68fad15037a0
+COMMIT_REMOTO=f64abb837c7304e2d9eaa40c7eee68fad15037a0
+PRONTO_PARA_PREPARACAO_PILOTO_PROD=NAO
