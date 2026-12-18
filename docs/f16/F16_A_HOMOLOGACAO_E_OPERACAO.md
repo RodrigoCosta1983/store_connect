@@ -2,6 +2,8 @@
 
 Estado: homologada em HML; PROD não promovido.
 
+Procedimento corrigido localmente em F16-C.1: transação com `{maxAttempts: 1}`; `node tools/f16a-f15-admission-toggle.test.cjs` valida dez cenários simulados sem Firestore remoto. Uso: `node tools/f16a-f15-admission-toggle.cjs disable` para prévia, `disable --apply` para desativar, `enable --apply` para restabelecer, sempre após autorização/janela segura. A versão corrigida não foi executada remotamente; a alternância HML anterior é evidência distinta. Não usar em PROD.
+
 ## Componentes
 
 - Admissão independente: `functions/f15/cash/f15Admission.js`, consumida por `cashDayV1.js`.

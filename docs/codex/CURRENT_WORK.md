@@ -488,3 +488,7 @@ BRANCH=feat/f16a-admissao-f15
 COMMIT_LOCAL=f64abb837c7304e2d9eaa40c7eee68fad15037a0
 COMMIT_REMOTO=f64abb837c7304e2d9eaa40c7eee68fad15037a0
 PRONTO_PARA_PREPARACAO_PILOTO_PROD=NAO
+## F16-C.1 — procedimento administrativo corrigido localmente
+
+Estado vigente: homologação funcional F16-A preservada. O procedimento Git foi reconciliado com a referência executada em HML: organização/nomes/mensagens diferentes, sem diferença nas guardas ou transições. Acrescentado somente `{maxAttempts: 1}` à transação; nenhuma execução remota da versão corrigida. Dez cenários simulados passaram com `node tools/f16a-f15-admission-toggle.test.cjs`. Preparação PROD permanece etapa posterior.
+

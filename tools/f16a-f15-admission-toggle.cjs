@@ -19,7 +19,7 @@ async function main() {
     const snap = await tx.get(ref), current = snap.data();
     if (!snap.exists || current.projectId !== PROJECT || current.storeId !== STORE || current.schemaVersion !== 1 || current.enabled !== expected) throw new Error("precondition-conflict");
     tx.update(ref, {enabled: next});
-  });
+  }, {maxAttempts: 1});
   console.log(JSON.stringify({mode, apply, projectId: PROJECT, storeId: STORE, enabled: (await ref.get()).data().enabled}));
 }
 main().catch(e => { console.error(e.message); process.exitCode = 1; }).finally(() => app.delete());

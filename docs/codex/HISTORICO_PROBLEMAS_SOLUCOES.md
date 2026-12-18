@@ -1,5 +1,9 @@
 # Histórico de problemas e soluções
 
+## F16-C.1 — limite de tentativas do procedimento administrativo
+
+A consolidação F16-B condensou o procedimento executado em HML: declarações agrupadas, nomes before/first e expected/next, mensagem conjunta de ambiente e retorno de leitura condensado. As condições e transições são equivalentes; a diferença textual não comprova regressão funcional. Ambos omitiram a opção de tentativas na transação. Correção mínima no arquivo Git: `{maxAttempts: 1}`, suportado pelos tipos do SDK instalado. Referência HML SHA-256: 29AC142F9DE22B819107DB3E8D452AD13547AFE5981F65B922268660646E3FC9; Git original: A7F2E8B23A30ED503708436BC15A9FFF70F0F6A1160F0996AC3F2CE92AB31482. Dez cenários locais com SDK simulado aprovados: habilitar, desabilitar, recusar projeto/loja/estado/schema/documento de projeto incorretos, conflito concorrente, ABORTED e prévia sem escrita. Opção de uma tentativa verificada e campo extra preservado. Nenhuma conexão remota. Prevenção: preservar o procedimento executado na consolidação e revisar explicitamente opções de retry. Commit identificável pelo título `fix(f16c1): limit F15 administrative transaction to one attempt`.
+
 ## F16-A — encerramento documental da homologação integrada — 18/12/2026
 
 ## F16-A — comprovação técnica da conferência — 18/12/2026
