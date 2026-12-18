@@ -1,6 +1,5 @@
 import '../services/product_label_access.dart';
 import 'product_label_dialog.dart';
-import '../services/prod_f10_target.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -103,7 +102,7 @@ class _ManagementState extends State<VariantProductManagementDialog> {
             TextField(controller: cod, decoration: const InputDecoration(labelText: 'COD (reservas anteriores são preservadas)')),
             TextField(controller: price, decoration: InputDecoration(labelText: parent ? 'Preço base (R\$)' : 'Preço próprio (vazio: herdar)')),
             TextField(controller: cost, decoration: InputDecoration(labelText: parent ? 'Custo base (vazio: desconhecido)' : 'Custo próprio (vazio: herdar)')),
-            if (parent || kIsWeb || isF10AndroidCandidate) VariantPhotoPicker(photo: photo,primary:parent,existingUrl:parent?image.text:null,
+            if (parent || kIsWeb) VariantPhotoPicker(photo: photo,primary:parent,existingUrl:parent?image.text:null,
               selectLabel:parent?(photo!=null||image.text.isNotEmpty?'Substituir foto':'Selecionar foto'):'Escolher foto própria',
               clearLabel:parent?'Remover foto':'Herdar foto do pai',onChanged: (value) => setForm(() {
               photo = value;

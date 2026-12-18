@@ -10,7 +10,6 @@ bool productLabelAvailability({
   required String projectId,
   required String storeId,
   required bool web,
-  bool android = false,
 }) =>
     productLabelScopeAllowed(projectId, storeId) &&
-    (projectId == 'store-connect-hml' || web || android);
+    (projectId == 'store-connect-hml' || web);

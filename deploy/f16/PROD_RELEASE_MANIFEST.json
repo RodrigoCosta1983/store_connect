@@ -1,0 +1,1420 @@
+{
+  "schemaVersion": 1,
+  "state": "local-frozen-no-prod-deploy",
+  "sourceReference": "feat/f16c-piloto-prod",
+  "flutter": "3.32.6",
+  "entrypoint": "lib/main_prod.dart",
+  "definesReference": "deploy/f11/prod/web/source-manifest.json",
+  "sourceInputsBeforeAfterEqual": true,
+  "sourceInputs": [
+    {
+      "path": "analysis_options.yaml",
+      "sha256": "E0EA485CFDBC3E12B93EFB8679A5EA73EBFE20EA4CA0C473DC594FC2FB274ED5"
+    },
+    {
+      "path": "assets/ico/icon.png",
+      "sha256": "0A4659B7BCCA8B7027D80BCE1D40D9D67F25B3B3797256C92A0BF6B982B9B123"
+    },
+    {
+      "path": "assets/ico/icon1.png",
+      "sha256": "E0D98E7B76E1FF86BB38D841B1F2658D86A8EF818C642FD3F4A93CA7F02E3FD6"
+    },
+    {
+      "path": "assets/ico/logo_1080.png",
+      "sha256": "19B7DB4648A7A2731197E6039F09D2A35F179FB7BD2E2C8D59266B6B6C9D645E"
+    },
+    {
+      "path": "assets/ico/logo_512.png",
+      "sha256": "1009A343829E2D32114CE6290EB649498121348AE28A5721BCD73A8850A85D9E"
+    },
+    {
+      "path": "assets/images/2x/google-logo.png",
+      "sha256": "ACA2A8FDECA560E08D5E51B94B750E85A8F0BC69AB0EBE9A98B1428C52EC1E14"
+    },
+    {
+      "path": "assets/images/3x/google-logo.png",
+      "sha256": "F6710F3F06762580C816820DE274EA55BD045B1AFF738B8C5495AB565D7D2B16"
+    },
+    {
+      "path": "assets/images/background_claro_test.png",
+      "sha256": "B9C6411C9466776A26C1E46FC37FC3CB53F216CCA65932926D0A1ADC6A0D0695"
+    },
+    {
+      "path": "assets/images/background_dark_mode.png",
+      "sha256": "03DEA2E6009B2D1FE0381DFFAFCE49811A485CAA0F62BF2B050B9A6598A47AAE"
+    },
+    {
+      "path": "assets/images/background_light_mode.jpg",
+      "sha256": "BA71237B5EFB0B61EE7AABF35F41859F1C7C4C7F0CDC4E5D8351DB3B31B5C118"
+    },
+    {
+      "path": "assets/images/f15_roboto_license.txt",
+      "sha256": "3DDF9BE5C28FE27DAD143A5DC76EEA25222AD1DD68934A047064E56ED2FA40C5"
+    },
+    {
+      "path": "assets/images/f15_roboto-bold.ttf",
+      "sha256": "7D0B991EE3E0BE7AF01AD7EA8CD2BEEA6C00A25E679A0226B6737F079AAFFF86"
+    },
+    {
+      "path": "assets/images/f15_roboto-regular.ttf",
+      "sha256": "79E851404657DAC2106B3D22AD256D47824A9A5765458EDB72C9102A45816D95"
+    },
+    {
+      "path": "assets/images/google_logo.png",
+      "sha256": "4C5EA6A0320CB01A6A4CD15D3A0F6B47B9DD37C3DF48CD2190EB6742B0CC5F33"
+    },
+    {
+      "path": "assets/images/google-logo.png",
+      "sha256": "B09A2244DD4C1AB566498617216115E276EB848CB62E6F765B973C22BE87BB53"
+    },
+    {
+      "path": "assets/images/logo_web.png",
+      "sha256": "4C6E990E13F350E4D2AA37F45CEFC88723169757105C423B44AF3F628426C48B"
+    },
+    {
+      "path": "assets/images/logo.png",
+      "sha256": "DEC6E06CFCCCB04BC3B1F95CD129CE14029FC066AC64D2957C66A2971861DDF8"
+    },
+    {
+      "path": "assets/images/logo1.png",
+      "sha256": "4C9E475B26B5D511A4FD7FF408E1680FC21B7BAA50836F5024289B82B77482FD"
+    },
+    {
+      "path": "assets/images/pix_qrcode.png",
+      "sha256": "A690109A983A47499C4852F10B0F411F8B7E7924E956FDFA95766DCA340FE30F"
+    },
+    {
+      "path": "assets/images/README/Análise ABC.png",
+      "sha256": "6235EB6A4320F310F427CAB92BDEA3E642FBBE50DAEA814ADF6DE123BE60E609"
+    },
+    {
+      "path": "assets/images/README/Contas a Receber.png",
+      "sha256": "AAE90E3724C89457637EFE30004DFF8CFD1A5F92FFDA2D956B2358EF65DD9777"
+    },
+    {
+      "path": "assets/images/README/Dashboard.png",
+      "sha256": "512FC85A6686B01608257F63DEA5D83BBD29866B75E2D4A345D5500D0464CF49"
+    },
+    {
+      "path": "assets/images/README/Gerenciar Produtos_.png",
+      "sha256": "1A2497F4B00F07F47B703E98F5DBAE62778F81158F4CDF940F10D072CAEFE835"
+    },
+    {
+      "path": "assets/images/README/Gerenciar Produtos.png",
+      "sha256": "C9C0E63792D16CB78E27500436A836281DE67A643E5B30BA28C0A8ECE628EE16"
+    },
+    {
+      "path": "assets/images/README/Perfil e Segurança.png",
+      "sha256": "4EC78B3636BA9F2472CB950A6EA48197AA142043225846D5BEB8A6394E535FC5"
+    },
+    {
+      "path": "assets/images/README/Tela de Venda.png",
+      "sha256": "8A3FBB27A5A3F2EABB69196B0F12FDF82C5642B94154E8BAA70AD13EDFF5C025"
+    },
+    {
+      "path": "assets/images/README/Tela_de_Venda.png",
+      "sha256": "544718CE09765C2FABE0CFC471B5532250882BB0BD171CB4D426E599E34B6CEE"
+    },
+    {
+      "path": "lib/app_bootstrap.dart",
+      "sha256": "57202631D0BBB4158069D309AEDA2800C1E4FCD483DD617AACCC8D97A0ABB98D"
+    },
+    {
+      "path": "lib/data/local/app_database.dart",
+      "sha256": "F0EAB897DCF4D70831984C050C06A64A5CF2F1A1CBDC266C705BFEDF0F2CC62C"
+    },
+    {
+      "path": "lib/data/local/app_database.g.dart",
+      "sha256": "559A84C52DDD989D40115324362C4EA16BCC90D745991A52AB4067F6F1DBE6B6"
+    },
+    {
+      "path": "lib/data/local/contextual_sale_mutation_store.dart",
+      "sha256": "57710C202EFF8BCF277096DA5CB765523A78CE6DEEAA96BEC1BED36B48C0A939"
+    },
+    {
+      "path": "lib/data/local/offline_sales_repository.dart",
+      "sha256": "C1C164CD9B14F649DD7BF0EB556C80B453D6925019E9D98776E8885FDCB55B12"
+    },
+    {
+      "path": "lib/data/local/product_mutation_store_factory.dart",
+      "sha256": "6CACC2DA1307A7667BBF63CF9AE231FA57FACC025BBB1146FB47119CA6DAD337"
+    },
+    {
+      "path": "lib/data/local/product_mutation_store_native.dart",
+      "sha256": "2FCB28CDD35DD67C6C43A229536D056D607D334490C10580F748ABB6A029EDDE"
+    },
+    {
+      "path": "lib/data/local/product_mutation_store_unsupported.dart",
+      "sha256": "A507F95721B4532A465C49BC3860F7EB8BB597CAF0FF99B384131770D5F642F3"
+    },
+    {
+      "path": "lib/data/local/product_mutation_store_web.dart",
+      "sha256": "4EEA216659A97CA87FA512B3BE9F46875D82406F446A1BEFA39C40A6BC2F2AA9"
+    },
+    {
+      "path": "lib/data/local/product_mutation_store.dart",
+      "sha256": "CCB664A03C2869325D1BB705637A2459E4C260FC5EDAAD53751524012CE387CF"
+    },
+    {
+      "path": "lib/data/local/sale_mutation_store_factory.dart",
+      "sha256": "9DD9D7B326BD7404C7261BCA9D5D9D956F0FD8C957CACEA95BAB23A241F730A0"
+    },
+    {
+      "path": "lib/data/local/sale_mutation_store_native.dart",
+      "sha256": "ACB37C602D46F8D2DCD37413481238D07E7C7623A347253D299D513E62D813E5"
+    },
+    {
+      "path": "lib/data/local/sale_mutation_store_unsupported.dart",
+      "sha256": "B146F89B71385BC9F589552A039C369E28DE3EF232429AD01E449D6A2C03EF8D"
+    },
+    {
+      "path": "lib/data/local/sale_mutation_store_web.dart",
+      "sha256": "80861DBAB043441CE3E8C678E7029C18A05E397FE103F89EEAF3AB8D102C17DB"
+    },
+    {
+      "path": "lib/data/local/sale_mutation_store.dart",
+      "sha256": "5EA020BA9CF6BBEC7509E6DD961BC22AB7E5AE9ABC2CCEA8AE79563244814EB8"
+    },
+    {
+      "path": "lib/data/local/variant_intent_store_factory.dart",
+      "sha256": "CD74F6E82CDDD1694563DA431E8D257A17CAE7A8A70D8E1DF1C58C6F5D035300"
+    },
+    {
+      "path": "lib/data/local/variant_intent_store_native.dart",
+      "sha256": "D8C0F6FE96ACEA1C0876AE2C527911217C280E8DF48BFAD7A230097CD9776091"
+    },
+    {
+      "path": "lib/data/local/variant_intent_store_unsupported.dart",
+      "sha256": "D33CA20350E45F6AEEDF4A00F94CBF9D155BBF34649486A6C51C7B7E88C4E1C6"
+    },
+    {
+      "path": "lib/data/local/variant_intent_store_web.dart",
+      "sha256": "48D4F288D79FC8C0C8AC3BA5043F5B87C8F2D99863653B452AFCB17DB37FDBC1"
+    },
+    {
+      "path": "lib/data/local/variant_intent_store.dart",
+      "sha256": "770B3E921754AE72B265E05F0F1B3CA0C901508EFFA8CAC9CDA7CD85F06F3018"
+    },
+    {
+      "path": "lib/firebase_options.dart",
+      "sha256": "EF71F7758DFD34A42582EB9B90D3136FF6D8DE04B4C836C77E0623F4CDBFA275"
+    },
+    {
+      "path": "lib/firebase/android_checkout_emulator_bundle.dart",
+      "sha256": "BF78ADC93F491A50878D0A5778D5E0279F688A752B9F753B2AD72351D4F4504A"
+    },
+    {
+      "path": "lib/firebase/android_checkout_emulator.dart",
+      "sha256": "D6B1B3E53883AE434DD149819EBE43B80CF2452FF9A467AA2B92665D1EDCD5B0"
+    },
+    {
+      "path": "lib/firebase/app_check_policy.dart",
+      "sha256": "153FD1199E092C7320F28BE1F5F6CB21332DBF4E8FC56434686307985C090E31"
+    },
+    {
+      "path": "lib/firebase/app_environment.dart",
+      "sha256": "4E16F6CE7A1AF0279F253C21E3D3793760609FE6C10DA11799C7F6109347DE49"
+    },
+    {
+      "path": "lib/firebase/checkout_sdk_manifest.dart",
+      "sha256": "83DE8033928924BCC616C5A88C1AFE11B1F821166463106FD610B42D162AE593"
+    },
+    {
+      "path": "lib/firebase/commercial_checkout_bundle.dart",
+      "sha256": "849EDF6C71EDE43282969CCB664A09C4EC0543AD390265734DF816CCB361F3AC"
+    },
+    {
+      "path": "lib/firebase/commercial_checkout_origin.dart",
+      "sha256": "1044760ABCDD7457966314632A74DD60FB1C2A8E4D1025D5BA23076E3E432D2B"
+    },
+    {
+      "path": "lib/firebase/firebase_bootstrap.dart",
+      "sha256": "AE8FD958118EE2E0317E631F78A8EF0A0E51604F852EF8D9243A4FB1496CE99B"
+    },
+    {
+      "path": "lib/firebase/firebase_options_hml.dart",
+      "sha256": "BFAC9D5A44E765635A8E1C7B3ABF5CBE4C44D2D5AD7C5937FF364379D91DED37"
+    },
+    {
+      "path": "lib/firebase/firebase_options_prod.dart",
+      "sha256": "F2D603BF4512922796FC29500DB8513562ADE0ABE5DF34C72CF646E36292C34B"
+    },
+    {
+      "path": "lib/firebase/isolated_checkout/demo_profile.dart",
+      "sha256": "1C1ECCDAC7B22EEAC51363699516D44B14539A3AFA89C013A9DA49C9E4D3FB15"
+    },
+    {
+      "path": "lib/firebase/isolated_checkout/inert_owner.dart",
+      "sha256": "7A392E15B27EA965A2A437A913DE4E74EE3D46C1F36537AD420084F6A6E5384F"
+    },
+    {
+      "path": "lib/firebase/isolated_checkout/structure_port.dart",
+      "sha256": "653171B840F764190F862FD049B85CB3219BD90C71DF48B387236E4C8241DA97"
+    },
+    {
+      "path": "lib/firebase/web_app_check_cache_stub.dart",
+      "sha256": "4EE6360CA0FE1E64F9D02E3F7D3A095740A61E38166C418F457A17B960104498"
+    },
+    {
+      "path": "lib/firebase/web_app_check_cache_web.dart",
+      "sha256": "E648E046EB527F627A708E330D10DA2229FE2BC86368002A4483A29D13CCF19F"
+    },
+    {
+      "path": "lib/firebase/web_app_check_policy.dart",
+      "sha256": "E2FCDB216D4F8D17073F3FB7F23A8E03DA3AF98418E144126AD38A6086FE4902"
+    },
+    {
+      "path": "lib/fixtures/variant_preview_fixture.dart",
+      "sha256": "270F97DD9D1AA4A0797FCA3810AB22123EFD75FD5E9C988D9C82459AD14B443A"
+    },
+    {
+      "path": "lib/hml_probe/hml_probe_client.dart",
+      "sha256": "104ACF59A12D35C3FF5E72C4C5AEE3650B2C59B8A391DD96804EEE8695677BC0"
+    },
+    {
+      "path": "lib/hml_probe/hml_probe_controller.dart",
+      "sha256": "F45FFD76AEAD62D51D0AC10BB97CC733B338348FC0F009A5F69F3EBA8FD958AB"
+    },
+    {
+      "path": "lib/main_hml.dart",
+      "sha256": "F5A54BED49A90023FB4D0CA515DCE0A1E591E287DB1B5667EA946C69DBA8C5A1"
+    },
+    {
+      "path": "lib/main_prod.dart",
+      "sha256": "78B273B05A7E18CAAC4743B538B80877D42F84660FD5C94D433588D87DCB5AB8"
+    },
+    {
+      "path": "lib/main.dart",
+      "sha256": "239917F23306458C99DDE4981F44B7FA842705C4F87C417DE8CC12947A9B0FD1"
+    },
+    {
+      "path": "lib/models/abc_product_model.dart",
+      "sha256": "1AB291057597CB0101717773C14DDE9AE99CE4A214FEEDA97DA4478807C2ACC9"
+    },
+    {
+      "path": "lib/models/business_insight.dart",
+      "sha256": "8A8B80FA292FCD2632A82FCCF5DC5A57F138C17C1DFBEDB43076928CF4280805"
+    },
+    {
+      "path": "lib/models/cart_item_model.dart",
+      "sha256": "799C1E99A4525CB707405389C320B3F24E69AB0F59CCFFBD3BC9E1CA1811ED0B"
+    },
+    {
+      "path": "lib/models/customer_model.dart",
+      "sha256": "ABAA388BBDDEBF23567CAB732379889598728D0BBA2C48667EB861AA964BDA9A"
+    },
+    {
+      "path": "lib/models/installment_model.dart",
+      "sha256": "6152E7F6FFEFA67CF08376410D7A919270AB7404D5930645F7066828A7E5762C"
+    },
+    {
+      "path": "lib/models/product_import_item.dart",
+      "sha256": "E2BA9302AFAD04200D5959BE670FF18DB993715DA3E0F087820858AC06A07BCB"
+    },
+    {
+      "path": "lib/models/product_model.dart",
+      "sha256": "573BA2C71D45918F1B3C66EE307BED5937A01F9B7AD0F0B461363A0AD98DC137"
+    },
+    {
+      "path": "lib/models/sale_order_model.dart",
+      "sha256": "B1B99CECAC011C7E1EE54A7BECB259EB5FD9DE018A4FF1DD60B8CDCDA4654FC3"
+    },
+    {
+      "path": "lib/models/sale_payment_allocation.dart",
+      "sha256": "4406808D6FDD3319E21F2785ACE494C2258E76CA8CE2F91FB91EEF7DE910B584"
+    },
+    {
+      "path": "lib/previews/f10_feedback_main.dart",
+      "sha256": "9E4FEDDF01BD8AA134C296751AC4634D8C7F55585A3787194F0A404C468B7E13"
+    },
+    {
+      "path": "lib/previews/f10_local_backend.dart",
+      "sha256": "F4549A48D86B561820279490B6EBFAA4842B32D657101EE2467B116511B68765"
+    },
+    {
+      "path": "lib/previews/variant_preview_main.dart",
+      "sha256": "D9C0380DD29FC6C2A9B15A7BAF9225DE96C3A7D5768D60B6CF79ED4F5F6F37BC"
+    },
+    {
+      "path": "lib/providers/cart_provider.dart",
+      "sha256": "7B5D1A2BB36E0DDFB6B2049DC97D617BE6ACA1C30CDCCF598583365915AB9840"
+    },
+    {
+      "path": "lib/providers/cash_flow_provider.dart",
+      "sha256": "1510DCB7DB16BEF25AD925EE40414D1CAF1255B08D2CF770E7CC3B86070CA5AE"
+    },
+    {
+      "path": "lib/providers/sales_provider.dart",
+      "sha256": "D931BC4DEA2119E5053239DA9D325049B8B53E6259CA978374944F75E8EDC95B"
+    },
+    {
+      "path": "lib/providers/theme_provider.dart",
+      "sha256": "D50A54266583F2C4D00D71B49407D826B7BC34EF5586B4358F50EE733F8292A5"
+    },
+    {
+      "path": "lib/providers/user_role_provider.dart",
+      "sha256": "C54D5B31E14FF1DEE9AB7B39BE77FD5B951EDBB4EEAA01043CA92E728942E702"
+    },
+    {
+      "path": "lib/screens/auth/auth_gate.dart",
+      "sha256": "B1A3D2A0D7D4E3D1D62161A2A909A8C43B5A1A606B4FB6D6899DE532E21079EB"
+    },
+    {
+      "path": "lib/screens/auth/create_store_screen.dart",
+      "sha256": "39B7AC00A1508DF0171F1AD6C998B3DECDC34B1DE4E749E44B9EC32B16728CCD"
+    },
+    {
+      "path": "lib/screens/auth/email_verification_screen.dart",
+      "sha256": "A8C526F6FEF150DA3222B070B199F3562C5BCA168E1B3AC7BC2E9730F8639677"
+    },
+    {
+      "path": "lib/screens/auth/login_screen.dart",
+      "sha256": "BF3B0A2B847163FAECA710702A64C48758C27C7457BF431AFD05C77B502A1CCF"
+    },
+    {
+      "path": "lib/screens/auth/register_screen.dart",
+      "sha256": "0D4BEA2C70990AE155EE30E683EC606D4B54C78728C389F56D27F8F3CD82DBA5"
+    },
+    {
+      "path": "lib/screens/auth/signup_screen_DELET.dart",
+      "sha256": "2E74654768AAB77B76A9867029CB1BBB95A2DEC5F4A563A102AB994465A51F9E"
+    },
+    {
+      "path": "lib/screens/cart/cart_screen.dart",
+      "sha256": "1FD88F72749C0F8AB2E916D04CB4E14FE078AB394DD35E254C17FDE965D38F27"
+    },
+    {
+      "path": "lib/screens/dashboard_screen.dart",
+      "sha256": "8AFEFFCD16903B187C8D64E2CAB56221D28F4750F759777882804283D1892470"
+    },
+    {
+      "path": "lib/screens/employees/employees_screen.dart",
+      "sha256": "6D953D06FE15ED082DC82C95D69ECBDA9D9C5DC5473D08AE09A5D9764BA51039"
+    },
+    {
+      "path": "lib/screens/finance/invoices_screen.dart",
+      "sha256": "2788E4D89CA96B71208A5A16DD8ADE50F33E502207D9344F398C69D867D4560D"
+    },
+    {
+      "path": "lib/screens/finance/legacy_manual_cash_screen.dart",
+      "sha256": "00ED49D5B99F7FD075BAE62A2844BB09C4F81968AC9146660F8FB073FFA7B8A1"
+    },
+    {
+      "path": "lib/screens/finance/manual_cash_screen.dart",
+      "sha256": "E8F4311EA36D5621B93C126DBCD7DF641A5E5437E6302369139AD93B34B92C0E"
+    },
+    {
+      "path": "lib/screens/fiscal/fiscal_settings_screen.dart",
+      "sha256": "3BF64A8FBC7428B757AE915B0E13E8CCF8EA931CDD8DC8BC1456ED1BE7DD0C60"
+    },
+    {
+      "path": "lib/screens/fiscal/widgets/ncm_search_dialog.dart",
+      "sha256": "5DD02E953292D09D7FB2A530C112EF21D0CF8483E86EC0ECD1E65ABEBABDB66B"
+    },
+    {
+      "path": "lib/screens/home_screen.dart",
+      "sha256": "9161D24DAED050403674940DD0B80B28038DB726A181439295D9F2FEB2883554"
+    },
+    {
+      "path": "lib/screens/management/archived_customers_screen.dart",
+      "sha256": "8EEBE5DAA30D4C1E22D3BBBBAD70225AB64775169EA9ACDD6115B8CEF824F37B"
+    },
+    {
+      "path": "lib/screens/management/archived_products_screen.dart",
+      "sha256": "E8B58FBE1DCAE8E41FFFEBC8F854DF882A5AE0F04FA56E58E014334E570106C7"
+    },
+    {
+      "path": "lib/screens/management/catalog_request_detail_screen.dart",
+      "sha256": "0B62FAE3CA993E8705161C1D827D2DDAC994A59B72E1BCB7DF49DAB6B8F4451F"
+    },
+    {
+      "path": "lib/screens/management/catalog_requests_screen.dart",
+      "sha256": "D47AD94B2FA2158500AA7EDE5C63DE4167E7BAF4D754A6C52E4F89A1DB89B7C7"
+    },
+    {
+      "path": "lib/screens/management/catalogs_screen.dart",
+      "sha256": "FE3E0BD83CAC30A135760B639F5637E0352411A406EB73C75B63611B6511358A"
+    },
+    {
+      "path": "lib/screens/management/category_management_screen.dart",
+      "sha256": "2908EECFD53D0AD0B83417C8A1C4F09FA635705787933D2849422B29C970FD6E"
+    },
+    {
+      "path": "lib/screens/management/customer_receivables_screen.dart",
+      "sha256": "875847FD506CB9A35E7EB267CD5B330B5B66EB4487CDC57FCE0254C405CDC5C4"
+    },
+    {
+      "path": "lib/screens/management/manage_customers_screen.dart",
+      "sha256": "DCC35E7DA897503313CCEFCDD30CE7C2B6C2B2B51DFB8B8DBE66F80B70D4F554"
+    },
+    {
+      "path": "lib/screens/management/manage_products_screen.dart",
+      "sha256": "B7986DC8BE946614BD09C42E1539DCFA5ECFF99CF195B9131C75C2EC6208BBFD"
+    },
+    {
+      "path": "lib/screens/management/product_import_confirmation_screen.dart",
+      "sha256": "BDD44D07D9CA6DA2EDD215F85944643C16A871C6A5B0C259444C86643E1D234C"
+    },
+    {
+      "path": "lib/screens/management/product_import_mapping_screen.dart",
+      "sha256": "8440C3919D8255AD862A118F37869A8F8FD315DC8AFEC965BF3FA89C9A2AA4B1"
+    },
+    {
+      "path": "lib/screens/management/product_import_validation_screen.dart",
+      "sha256": "0645E12D790E494C1EA2B7556A72C83E1116F723B0A6D3B2C8185A9A037BB6A8"
+    },
+    {
+      "path": "lib/screens/management/widgets/catalog_configuration_dialog.dart",
+      "sha256": "EC8F638E7DBB3D6BBF5222D0E70AED79F61B9F144FF1261795F6C4F6B27F24A3"
+    },
+    {
+      "path": "lib/screens/management/widgets/catalog_created_dialog.dart",
+      "sha256": "DB8BFC1F1391EF24316D608027C8AF2144667A845F7516816D04B719010AD2D5"
+    },
+    {
+      "path": "lib/screens/management/widgets/catalog_dynamic_section_card.dart",
+      "sha256": "0EA3E9A8DE7A3F8A5738819CC07CBF18759DBC7F1B3F1FD0D57831234C69D7B8"
+    },
+    {
+      "path": "lib/screens/management/widgets/catalog_preview_button.dart",
+      "sha256": "D293BFA46EC0B5CC50589700058365C5B5B860A02CF282D5E470E0229C180FC6"
+    },
+    {
+      "path": "lib/screens/payment_waiting_screen.dart",
+      "sha256": "24D37E6E7782EC8DF87B461ED85DC1F7DE2AAAE4F61B2BDF5A3F32A41B63A3AC"
+    },
+    {
+      "path": "lib/screens/products/import/product_import_screen.dart",
+      "sha256": "EB451FFB3971B1987E83B77F61D8DCF57D6C0202A27DD51958CA5D1E37F98225"
+    },
+    {
+      "path": "lib/screens/profile/profile_screen.dart",
+      "sha256": "2FD709582B876108441FAC06DE8FBE040D0EB2C12D502DA0915C5402EBD57DA0"
+    },
+    {
+      "path": "lib/screens/public/public_catalog_screen.dart",
+      "sha256": "1BF6AC8EF1121D47CB875AFDA7C4A08322577A167C8C630487288E5343FF3184"
+    },
+    {
+      "path": "lib/screens/reports/abc_report_screen.dart",
+      "sha256": "50AB9F80D8F79A80DC2386162EA7F0ACF9CF1D234F19717696DBF5B433CDC33B"
+    },
+    {
+      "path": "lib/screens/reports/accounts_receivable_screen.dart",
+      "sha256": "B56B93AE20716A199DE09754342BE72B6E84EF0E4B6CB931956A5B7174EA4CD3"
+    },
+    {
+      "path": "lib/screens/reports/customer_debt_detail_screen.dart",
+      "sha256": "9F69348CE776ACFD82874515156B474D247ED9EC38C59EC67DEE330990C612B2"
+    },
+    {
+      "path": "lib/screens/reports/expiring_products_screen.dart",
+      "sha256": "1764F1340FA041D98A7327F90721760BD932F6F3B3E6159AAC3745C3D17F7F8E"
+    },
+    {
+      "path": "lib/screens/reports/low_stock_report_screen.dart",
+      "sha256": "D713E4F856B51A7A265657148163B6364D0F36621CD21E3B5A25006E1DFA23D1"
+    },
+    {
+      "path": "lib/screens/reports/reports_hub_screen.dart",
+      "sha256": "26E4EFB3221083E626600EF9247705A7AF30C90EDFA0F358B00710A6DA9B2343"
+    },
+    {
+      "path": "lib/screens/reports/sales_by_period_screen.dart",
+      "sha256": "F0B3C5AF12BD0F8FA09322481E0E66B5AEC92109167A423A3702B3B04D318D5D"
+    },
+    {
+      "path": "lib/screens/sales/new_sale_screen.dart",
+      "sha256": "F708D844271B074833DB210DD099FB20ED6BA1C09F82CBE706B217861AD8770B"
+    },
+    {
+      "path": "lib/screens/sales/sales_history_screen.dart",
+      "sha256": "3E5EE04F666C60E4A2D3DEAB94482311B74CF2693DF7F2EAE04C5BE06880DBE2"
+    },
+    {
+      "path": "lib/screens/settings_screen.dart",
+      "sha256": "F112388D3B91EC00F5D3F40168EB0E4D662C545E8AD85B38FC46C8E2CAD12F0E"
+    },
+    {
+      "path": "lib/screens/subscription_screen.dart",
+      "sha256": "031A4C21ED75813E0F84D7ED291507E9893245FC049B1952C60EDDF5728B9ABC"
+    },
+    {
+      "path": "lib/screens/subscription/subscription_screen.dart",
+      "sha256": "1ABDF4744BA62BA357EB1A370FB75904642166F5856DB44112B143234D330772"
+    },
+    {
+      "path": "lib/services/android_checkout_cart.dart",
+      "sha256": "EF8208E23ECC8DFC4CA83BC4EEC3DBC4717DBCAC93E23FB34A970161FF11756C"
+    },
+    {
+      "path": "lib/services/business_insights_service.dart",
+      "sha256": "9D88A93A082D2360957B129671EE27FAFD5A02C2642CEF9DF391C06AFC48C39D"
+    },
+    {
+      "path": "lib/services/cash_check_service.dart",
+      "sha256": "7B586E9B4F82B01483EFCE4B9BE8B07D7E4B32117F74CC65F02D13BEA07BE903"
+    },
+    {
+      "path": "lib/services/cash_management_pdf.dart",
+      "sha256": "6B27703C6808006949A601FA143034C711B387C4557A53A079EBF7D1C54C4E74"
+    },
+    {
+      "path": "lib/services/cash_management_reader.dart",
+      "sha256": "CB9C8732534210709007F3A1F15F1A7A0B7C0822A75B6EEA844856100B324A65"
+    },
+    {
+      "path": "lib/services/cash_management.dart",
+      "sha256": "9ED8BAA49D2CB335FCB3BE7ABF1CB3A7A641118E26FB0AE12AA13763D456ADF1"
+    },
+    {
+      "path": "lib/services/catalog_share_message.dart",
+      "sha256": "D07B83231D917E9096A2489906FC93BB67E7BB69B1DBA99D8C9D39C54865A234"
+    },
+    {
+      "path": "lib/services/checkout_coordinator_ports.dart",
+      "sha256": "D4409CE543E45A137958A9165078DD55E4A187E22257D13CCF9EC6E6DBC2E7B5"
+    },
+    {
+      "path": "lib/services/checkout_coordinator_preparation_adapter.dart",
+      "sha256": "3328177C970CBD23A3FB110EB1E6E776C10D6F6F153FF7C33FAF2E936938E6E5"
+    },
+    {
+      "path": "lib/services/checkout_coordinator.dart",
+      "sha256": "BDB1C4117D8839C7C66CD8A277753225A28F90F7E5E8810BE9777AEADC92C19C"
+    },
+    {
+      "path": "lib/services/checkout_intention_reader.dart",
+      "sha256": "23E09FB35BAA18C16A09A61CB28FFA54D8A5D57F53510DEC41BFE51C4ECB57DA"
+    },
+    {
+      "path": "lib/services/checkout_presentation_controller.dart",
+      "sha256": "CFB442261E64920053C5EFCFF7992C83A25521322EEE41323642C2C8D27450BF"
+    },
+    {
+      "path": "lib/services/checkout_sale_associated_preparation.dart",
+      "sha256": "F9900A22EEBDDE9F2F28E4BB16441AF831B6FFE2ADECAC03B0975E98BE29982A"
+    },
+    {
+      "path": "lib/services/checkout_sale_preparation.dart",
+      "sha256": "932B0319B054A0DBBA7DC4A5C886474B5A241D990614D96229BE4BA788436AA3"
+    },
+    {
+      "path": "lib/services/commercial_checkout_legacy_guard.dart",
+      "sha256": "2E53AE30620E143CE8DF1248E9182D63C54CC3AA84FDFB163E936A462ACB7838"
+    },
+    {
+      "path": "lib/services/commercial_operation_service.dart",
+      "sha256": "4B6D7170571ACDB6C19C5B43E9DC1D80F403281CE4D2A488A610250973E63F7F"
+    },
+    {
+      "path": "lib/services/debt_payment_error_message.dart",
+      "sha256": "0CDA82A511F49ECDAE40D624D040FF2A6F107E64836C730CC71F2A3011D96D75"
+    },
+    {
+      "path": "lib/services/debt_payment_service.dart",
+      "sha256": "7CB727A5427180970181921D046DEDFDDF714F11F0658707861FD467D6691BCC"
+    },
+    {
+      "path": "lib/services/f12a_scope.dart",
+      "sha256": "55BE2637FB78FCE0DEE9E068A7C0C2699845CD39FA966518141C4C540ADC90E3"
+    },
+    {
+      "path": "lib/services/f15_admission.dart",
+      "sha256": "BC78A55A7E35EE9ED604209D5438438AFF2BF639EFE2A39F57A6C56E242C9737"
+    },
+    {
+      "path": "lib/services/google_sign_in_configuration.dart",
+      "sha256": "C673056F034849401F590C0F8769DBB68488A020E5F2AEF456284894E871ED43"
+    },
+    {
+      "path": "lib/services/hml_pilot_checkout.dart",
+      "sha256": "50E7E1A13DB7B528E7B0B8E43707B2755A84673D5CECFAE7AB07F758AE1ECBF8"
+    },
+    {
+      "path": "lib/services/home/radar_preferences_screen.dart",
+      "sha256": "5E6026F4B5D89A3410BDD9DEBBCA2F25787DD6A320616B005BF34F16DEE949A0"
+    },
+    {
+      "path": "lib/services/home/smart_home_screen.dart",
+      "sha256": "2F42B1BBAC4A607CD02760B990A2C0B9409DE6F64FE63BAAD146468DD70A8B6A"
+    },
+    {
+      "path": "lib/services/legacy_simple_product_guard.dart",
+      "sha256": "7155E6AD0DEA281F930570C1B8744B6EEF40DEFE5FF39197AB05B0A2D2B012F9"
+    },
+    {
+      "path": "lib/services/native_sale_finalization.dart",
+      "sha256": "4ABBC23AA5F4668AE0DCA63212E9AF072472A97CA53FFEB48376CF92AEE4E406"
+    },
+    {
+      "path": "lib/services/navigation_service.dart",
+      "sha256": "090543AC8D7516CCEE5DF06E0676540A69E0FFC6BA07506D0C3F08A4C6739399"
+    },
+    {
+      "path": "lib/services/offline_sale_command.dart",
+      "sha256": "A32D766A2555800BB89A53F8590CC8C84AC63D915BC3F790E7BBCEB337E54A84"
+    },
+    {
+      "path": "lib/services/offline_sale_preparation.dart",
+      "sha256": "747197B83D427275DC7F1FD72A3A8391E57FDB70BE4EA5ED7E59D03C919E253C"
+    },
+    {
+      "path": "lib/services/offline_sale_queue_sync.dart",
+      "sha256": "00436524803A0EC8ABC5FA48A11C0F6346CF13200FA562EF1D64F06341468555"
+    },
+    {
+      "path": "lib/services/offline_sales_sync_service.dart",
+      "sha256": "3CA6C74E9AEF1DB4CE7EB587D6CE8E177D9622D94ED40170B573516C4D66829F"
+    },
+    {
+      "path": "lib/services/pdf_receipt_service.dart",
+      "sha256": "973D296CCFB234FF7AFE16F8B87F90C96D84B48AE2C2C38C3B4CFD2DFC90A2A1"
+    },
+    {
+      "path": "lib/services/pharmacy_pending_guard.dart",
+      "sha256": "07E391B25A133CA84747BB404B691F2424464E7FBEFA68FC4802E113FCBE1C40"
+    },
+    {
+      "path": "lib/services/pilot_simple_writer.dart",
+      "sha256": "2F79FFE3C429432E8C628FFFE058FD5804D72E3E4293979AD99CFF1E70F8F4FE"
+    },
+    {
+      "path": "lib/services/preserved_hml_sale_attempts.dart",
+      "sha256": "4082D3E9CCC4FADE70F9C437CC291B7E00F88250DEBD7DCB7A7D2BAE363AD4CA"
+    },
+    {
+      "path": "lib/services/prod_f10_target.dart",
+      "sha256": "73F90002CDA4F20247444965FD74E6749DAF53A0B154664FC03CA7DB1C6B7FF3"
+    },
+    {
+      "path": "lib/services/product_cadastral_edit.dart",
+      "sha256": "88FE892813FFB59E829AA938661FFE52724D3D47D5760C54D6B8A79ACD2B035C"
+    },
+    {
+      "path": "lib/services/product_cod_service.dart",
+      "sha256": "551507C774AA196AF8F7DB07DDA914D1E302A62114471E112D2F54294F3A3410"
+    },
+    {
+      "path": "lib/services/product_code_scanner.dart",
+      "sha256": "A98F98E2E8C4EF8EFE7844DA29818140156C81A22AD4FC36E2B641551FBDC555"
+    },
+    {
+      "path": "lib/services/product_import_service.dart",
+      "sha256": "0424BCC7AF32393EDA1DCA8B2DCE509E3DBC07012F6235E99598DF1E5FF4DBE1"
+    },
+    {
+      "path": "lib/services/product_label_access.dart",
+      "sha256": "4B00F6AAABDCED9A5523775D81A5F8C6FAF6D5C6E131F705FE880E93CEB20458"
+    },
+    {
+      "path": "lib/services/product_label_availability.dart",
+      "sha256": "BEABC5B15CB496C149EFFCA1ABDEDF222CAA5CC58B6C6F64052B84613BBC71C4"
+    },
+    {
+      "path": "lib/services/product_label_data.dart",
+      "sha256": "A55ACF0ECBE02027586FA1BAC8863DE5E6615ECB7058AF3C0A3B3B9870C66115"
+    },
+    {
+      "path": "lib/services/product_label_document.dart",
+      "sha256": "0E9238244E984CBE359A3CAAA8F5F5EA27CDE8341F0D0782682381A6AD6CC72A"
+    },
+    {
+      "path": "lib/services/product_mutation_api.dart",
+      "sha256": "46362307B0FB0409966B68525521BE7C61408E23E3E9F4F5F02FEC5F7D75DD04"
+    },
+    {
+      "path": "lib/services/product_mutation_command.dart",
+      "sha256": "1600D16B4AFFAE7588FD1EAF45C7507E6B19A15C66BD2B04A1321492E4092EF6"
+    },
+    {
+      "path": "lib/services/product_mutation_ledger.dart",
+      "sha256": "EBB1CFBE10EF4B8C14F1A41D3D28DD2A9CCF361280D2F241C07DB65A8961124A"
+    },
+    {
+      "path": "lib/services/product_stock_draft.dart",
+      "sha256": "0A42ACFC5E85A432481FEF05606AA49211A0583059174A3874665BEF8E0429F3"
+    },
+    {
+      "path": "lib/services/product_stock_edit.dart",
+      "sha256": "D92BA87740BC6D284DBB0BA2D37DBD3C03DF0AF85021E67B529AE8B43DEFE871"
+    },
+    {
+      "path": "lib/services/product_update_confirmation.dart",
+      "sha256": "16F5E8C07B9DF19911CFEF56DD5D07A0455CB6741ADA1CF5CCFF81FC345C50A4"
+    },
+    {
+      "path": "lib/services/product_update_service.dart",
+      "sha256": "5E1CB4975EB35BFCF44AAA9EF405DC921BDFFA44A73D3F8133CCC765754302A6"
+    },
+    {
+      "path": "lib/services/product_variants_form_draft.dart",
+      "sha256": "D0B18EAAD9727533B1A6F903A76376F8579CFEDD13339AA0661D6847A03B0B80"
+    },
+    {
+      "path": "lib/services/product_variants_read_state.dart",
+      "sha256": "DA47F4B5D4CCD52B056A82B4BF06CE6A5D7A2C818C36D23B3ECF233D3C957314"
+    },
+    {
+      "path": "lib/services/protected_web_operations.dart",
+      "sha256": "E4647105A0A38E5EE4168FE9D13E0A2EC743D2A228F13B9D8BF324243D3ACE4F"
+    },
+    {
+      "path": "lib/services/sale_associated_reservation.dart",
+      "sha256": "849998F3B2460E36230A15B5BFCB28396E3C6EC8982E1CBF9A37F65FA7445D16"
+    },
+    {
+      "path": "lib/services/sale_catalog_build_projection.dart",
+      "sha256": "F512A6BB80F70D0C3D6E185DADDA83DA394BCD6D93116CC603D09EECEE53ACE0"
+    },
+    {
+      "path": "lib/services/sale_mutation_api.dart",
+      "sha256": "765601EF54783126F1A67AFC0084B33BBB4F15ED93D7AAFCC30663249F516A88"
+    },
+    {
+      "path": "lib/services/sale_mutation_command.dart",
+      "sha256": "EBBB90452CCE387C666DBC41C16FC0445008896C27ED3AE43D3013DE49370382"
+    },
+    {
+      "path": "lib/services/sale_mutation_ledger.dart",
+      "sha256": "159BA2778AE849E3FADF699832686279C8E031E1A3D464B7918D436F80370CBB"
+    },
+    {
+      "path": "lib/services/sale_product_search.dart",
+      "sha256": "065D14D13170D6570C1D9E5BD56E660D869AB9C8C66D766489F53A751F2A53E4"
+    },
+    {
+      "path": "lib/services/sale_receipt_document.dart",
+      "sha256": "1429E2E616EB300F26B4CA1E20E1023A9C1CBAC568B96645DF78A7B663B23A96"
+    },
+    {
+      "path": "lib/services/sale_variant_search_reader.dart",
+      "sha256": "57D45649E32851B599F7E82E14A52E9B0E33330C98FF661834314684B2FCCBC2"
+    },
+    {
+      "path": "lib/services/simple_product_callable.dart",
+      "sha256": "34BCE1472BDC00A9C5B10085738134E524F78033C0849BDCB20DC0D0C72C142E"
+    },
+    {
+      "path": "lib/services/subscription_billing_access.dart",
+      "sha256": "80F939083ADCF27D248E65CDFF2CD2D5F747DD82302238144C352A1971C08B71"
+    },
+    {
+      "path": "lib/services/variant_authoritative_contract.dart",
+      "sha256": "C141A554EFF76F56DF6826C454904D109BAA3B406820A9A7610336DC831F11E1"
+    },
+    {
+      "path": "lib/services/variant_catalog_summary.dart",
+      "sha256": "E52AD39B0165B539E48AE3C242CAC4CC32C18E6BF4A7144B17D50D3C189AF219"
+    },
+    {
+      "path": "lib/services/variant_intent_ledger.dart",
+      "sha256": "0786277A6286FBEC81DDCB803E820564F611FB710446C86D922DC8B7218955B4"
+    },
+    {
+      "path": "lib/services/variant_label.dart",
+      "sha256": "DB1F6FD84A2BBCBAF31A2E0F5EDC8D959B937B5077198718AEAAE1FB09D8870B"
+    },
+    {
+      "path": "lib/services/variant_post_sale_receipt.dart",
+      "sha256": "680D6E58F483AB90F6BFA5D34C746DA4581333631293BD9E7AE95253F00D9FFA"
+    },
+    {
+      "path": "lib/services/variant_preview_state.dart",
+      "sha256": "F6B200752022C2439FF1DA9D8929505B9755D1FEE1E992B166C1ABE65EB121F5"
+    },
+    {
+      "path": "lib/services/variant_product_management.dart",
+      "sha256": "EE6DA84FC570E8833ED39C5E973BF8D4AF3F15B47799161CDE533253003E948A"
+    },
+    {
+      "path": "lib/services/variant_product_registration.dart",
+      "sha256": "A575A006878D1D9907F3507C3B25D7222C0FA11E55966A08377F89BD248127DE"
+    },
+    {
+      "path": "lib/services/variant_registration_draft.dart",
+      "sha256": "CBB773EBBE473DBD354E04BBE7C4D90C074A8F9C98818DD009B380EF2790182C"
+    },
+    {
+      "path": "lib/services/variant_registration_error_message.dart",
+      "sha256": "2352A4D36A03DA6D9B7A7252FB7E7B2AC4B545C1DCE154021B73799B4EBE33F5"
+    },
+    {
+      "path": "lib/services/variant_sale.dart",
+      "sha256": "EB4471004E0B70ACAA55CFFB1E78FC03063ED4F97F4CC37C1085D3555EEB84A6"
+    },
+    {
+      "path": "lib/services/web_product_photo.dart",
+      "sha256": "37D12B6B9AB86B53D38E50A774FA3D567C743C03A2D40FDD7BBA3F430476EB12"
+    },
+    {
+      "path": "lib/services/web_split_checkout_factory.dart",
+      "sha256": "5077D3A9348DC59152D45252FBF98714C83003E6656E79FD2A699C5A882D06B9"
+    },
+    {
+      "path": "lib/services/web_split_checkout.dart",
+      "sha256": "1FCCDD3BFD729ED1F9C3A5EEC3297FBF3D80C3B747B8B29BC9C46D508F0DBD1C"
+    },
+    {
+      "path": "lib/themes/app_theme.dart",
+      "sha256": "DA539BB12816F262D46B3F258CB966AF31A23E0061A2AF3343EF63D0F8630360"
+    },
+    {
+      "path": "lib/utils/overdue_notice.dart",
+      "sha256": "C3B56AACA82D6179A68980F7395602747A71B0755F2DE8F7EE8B903B60B138E7"
+    },
+    {
+      "path": "lib/utils/payment/payment_mobile.dart",
+      "sha256": "5A6DC2284131ED77277ECD52D4153F66E4CAF16B834DD6B90757AD8204BA4B4C"
+    },
+    {
+      "path": "lib/utils/sale_display.dart",
+      "sha256": "E77DA22015AEF13CEADFB98765BD2FDA09213E40DEB9E00B3222BFFB0F9E1B92"
+    },
+    {
+      "path": "lib/widgets/account_legal_links.dart",
+      "sha256": "947E8ED57C37F8B464B89645BD078076CBFC7548CCC266388F55B6547BEC402A"
+    },
+    {
+      "path": "lib/widgets/app_drawer.dart",
+      "sha256": "3950FFE39E58918AA28F65BAB6AF17FD86528F5AA6F8B675B94EE3B40F85B5B5"
+    },
+    {
+      "path": "lib/widgets/cart_item_widget.dart",
+      "sha256": "727CE72303A4A6E02C4B91EE9E55C3D6A25CE896BC25820E4CC6DA11DCD96AAD"
+    },
+    {
+      "path": "lib/widgets/cash_calendar_localizations.dart",
+      "sha256": "3F7A69FE7EA1AF849EF960816D15C0A3201859EC426286E9A7F28728FA29A508"
+    },
+    {
+      "path": "lib/widgets/cash_check_panel.dart",
+      "sha256": "C46F01E3FF685F8701811A60938984C9EFE4C62EC0E6D1D113B6C071027E18A6"
+    },
+    {
+      "path": "lib/widgets/cash_management_widgets.dart",
+      "sha256": "69D92C39EB02D7400F47EFC926E2175E4F111E378C1DD772730D7F8658A35805"
+    },
+    {
+      "path": "lib/widgets/cash_visual_style.dart",
+      "sha256": "84F37B3AF385CB3269192EB1A378F9B5C52993AE7DC5B8BC6BBD80D05F36E4A3"
+    },
+    {
+      "path": "lib/widgets/category_management_groups.dart",
+      "sha256": "E612AF9A143B419CD8AE9E8336090024DEF0BE1F933103202CC5F3FFB82EB5EE"
+    },
+    {
+      "path": "lib/widgets/checkout_intention_panel.dart",
+      "sha256": "9B006F3CA487FC04F98AB2D337AB18ED7FCFB269C50C134682C1B4232CCD7ACF"
+    },
+    {
+      "path": "lib/widgets/confirm_fiado_dialog.dart",
+      "sha256": "C96DFEF0630DA10714B254E194B594ACF65E836E9CF623BAC02E5255D7799865"
+    },
+    {
+      "path": "lib/widgets/dynamic_background_.dart",
+      "sha256": "32365C90BD615B50E84C3FD1DE3E2C0BDAED39B102770280998AE21509081AD2"
+    },
+    {
+      "path": "lib/widgets/dynamic_background.dart",
+      "sha256": "8B625B90EAA7CEFD7DAD8F40C085B054372BA333F7DFA66DD8D703EC1CD72500"
+    },
+    {
+      "path": "lib/widgets/hml_catalog_shortcuts.dart",
+      "sha256": "6C064BB00436C73CAE484F22C1EE9010DEFC21B23B4F897124385B87B26F1624"
+    },
+    {
+      "path": "lib/widgets/KpiCard.dart",
+      "sha256": "E0CF5D76285D0CEF1C22A0F217737B6280CA40D9D2706AE8DBEF9DACBE0D78E8"
+    },
+    {
+      "path": "lib/widgets/monthly_sales_chart.dart",
+      "sha256": "DCE199F528C0BAF404580036A2FF0914A9C207D2CBC72FE7A885EBFE71B0C0D8"
+    },
+    {
+      "path": "lib/widgets/native_sale_completion.dart",
+      "sha256": "60485D9F741922DDB5269F605980B7E98E6BF1571E6DBCAC49E6A02693803084"
+    },
+    {
+      "path": "lib/widgets/order_item_widget.dart",
+      "sha256": "B0592783ED99FE6D14AD04D6791E51C155CC55B06199DE15272A6295B658C0C3"
+    },
+    {
+      "path": "lib/widgets/payment_options_sheet.dart",
+      "sha256": "42DCC3EFCCB4110071C59BFF308CB9F1A727DD8CABFC25E4E3FFDF94A0801495"
+    },
+    {
+      "path": "lib/widgets/post_sale_receipt_prompt.dart",
+      "sha256": "B124BFB733F25FB2D05254C7F91B8B4AA2FA9CEE5B4D08A3308C369FE4B70B43"
+    },
+    {
+      "path": "lib/widgets/product_cadastral_edit_dialog.dart",
+      "sha256": "74B34E586F270E4024F3556FBA4EBF209D5B726547560623CEF63B408F253C44"
+    },
+    {
+      "path": "lib/widgets/product_category_groups.dart",
+      "sha256": "611C604F92354CF09F0D39A9CDADB1D691DAB2AAFAC2E6599A086B5DC55F731A"
+    },
+    {
+      "path": "lib/widgets/product_code_scan_button.dart",
+      "sha256": "F748FD1B9FFE45106F9D3B63A903F30AF99DBB88C65A42FCCE867F470D30A42D"
+    },
+    {
+      "path": "lib/widgets/product_label_dialog.dart",
+      "sha256": "E1CBEB5BEAEEAD0D486FE178BEFA9449B6116010F71B98639522602CB9823852"
+    },
+    {
+      "path": "lib/widgets/product_stock_edit_dialog.dart",
+      "sha256": "60354FA4014BF4C86731307DD99EFE1184E9A24B7DDC543D6DF0ADA7DEB582CE"
+    },
+    {
+      "path": "lib/widgets/product_stock_lots_editor.dart",
+      "sha256": "AFB658AB30A2E1A25600AFA3E8411BE7706C3FAEA5CBD931240C6AD77DA7E7B9"
+    },
+    {
+      "path": "lib/widgets/product_variants_form.dart",
+      "sha256": "38CA20B22FB53A77865AE08BA0E86C3E7FA01627031669FBCED9C577E8A3A1AF"
+    },
+    {
+      "path": "lib/widgets/sales_chart.dart",
+      "sha256": "3E92EA88DB8131DEC75DC53A3C04966B317020A356AD80F63BC34AACD47B77A0"
+    },
+    {
+      "path": "lib/widgets/split_payment_dialog.dart",
+      "sha256": "2A661B9F2B78AE5243ACD72F356F0A6FE53CB425B1BE39E423C343D5BB89AF6D"
+    },
+    {
+      "path": "lib/widgets/variant_catalog_summary_builder.dart",
+      "sha256": "3B5F06938D88192DF322F7E257C41A6F44053B084F82C56309342C1EA614EE02"
+    },
+    {
+      "path": "lib/widgets/variant_photo_picker.dart",
+      "sha256": "700A7B02694F78826D3B2A2B4FF9024801585028BEB96A982648EE8102FC4059"
+    },
+    {
+      "path": "lib/widgets/variant_preview_panel.dart",
+      "sha256": "1A39A2FE3758C7474D10FF687F4418E9D1984EA69ABE9D4B01ECCEDC82E16389"
+    },
+    {
+      "path": "lib/widgets/variant_product_management_dialog.dart",
+      "sha256": "A3EC201EBB4353D89ADB230F12EEE31E6370D82A0F6484C12A5A5D2F14DAC547"
+    },
+    {
+      "path": "lib/widgets/variant_sale_widgets.dart",
+      "sha256": "AA66401DEFDBAB24AD05088ED50F378DDF29356D3CE961D9C74B7DAA668DDC82"
+    },
+    {
+      "path": "lib/widgets/warning_banner.dart",
+      "sha256": "BAE5954575F1FF1D3A7A205ADD3AEF928A13D6A167E7165ED94F04DC328D8E27"
+    },
+    {
+      "path": "pubspec.lock",
+      "sha256": "00222EFDA04C56EC1F9D36E9E7C1E555A9DA8E66987B95249F662C33C242CF77"
+    },
+    {
+      "path": "pubspec.yaml",
+      "sha256": "C715D0CA61BBF3BA5DD7516728806F1D8FBE49D89D0AF9A3F1798A4C5FB7F36B"
+    },
+    {
+      "path": "web/favicon.png",
+      "sha256": "A72055EE01061E21FE156760E3A0D4ACA4BA31EB7102D53AC5E49A322AB1734B"
+    },
+    {
+      "path": "web/icons/Icon_512.png",
+      "sha256": "3FDD7950BC7BDD0B85E3AFFD52912AAD068FF8C2BDCE5B998396D4EA3030368D"
+    },
+    {
+      "path": "web/icons/Icon-192 .png",
+      "sha256": "E6CE3CA9319B54F46E59A2C7543FDCCE05532C4BF667630DEB7EC4C02DE781B2"
+    },
+    {
+      "path": "web/icons/Icon-192.png",
+      "sha256": "E6CE3CA9319B54F46E59A2C7543FDCCE05532C4BF667630DEB7EC4C02DE781B2"
+    },
+    {
+      "path": "web/icons/Icon-512_.png",
+      "sha256": "4C6E990E13F350E4D2AA37F45CEFC88723169757105C423B44AF3F628426C48B"
+    },
+    {
+      "path": "web/icons/Icon-512.png",
+      "sha256": "BB5F99160AE4E69468ABFF24A662D3C79938A5D9661AED7A2085C490E72A3A45"
+    },
+    {
+      "path": "web/index.html",
+      "sha256": "9A96E7F9002D062F1184FB6E6EEF92E1B18369BFCF9B8C21161CCD6D6EDD537B"
+    },
+    {
+      "path": "web/logo_512.png",
+      "sha256": "4C6E990E13F350E4D2AA37F45CEFC88723169757105C423B44AF3F628426C48B"
+    },
+    {
+      "path": "web/manifest.json",
+      "sha256": "7D35990970F044BFA20153EA4C3E5A1E99392ADF58489EFE7AB20F48E780CB49"
+    }
+  ],
+  "artifactFiles": [
+    {
+      "path": ".last_build_id",
+      "sha256": "CBE462B560F28331CF0ECB4BA01F34ED63F2083447077A6F82E227C7E7DF889E"
+    },
+    {
+      "path": "assets/AssetManifest.bin",
+      "sha256": "A30E0549F733267A4F594143D6721FFCBE4EEF1035339D5605D9E1F402DE8B08"
+    },
+    {
+      "path": "assets/AssetManifest.bin.json",
+      "sha256": "ACCB80156FBDD6176DAF62D8831D511E84F4EC308E33166392897D7882DB16F4"
+    },
+    {
+      "path": "assets/AssetManifest.json",
+      "sha256": "01018F39D966E3F9D9BBC5976659C18694E26952E2203319592F2C58218934EF"
+    },
+    {
+      "path": "assets/assets/images/2x/google-logo.png",
+      "sha256": "ACA2A8FDECA560E08D5E51B94B750E85A8F0BC69AB0EBE9A98B1428C52EC1E14"
+    },
+    {
+      "path": "assets/assets/images/3x/google-logo.png",
+      "sha256": "F6710F3F06762580C816820DE274EA55BD045B1AFF738B8C5495AB565D7D2B16"
+    },
+    {
+      "path": "assets/assets/images/background_claro_test.png",
+      "sha256": "B9C6411C9466776A26C1E46FC37FC3CB53F216CCA65932926D0A1ADC6A0D0695"
+    },
+    {
+      "path": "assets/assets/images/background_dark_mode.png",
+      "sha256": "03DEA2E6009B2D1FE0381DFFAFCE49811A485CAA0F62BF2B050B9A6598A47AAE"
+    },
+    {
+      "path": "assets/assets/images/background_light_mode.jpg",
+      "sha256": "BA71237B5EFB0B61EE7AABF35F41859F1C7C4C7F0CDC4E5D8351DB3B31B5C118"
+    },
+    {
+      "path": "assets/assets/images/f15_roboto_license.txt",
+      "sha256": "3DDF9BE5C28FE27DAD143A5DC76EEA25222AD1DD68934A047064E56ED2FA40C5"
+    },
+    {
+      "path": "assets/assets/images/f15_roboto-bold.ttf",
+      "sha256": "7D0B991EE3E0BE7AF01AD7EA8CD2BEEA6C00A25E679A0226B6737F079AAFFF86"
+    },
+    {
+      "path": "assets/assets/images/f15_roboto-regular.ttf",
+      "sha256": "79E851404657DAC2106B3D22AD256D47824A9A5765458EDB72C9102A45816D95"
+    },
+    {
+      "path": "assets/assets/images/google_logo.png",
+      "sha256": "4C5EA6A0320CB01A6A4CD15D3A0F6B47B9DD37C3DF48CD2190EB6742B0CC5F33"
+    },
+    {
+      "path": "assets/assets/images/google-logo.png",
+      "sha256": "B09A2244DD4C1AB566498617216115E276EB848CB62E6F765B973C22BE87BB53"
+    },
+    {
+      "path": "assets/assets/images/logo_web.png",
+      "sha256": "4C6E990E13F350E4D2AA37F45CEFC88723169757105C423B44AF3F628426C48B"
+    },
+    {
+      "path": "assets/assets/images/logo.png",
+      "sha256": "DEC6E06CFCCCB04BC3B1F95CD129CE14029FC066AC64D2957C66A2971861DDF8"
+    },
+    {
+      "path": "assets/assets/images/logo1.png",
+      "sha256": "4C9E475B26B5D511A4FD7FF408E1680FC21B7BAA50836F5024289B82B77482FD"
+    },
+    {
+      "path": "assets/assets/images/pix_qrcode.png",
+      "sha256": "A690109A983A47499C4852F10B0F411F8B7E7924E956FDFA95766DCA340FE30F"
+    },
+    {
+      "path": "assets/FontManifest.json",
+      "sha256": "2CD9411B540E5C6E15AC65523A3601BEE668AECA9104E1DE136FC34B3A912771"
+    },
+    {
+      "path": "assets/fonts/MaterialIcons-Regular.otf",
+      "sha256": "9CF5923A7260534B1E9F404D8F7A146B28F53FD2A5F2BF3F28C5072A60B0D5AE"
+    },
+    {
+      "path": "assets/NOTICES",
+      "sha256": "755766D7AE8DBD176695309B2B79950D36B6091C2DE7F6BC45931D1ECDD46546"
+    },
+    {
+      "path": "assets/packages/cupertino_icons/assets/CupertinoIcons.ttf",
+      "sha256": "3D90C370AA4CF00DC57EE2B902F6652147C0F81E03E483DF584A9C08B1687C9D"
+    },
+    {
+      "path": "assets/packages/flutter_signin_button/assets/logos/2.0x/facebook_new.png",
+      "sha256": "DA69198353FAC89C3B966AE30F9D5A58BF88871ACB9D48B60D6A9EAE577322F7"
+    },
+    {
+      "path": "assets/packages/flutter_signin_button/assets/logos/2.0x/google_dark.png",
+      "sha256": "DC37FF5CF1AE154409146D2BFB314F3F13EC2A0DEF2E7F6D4DC88BD84A5F8C98"
+    },
+    {
+      "path": "assets/packages/flutter_signin_button/assets/logos/2.0x/google_light.png",
+      "sha256": "79E86B1C2BAF77EBA8CE2205C5484D0E2C459738561690F2907673E87EE17A5D"
+    },
+    {
+      "path": "assets/packages/flutter_signin_button/assets/logos/3.0x/facebook_new.png",
+      "sha256": "EA16B6B67CD17F59139D8F315A4D14BFD3E888692473FCF9BA0F2CF501C597D1"
+    },
+    {
+      "path": "assets/packages/flutter_signin_button/assets/logos/3.0x/google_dark.png",
+      "sha256": "FAB46A96D5076A6689AE102A8FE43BEF1B45691BB4649BE0FD48C25FF5429F6C"
+    },
+    {
+      "path": "assets/packages/flutter_signin_button/assets/logos/3.0x/google_light.png",
+      "sha256": "8EDE5D07CF2C7A29F9A0F6D83BD0D5800CD9B2F040BB1CCF87B48D8380228BE9"
+    },
+    {
+      "path": "assets/packages/flutter_signin_button/assets/logos/facebook_new.png",
+      "sha256": "DA0D03D39DDC9F41052B2CF7E7AA0FD8649957CE66FC5F182BB955311BD55BF4"
+    },
+    {
+      "path": "assets/packages/flutter_signin_button/assets/logos/google_dark.png",
+      "sha256": "4CEB8E2B34FE6F6F4C7C121393123AE83EBF7382525DAEB78E3ECF7E2A93FB91"
+    },
+    {
+      "path": "assets/packages/flutter_signin_button/assets/logos/google_light.png",
+      "sha256": "6D72CF8C17D0C45D2624A9EE9ADEDBF9E82422F03A6F2BD60AEEDBA943838177"
+    },
+    {
+      "path": "assets/packages/font_awesome_flutter/lib/fonts/fa-brands-400.ttf",
+      "sha256": "808443AE6C8204395ADD8543DA8A90A60B9376FB0F87ED8E8EA37D109596D805"
+    },
+    {
+      "path": "assets/packages/font_awesome_flutter/lib/fonts/fa-regular-400.ttf",
+      "sha256": "54CF6086F7BB21F9D072AD494A19B4681FA516DD0A14CEE52DA01D3651A913A3"
+    },
+    {
+      "path": "assets/packages/font_awesome_flutter/lib/fonts/fa-solid-900.ttf",
+      "sha256": "D2F0593540B0E33BA6DE255A54F272D466E31144806956BEA8CFDBF7EDFFC9BD"
+    },
+    {
+      "path": "assets/shaders/ink_sparkle.frag",
+      "sha256": "E01B61B394CF66A641BEA87E3B4FE3787D372F636C8BC8A2A67438CDC29DA6F6"
+    },
+    {
+      "path": "canvaskit/canvaskit.js",
+      "sha256": "C456C3D30B6DF8AC3B5F379EFF5B76DD66DF980EA6906C4852D5B51F80EB0768"
+    },
+    {
+      "path": "canvaskit/canvaskit.js.symbols",
+      "sha256": "E2473EE75C7EB9C1D577FA63A245EBCB4EB7D576F6FCDF02FEF292A7A8C11F5D"
+    },
+    {
+      "path": "canvaskit/canvaskit.wasm",
+      "sha256": "FF50C4714E1464DBBD9E4BC0E3001F4A8AB9B5BBF9051208DCF2EEF4E7106303"
+    },
+    {
+      "path": "canvaskit/chromium/canvaskit.js",
+      "sha256": "012FDBBC7A6951D4DA15600B46149A4FBDB4CDF7F317492CC24106A228B7BE90"
+    },
+    {
+      "path": "canvaskit/chromium/canvaskit.js.symbols",
+      "sha256": "9C74F58825CB62CEEB74A6FD2D6282B5D8E47EC109982C072A46CC7F65D33CEE"
+    },
+    {
+      "path": "canvaskit/chromium/canvaskit.wasm",
+      "sha256": "820F77991E3D2E3018579C8D612CD1450F82991929C97AB45F8216092CB29AED"
+    },
+    {
+      "path": "canvaskit/skwasm.js",
+      "sha256": "0DEFDE04F70A121ECD85DC2A156AD44F3D98A1519F7118BE025ADF7F04423A54"
+    },
+    {
+      "path": "canvaskit/skwasm.js.symbols",
+      "sha256": "F7FD763F68115FA68CDF52C38D5C47E8BE64BE9582A50055D1BA6B3C2BD7C1FA"
+    },
+    {
+      "path": "canvaskit/skwasm.wasm",
+      "sha256": "49677CB44F65916894BA834F3DE684CFFE2ED7225D2A42E6AA7BDE755148D1EF"
+    },
+    {
+      "path": "favicon.png",
+      "sha256": "A72055EE01061E21FE156760E3A0D4ACA4BA31EB7102D53AC5E49A322AB1734B"
+    },
+    {
+      "path": "flutter_bootstrap.js",
+      "sha256": "D03D61BD165D2A8F605E4DB491384A4ED9BECB0D2B4A15609BE0A80F1A0194C4"
+    },
+    {
+      "path": "flutter_service_worker.js",
+      "sha256": "B065E501478EDE02F1F5BD0C3D805C8151A0441FCDAD12AEBF2364CA8F6A9909"
+    },
+    {
+      "path": "flutter.js",
+      "sha256": "271AE550AA155384DED81CD5BBE0F1B87CACD8E20892B25301BFCF65B512B4F5"
+    },
+    {
+      "path": "icons/Icon_512.png",
+      "sha256": "3FDD7950BC7BDD0B85E3AFFD52912AAD068FF8C2BDCE5B998396D4EA3030368D"
+    },
+    {
+      "path": "icons/Icon-192 .png",
+      "sha256": "E6CE3CA9319B54F46E59A2C7543FDCCE05532C4BF667630DEB7EC4C02DE781B2"
+    },
+    {
+      "path": "icons/Icon-192.png",
+      "sha256": "E6CE3CA9319B54F46E59A2C7543FDCCE05532C4BF667630DEB7EC4C02DE781B2"
+    },
+    {
+      "path": "icons/Icon-512_.png",
+      "sha256": "4C6E990E13F350E4D2AA37F45CEFC88723169757105C423B44AF3F628426C48B"
+    },
+    {
+      "path": "icons/Icon-512.png",
+      "sha256": "BB5F99160AE4E69468ABFF24A662D3C79938A5D9661AED7A2085C490E72A3A45"
+    },
+    {
+      "path": "index.html",
+      "sha256": "917AC5A4818F7CB2A150C6B029C72783B51675AFAF0359664F0E8BDAEE326258"
+    },
+    {
+      "path": "logo_512.png",
+      "sha256": "4C6E990E13F350E4D2AA37F45CEFC88723169757105C423B44AF3F628426C48B"
+    },
+    {
+      "path": "main.dart.js",
+      "sha256": "8958B6205852C04352B8FA9AF226FA1F81E545248EAD26DF65551CE120499B68"
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "7D35990970F044BFA20153EA4C3E5A1E99392ADF58489EFE7AB20F48E780CB49"
+    },
+    {
+      "path": "version.json",
+      "sha256": "DCAAB64EBE01A3FB87B61156A0B6160C500EDF778432B0A5344A6D0E46D8F214"
+    }
+  ],
+  "mainDartJsSha256": "8958B6205852C04352B8FA9AF226FA1F81E545248EAD26DF65551CE120499B68",
+  "deployFiles": [
+    {
+      "path": "firebase.json",
+      "sha256": "A1E9908BB26CC30BEA0A7A867EEA163B19E85D58AB64532B970EEE061F31FA2D"
+    },
+    {
+      "path": "firestore.baseline.rules",
+      "sha256": "953C6B636C814881999629D48889FCF0669CF7821CDFAD700B33227B016A3340"
+    },
+    {
+      "path": "firestore.rules",
+      "sha256": "6E175FD5CC4723792E26277FE819CB7B04518EBBC255202E44EA71EC44B38E53"
+    },
+    {
+      "path": "functions/.env.store-connect-app",
+      "sha256": "175C236552D7ED3B9CB422078639F2B318685984A57A8F280DEFE56185CDCF20"
+    },
+    {
+      "path": "functions/f15/cash/cashDayV1.js",
+      "sha256": "6B6C09434393E534D5B63EC5108D7E87A9F6E300CE88E79FB55068A17B3C0184"
+    },
+    {
+      "path": "functions/f15/cash/f15Admission.js",
+      "sha256": "B7FB20F72A9A83315DA7FA6E846E281262946FD343BCA512C36B6380B8C9438A"
+    },
+    {
+      "path": "functions/f15/contracts/productCommercialC5.js",
+      "sha256": "9CDA6E81F113AD44D08BD871E583011C9AB685543771D3EBB971BBFA30618498"
+    },
+    {
+      "path": "functions/f15/contracts/productCommercialPersistenceC5.js",
+      "sha256": "DBD7EDC2436DDE4AE9181695BB7FB4590772F56186BB2BC2517D43EB68249E62"
+    },
+    {
+      "path": "functions/f15/contracts/productEligibilityC5.js",
+      "sha256": "87B79401B5EFBA33318E14A7BD6C8964953C37547371A0BDA59DB0CCD428AB56"
+    },
+    {
+      "path": "functions/f15/contracts/productVariantsV1.js",
+      "sha256": "F22261F9C9335DD884C7B4C8833E839AE4235A527C6F403057CE59C5CA6AED40"
+    },
+    {
+      "path": "functions/f15/pilot/pharmacyProductionTarget.js",
+      "sha256": "152F738B624B9F77D2E31C814DFEC53E383D9F0B3C128286194C7BA30A8B9BC3"
+    },
+    {
+      "path": "functions/f15/pilot/pilotWriterPolicy.js",
+      "sha256": "89DF51DF820214A3B1270D278094111E1F45C1D8EA0CFA0FDF2B3222C3B3FBD7"
+    },
+    {
+      "path": "functions/f15/products/productCategoryContract.js",
+      "sha256": "E3698441D3CB02986BF4653C833E03A87B8EF01267CCFAFDA6C0164D28E2340A"
+    },
+    {
+      "path": "functions/f15/products/productCodeReservation.js",
+      "sha256": "449FD5430F480DE3DC3690793791F398290C3170554A5BDE88E356086DEEA0E2"
+    },
+    {
+      "path": "functions/f15/products/productMutationContract.js",
+      "sha256": "5EF52A9BC6B1EBC5F38AEB2594EF83EC56CA0E5E8BB67CFDA3F9A8516CC52F49"
+    },
+    {
+      "path": "functions/f15/products/productVariantCodesC2.js",
+      "sha256": "9EDB066263577DE0937D2D687B191498DEEB938A813859B91D94D92F79B45CB5"
+    },
+    {
+      "path": "functions/f15/products/productVariantsC1.js",
+      "sha256": "F00FB923614C1AE8B7FA4B37BF541F8DC6C2753FED117A4063A1E902E11B2E06"
+    },
+    {
+      "path": "functions/f15/products/simpleProductCommercialAccess.js",
+      "sha256": "F1EA858632689FB777BF2CF598A81363D6C2246C3884185B2DDB2ACBC1535A7F"
+    },
+    {
+      "path": "functions/f15/sales/commercialOperationContext.js",
+      "sha256": "1218A097F8C74B1564845A7E541325A58C9A935AAA8D542901D73726E97237D9"
+    },
+    {
+      "path": "functions/f15/sales/confirmSaleV2.js",
+      "sha256": "C5E464899213A8DD5E157973AAF312671A7C2FA611FE291D20AE89CAF55E3E54"
+    },
+    {
+      "path": "functions/f15/sales/createManualCashV1.js",
+      "sha256": "D74BFAA1C2539DCAB2C4955D5FAEEA9D4861EEEE8273A9FD84DAA6166A0203A5"
+    },
+    {
+      "path": "functions/f15/sales/receiveDebtPaymentV1.js",
+      "sha256": "583684B7C2F3B46ABA09FFD0496BC7AF4445CD77EDB2F8D7C52578FFAF181EBD"
+    },
+    {
+      "path": "functions/f15/sales/saleV2Contract.js",
+      "sha256": "F5EB4FF8B3B00B1B99656C4B869D2E3C49E2AE46D6517F76FC9129E229EAA9DB"
+    },
+    {
+      "path": "functions/f15/sales/splitPaymentBreakdown.js",
+      "sha256": "39A4C2039C2D4AE1A527A37260404D6C477C1FD2953A3567E6DAE81CBC9198B3"
+    },
+    {
+      "path": "functions/f15/sales/storeWriterAdmission.js",
+      "sha256": "BB0F837A274361D65EC8F068F687F932B24748F6A2F494526916F132FE64E622"
+    },
+    {
+      "path": "functions/f15/sales/transactionalWriterAdmission.js",
+      "sha256": "788F1CF057009D2BB69B7CA76F634C73972DD605122B701CE0747BCAED83AD83"
+    },
+    {
+      "path": "functions/index.js",
+      "sha256": "84E0851B76C6866F410E5A344BFDB14AFBD68E2E1D6483A99599FCA32FF87FF7"
+    },
+    {
+      "path": "functions/package-lock.json",
+      "sha256": "9B1E4D9DF61C81FB8D9C8B505A3FF304F81385B97A3821AE78D4926F9946C8E6"
+    },
+    {
+      "path": "functions/package.json",
+      "sha256": "5B4C6B3807E63219B0EA23B4E37EA4D5E1EBDB94D59908149BD4D2FAC19B811B"
+    }
+  ],
+  "hostingConfig": "deploy/f16/prod/firebase.json",
+  "functions": [
+    "getF15AdmissionV1",
+    "getCashDayStateV1",
+    "recordCashCheckV1"
+  ],
+  "manualHml": {
+    "release": "1797627317431000",
+    "version": "5b0bfb089e26036d",
+    "approvedByOwner": 11
+  },
+  "prodRuntime": "not deployed or exercised remotely"
+}

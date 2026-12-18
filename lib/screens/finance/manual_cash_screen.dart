@@ -1,193 +1,62 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../providers/cash_flow_provider.dart';
+import 'legacy_manual_cash_screen.dart';
+import '../../services/f15_admission.dart';
+import '../../services/cash_management_reader.dart';
+import '../../widgets/cash_management_widgets.dart';
 
+/// F15 is opt-in; the original PROD movement screen remains available.
 class ManualCashScreen extends StatefulWidget {
   final String storeId;
   const ManualCashScreen({super.key, required this.storeId});
   @override
   State<ManualCashScreen> createState() => _ManualCashScreenState();
 }
-
-class _ManualCashScreenState extends State<ManualCashScreen> {
-  final _amount = TextEditingController(),
-      _category = TextEditingController(text: 'Outros'),
-      _reason = TextEditingController();
-  String _type = 'Entrada';
-  DateTime _date = DateTime.now();
-  bool _busy = false, _completed = false;
-  String _message = '';
-  @override
-  void dispose() {
-    _amount.dispose();
-    _category.dispose();
-    _reason.dispose();
-    super.dispose();
-  }
-
-  Future<void> _run(Future<void> Function(CashFlowProvider) action) async {
-    if (_busy) return;
-    final provider = context.read<CashFlowProvider>();
-    setState(() => _busy = true);
-    try {
-      await action(provider);
-    } catch (e) {
-      if (mounted) setState(() => _message = '$e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
+class _ManualCashScreenState extends State<ManualCashScreen> with WidgetsBindingObserver {
+  CashManagementController? _cash;
+  int _generation=0;
+  Timer? _timer;
+  @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);unawaited(_admit());}
+  Future<void> _admit() async {
+    final generation=++_generation,store=widget.storeId;
+    final allowed=await confirmF15Admission(store);
+    if(!mounted||generation!=_generation||store!=widget.storeId)return;
+    _timer?.cancel();_cash?.dispose();_cash=null;
+    if(allowed){
+      final controller=CashManagementController(storeId:store);_cash=controller;
+      unawaited(controller.refresh());
+      _timer=Timer.periodic(const Duration(seconds:30),(_)=>unawaited(controller.tick(DateTime.now())));
     }
+    setState((){});
   }
-
-  Future<void> _submit() => _run((provider) async {
-    final amount = double.tryParse(_amount.text.replaceAll(',', '.'));
-    if (amount == null) throw ArgumentError('Informe o valor.');
-    final storeId = widget.storeId;
-    final result = await provider.addCashFlowEntry(
-      description: _reason.text,
-      amount: amount,
-      type: _type,
-      storeId: storeId,
-      category: _category.text,
-      occurredAt: _date,
+  @override void didUpdateWidget(covariant ManualCashScreen oldWidget){
+    super.didUpdateWidget(oldWidget);
+    if(oldWidget.storeId!=widget.storeId){_timer?.cancel();_cash?.dispose();_cash=null;unawaited(_admit());}
+  }
+  @override void didChangeAppLifecycleState(AppLifecycleState state){
+    if(state==AppLifecycleState.resumed)unawaited(_admit());
+  }
+  @override void dispose(){++_generation;_timer?.cancel();_cash?.dispose();WidgetsBinding.instance.removeObserver(this);super.dispose();}
+  @override Widget build(BuildContext context){
+    final controller=_cash;
+    if(controller==null)return LegacyManualCashScreen(storeId:widget.storeId);
+    return Scaffold(
+      appBar:AppBar(title:const Text('Gestão de caixa'),actions:[
+        IconButton(tooltip:'Atualizar admissão',icon:const Icon(Icons.refresh),onPressed:()=>unawaited(_admit())),
+      ]),
+      body:AnimatedBuilder(animation:controller,builder:(context,_)=>SingleChildScrollView(
+        padding:const EdgeInsets.all(16),
+        child:Column(children:[
+          CashDashboardHeader(controller:controller),
+          const SizedBox(height:16),
+          FilledButton(onPressed:()async{
+            await Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>LegacyManualCashScreen(storeId:widget.storeId)));
+            if(mounted)await _admit();
+          },child:const Text('Registrar movimentação')),
+          const SizedBox(height:16),CashMovementHistory(controller:controller),
+          const SizedBox(height:16),CashClosingSection(controller:controller),
+        ]),
+      )),
     );
-    if (mounted && widget.storeId == storeId) {
-      setState(() {
-        _completed = true;
-        _message = 'Movimentação confirmada: ${result['cashFlowId']}';
-      });
-    }
-  });
-  Future<void> _recover() => _run((provider) async {
-    final storeId = widget.storeId,
-        result = await provider.recover(widget.storeId);
-    if (mounted && widget.storeId == storeId) {
-      setState(() {
-        _completed = {'confirmed', 'rejected'}.contains(result['status']);
-        _message =
-            'Resultado original: ${result['status']} — ${result['requestId']}';
-      });
-    }
-  });
-  Future<void> _next() => _run((provider) async {
-    await provider.beginNew(widget.storeId);
-    if (mounted) {
-      setState(() {
-        _completed = false;
-        _amount.clear();
-        _reason.clear();
-        _date = DateTime.now();
-        _message = 'Nova movimentação';
-      });
-    }
-  });
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Caixa — movimentações'),
-      actions: [
-        IconButton(
-          tooltip: 'Consultar movimentação',
-          onPressed: _busy ? null : _recover,
-          icon: const Icon(Icons.history),
-        ),
-      ],
-    ),
-    body: ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const Text(
-          'Lançamento manual',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        const Text(
-          'Recebimentos de fiado são registrados automaticamente pela conta do cliente.',
-        ),
-        DropdownButtonFormField<String>(
-          value: _type,
-          items: const [
-            DropdownMenuItem(value: 'Entrada', child: Text('Entrada')),
-            DropdownMenuItem(value: 'Saída', child: Text('Saída')),
-          ],
-          onChanged: _busy || _completed
-              ? null
-              : (v) => setState(() => _type = v!),
-          decoration: const InputDecoration(labelText: 'Tipo'),
-        ),
-        TextField(
-          key: const Key('cash-amount'),
-          controller: _amount,
-          enabled: !_busy && !_completed,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Valor (R\$)'),
-        ),
-        TextField(
-          key: const Key('cash-category'),
-          controller: _category,
-          enabled: !_busy && !_completed,
-          decoration: const InputDecoration(labelText: 'Categoria'),
-        ),
-        TextField(
-          key: const Key('cash-reason'),
-          controller: _reason,
-          enabled: !_busy && !_completed,
-          decoration: const InputDecoration(labelText: 'Motivo'),
-        ),
-        TextButton(
-          onPressed: _busy || _completed
-              ? null
-              : () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: _date,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2101),
-                  );
-                  if (picked != null && mounted) setState(() => _date = picked);
-                },
-          child: Text('Data: ${_date.day}/${_date.month}/${_date.year}'),
-        ),
-        if (_busy) const LinearProgressIndicator(),
-        if (_message.isNotEmpty) Text(_message),
-        if (!_completed)
-          ElevatedButton(
-            onPressed: _busy ? null : _submit,
-            child: const Text('Registrar movimentação'),
-          ),
-        if (_completed)
-          ElevatedButton(
-            onPressed: _busy ? null : _next,
-            child: const Text('Nova movimentação'),
-          ),
-        const Divider(),
-        const Text('Últimos lançamentos — histórico preservado'),
-        StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance
-              .collection('stores')
-              .doc(widget.storeId)
-              .collection('cash_flow')
-              .orderBy('createdAt', descending: true)
-              .limit(100)
-              .snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return const Text('Não foi possível consultar o histórico.');
-            }
-            if (!snapshot.hasData) return const LinearProgressIndicator();
-            return Column(
-              children: snapshot.data!.docs.map((doc) {
-                final data = doc.data() as Map<String, dynamic>;
-                return ListTile(
-                  title: Text('${data['type']} — R\$ ${data['amount']}'),
-                  subtitle: Text(
-                    '${data['description'] ?? ''}\n${data['category'] ?? 'Histórico'} — ${data['operatorUid'] ?? 'Operador não registrado no legado'}',
-                  ),
-                );
-              }).toList(),
-            );
-          },
-        ),
-      ],
-    ),
-  );
+  }
 }

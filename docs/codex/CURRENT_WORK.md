@@ -1,4 +1,8 @@
-## F12-A homologada na CONECT_FARMA — preparação de consolidação — 11/12/2026
+## F16-C.5 — candidata PROD local, 18/12/2026
+
+HML release 1797627317431000 / 5b0bfb089e26036d: proprietário informou aprovação manual 11/11. Evidências técnicas anteriores de integridade HML: 261 fontes antes/depois e 58 arquivos publicados. Ver detalhes em docs/f16/F16_C_PREPARACAO_PROD.md.
+
+Composição compartilhada verificada contra 261 entradas HML. Limites nominais PROD e falha/desativação da admissão validados localmente com backend simulado; guarda do leitor PROD e retorno seguro conferidos estaticamente. Build Web PROD único concluído com Flutter 3.32.6, main_prod.dart e defines públicos F11. 261 entradas idênticas antes/depois, 58 arquivos inventariados. SHA-256 main.dart.js 8958B6205852C04352B8FA9AF226FA1F81E545248EAD26DF65551CE120499B68. Manifesto deploy/f16/PROD_RELEASE_MANIFEST.json. Não houve execução comercial PROD nem homologação direta do bundle PROD. Nenhum deploy, alteração Firebase ou acesso a dispositivos. Publicação piloto exige autorização própria.\r\n\r\n## F12-A homologada na CONECT_FARMA — preparação de consolidação — 11/12/2026
 
 Homologação manual informada pelo proprietário em 10/12/2026, Android PROD1.0.12(56), CONECT_FARMA: abertura/utilização do aplicativo, finalização de vendas, pagamento dividido, venda com variantes, oferta de cupom e retorno automático à Nova Venda, com baixa correta do estoque. Não declarar homologação da AMINAH, impressão física ou testes adicionais não comprovados.
 
@@ -452,3 +456,55 @@ naturalmente se o cartao permaneceria recorrente no proximo ciclo,
 pois o estado foi deliberadamente normalizado durante o experimento.
 
 Nenhuma alteracao adicional de codigo foi decidida nesta etapa.
+## F16-C — preparação isolada, interrupção por consulta de endpoint
+
+Referência HML 56ac2bc987f92cba32659502558380e85f4a5774; F16-C.1 resolvida. Base Web PROD confirmada pela API Hosting e hash público contra manifesto F11: release 1796527627441000 / cd8adcfe5530718b. Worktree C:/Users/rodri/.codex/worktrees/f16c/store_connect, branch feat/f16c-piloto-prod, base eddbdd69b4d90546363700c64e89c86ee2c2f74a. Consulta somente leitura de confirmSaleV2 gen2/us-central1 em store-connect-app retornou HTTP 404. Nenhuma composição funcional foi aplicada; necessário recuperar o nome publicado do endpoint pelo inventário existente. Detalhes: docs/f16/F16_C_PREPARACAO_PROD.md. Candidata PROD pendente; PROD/HML intocados.
+
+## F16-C — identificação backend corrigida
+
+confirmVariantSaleV1 GEN_2/us-central1 ACTIVE, revisão confirmvariantsalev1-00007-baw, corresponde ao inventário F10 e ao contrato Web publicado (protocolos 3/5). Fonte canônica deploy/f10/prod/functions/sales/variantSaleV1.js. A consulta anterior ao nome confirmSaleV2 não identificava esse fluxo. Nenhuma invocação comercial. Preparação seletiva ainda incompleta; ver docs/f16/F16_C_PREPARACAO_PROD.md. PROD/HML preservados; nenhum commit/push/build/deploy.
+
+## F16-C — composição funcional local efetivamente preparada
+
+Estado vigente: workspace feat/f16c-piloto-prod contém a base Web PROD F11 materializada seletivamente e os módulos financeiros F15, com checkout PROD preservado, tela original de movimentações preservada para fallback e Rules pontuais derivadas da baseline PROD. Backend seletivo em deploy/f16/prod/functions exporta somente três Functions de caixa. Procedimento administrativo PROD local tools/f16c-f15-prod-admission.cjs, limitado às duas lojas, maxAttempts:1; não executado remotamente. Testes locais: 9 administrativos + 4 fronteira; preservação/imports por verificador; análise direcionada zero erros/warnings, 10 infos. Manifesto: deploy/f16/CANDIDATE_MANIFEST.json. Detalhes e ordem de publicação/reversão: docs/f16/F16_C_PREPARACAO_PROD.md. Necessários build Web e validação da integração; não pronta para publicação. Nenhum commit/push/build/deploy ou escrita Firebase. Checkpoints anteriores são históricos.
+
+## F16-C.2 — validação local e interrupção antes do build
+
+Manifesto corrigido: 297 entradas; omissões anteriores causadas por imports package:store_connect não rastreados. Fontes financeiros presentes; nenhuma alteração funcional necessária. Rules adaptadas PASS em Emulator demo-f16c2, incluindo negações F15/cashChecks, isolamento, legado, PIX e perfil fiscal. Novo teste Chrome inteiramente simulado permaneceu loading e não alcançou asserções: HTTP 404 nos assets locais canvaskit/chromium/canvaskit.js e .wasm, que existem no SDK. Executor interrompido sem retry. BUILD_WEB_PROD=NAO_EXECUTADO; ARTEFATO_CONGELADO=NAO; PRONTO_PARA_PUBLICACAO_PILOTO_PROD=NAO. Corrigir somente o serviço local desses assets para concluir o teste integrado antes de compilar. PROD e HML publicados preservados. Detalhes em docs/f16/F16_C_PREPARACAO_PROD.md; testes preparados não representam aprovação.
+
+## F16-C.2 — retomada CanvasKit, sem alteração funcional
+
+O Flutter possui handler interno para `/canvaskit/` e os arquivos existem no cache, mas a causa dos HTTP 404 do executor Windows não foi demonstrada. O executor F11 anteriormente aprovado usa programa JavaScript próprio e não comprova execução de teste Flutter/CanvasKit. Nenhum retry, alteração do SDK, build ou deploy. Integração Web permanece pendente; Rules Emulator PASS e manifesto 297 entradas reaproveitados. Detalhes em docs/f16/F16_C_PREPARACAO_PROD.md.
+
+## F16-C.2 — build Web local concluído, integração pendente
+
+Sequência alterada por autorização do proprietário: build antes da integração. Uma única compilação Web PROD Flutter 3.32.6 terminou com exit 0 em C:/Users/rodri/scbuild/f16c2-prod-web. 58 arquivos inventariados em C:/Users/rodri/scbuild/f16c2-prod-web-hashes.json; main.dart.js SHA-256 8958B6205852C04352B8FA9AF226FA1F81E545248EAD26DF65551CE120499B68. CanvasKit chromium presente no disco; HTTP e teste integrado não foram executados nesta retomada. Manifesto de fontes mantém SHA-256 02560B56994027A67D266923FBF9AA0590879DD4AB2E602F6339EB2F9F0C05F5. Artifact compilado não equivale a aprovação; PRONTO_PARA_PUBLICACAO_PILOTO_PROD=NAO. PROD/HML preservados; nenhum deploy.
+
+## F16-C.2 — integridade do artefato existente
+
+58/58 hashes coincidem com inventário; manifesto de fontes SHA-256 02560B56994027A67D266923FBF9AA0590879DD4AB2E602F6339EB2F9F0C05F5. Não houve comparação de fontes antes/depois do build. Servidor estático Node em loopback iniciou, mas requisição separada não recebeu resposta; HTTP/MIME e integração continuam pendentes. Nenhum build novo, deploy ou escrita remota. Artefato não homologado/congelado; publicação não pronta. Detalhes em docs/f16/F16_C_PREPARACAO_PROD.md.
+
+## F16-C.2 — HTTP estático informado pelo proprietário
+
+Quatro URLs do build servidas em PowerShell normal foram informadas pelo proprietário como HTTP 200, com MIME/bytes registrados em docs/f16/F16_C_PREPARACAO_PROD.md. Isso não comprova o wrapper Flutter. Executor PowerShell em Downloads registra pré-verificação e interrompe sem iniciar navegador enquanto origem CanvasKit e isolamento remoto não forem comprovados. Homologação funcional permanece pendente.
+
+## F16-C.2 — estratégia de validação das diferenças
+
+Revisão pontual reaproveita homologação F15/F16-A, Rules Emulator, testes administrativos/backend, 58 hashes e HTTP informado pelo proprietário. Permanecem validações da nova tela adaptadora, fallback/falha/desativação, checkout na composição, contratos de conferência/histórico/PDF e BUG-001 no runtime, além da correspondência fontes/artefato sem comparação antes/depois. O teste existente não cobre todos esses critérios. Não foi comprovado mecanismo de navegador isolado com CanvasKit funcional; nenhuma homologação nova é afirmada. Estratégia e alternativa mínima: docs/f16/F16_C_PREPARACAO_PROD.md. Nenhum build ou publicação.
+
+## F16-C — candidata HML equivalente preparada localmente
+
+Fontes isolados em C:/Users/rodri/scbuild/f16c2-hml-equivalente, 261 arquivos conferidos contra manifesto PROD; entrypoint main_hml.dart. Functions HML F15 ACTIVE nas revisões anteriores e hash cashDayV1 corresponde à referência publicada. Rules HML reaproveitáveis segundo evidência anterior; restrição nominal de duas lojas e guarda adicional do leitor são específicas PROD e não comprovadas pelo teste HML. Roteiro na cópia. Não houve build/publicação. Correspondência integral dos fontes ao build PROD não comprovada; necessário build final controlado com manifesto antes/depois mediante autorização. PROD e HML publicados preservados.
+
+## F16-C.3 — preflight HML interrompido
+
+Janela confirmada livre. Dependências preparadas offline com lock obrigatório; 261 fontes HML coincidem com manifesto. Consulta da release Hosting HML retornou HTTP 403 informando projeto de quota ausente nas credenciais locais. Sem retry/build/deploy; release vigente não reconfirmada. Retomada mínima: consulta com projeto de quota HML previamente documentado, mediante orientação posterior. PROD e HML publicados preservados.
+
+## F16-C.3 — build HML concluído, Hosting recusado pelo CLI
+
+O cabeçalho `x-goog-user-project: store-connect-hml` resolveu a consulta Hosting HTTP 403; release anterior 1797576527278000 / 431c9285c6ae80ed e rewrites/cabeçalhos foram obtidos. Build único HML com Flutter 3.32.6 e entrypoint main_hml.dart passou; 261 hashes antes/depois idênticos; 58 arquivos, main.dart.js SHA-256 1B933F7A60904E00F87C9752F7F5B8BB3ABC0C6243A630F161E8E26B894700CA em C:/Users/rodri/scbuild/f16c3-hml-build. A única tentativa de deploy Hosting foi recusada antes de upload: `../f16c3-hml-build is outside of project directory`. Sem retry. Consulta posterior confirmou release anterior ainda ativa. Homologação manual da nova composição pendente. Próxima ação mínima, mediante nova autorização: preparar diretório público dentro do diretório operacional e conferir hashes, preservando o artefato, antes de nova tentativa única. Nenhuma Function/Rules/PROD alterada.
+
+## F16-C.3 — Hosting HML publicado, aguardando homologação manual
+
+Artefato existente copiado para C:/Users/rodri/scbuild/f16c3-hosting/public; 58/58 hashes coincidiram. Janela confirmada pelo proprietário. Uma publicação exclusiva Hosting HML concluiu: release 1797627317431000, versão 5b0bfb089e26036d. SHA-256 público main.dart.js 1B933F7A60904E00F87C9752F7F5B8BB3ABC0C6243A630F161E8E26B894700CA coincide com o artefato; origem HTTP 200; cabeçalhos e rewrites preservados. Homologação manual não realizada; roteiro C:/Users/rodri/scbuild/f16c2-hml-equivalente/ROTEIRO_HOMOLOGACAO.md. Nenhum rebuild, Functions, Rules, admissão ou PROD alterado. Publicação piloto PROD não autorizada.
+

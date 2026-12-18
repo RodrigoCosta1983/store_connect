@@ -47,7 +47,7 @@ class VariantProductRegistration {
   static Future<VariantProductRegistration> open(String storeId, {bool allowCached = false}) async {
     final app = Firebase.app();
     final environment = AppConfiguration.environment;
-    if (environment != AppEnvironment.hml && !isF10OnlineStore(storeId)) {
+    if (environment != AppEnvironment.hml && !isProdF10WebStore(storeId)) {
       throw StateError('Cadastro F10 ainda não habilitado em PROD.');
     }
     environment.validateIdentity(projectId: app.options.projectId, appId: app.options.appId, web: kIsWeb);
@@ -103,7 +103,6 @@ class VariantProductRegistration {
     await newOperationGuard?.call();await _check();
     final capability = await call('getF10CapabilitiesV1', {'scope': scope});
     await _check();
-    requireAndroidF10Admission(capability);
     if (capability['available'] != true || !hasIndependentF10Admission(capability['f10Admission']) ||
         !mapEquals(Map<String,dynamic>.from(capability['scope'] as Map), scope)) {
       throw StateError('F10 indisponível para novos cadastros nesta loja.');

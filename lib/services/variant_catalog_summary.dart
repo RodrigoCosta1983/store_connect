@@ -1,4 +1,3 @@
-import 'package:store_connect/services/f12a_scope.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -22,10 +21,10 @@ class VariantCatalogSummary {
     (unavailable ? 'Estoque indisponível' : 'Consultando estoque…') : '$quantity un. nas variantes';
 
   static Map<String, dynamic> configuration(Map<String, dynamic> profile,
-      String storeId, String productId, String? variantId, [String projectId = 'store-connect-app']) {
+      String storeId, String productId, String? variantId) {
     final identity = profile['identity'];
     if (profile['schemaVersion'] != 1 || identity is! Map ||
-        identity['projectId'] != projectId || identity['storeId'] != storeId ||
+        identity['projectId'] != 'store-connect-app' || identity['storeId'] != storeId ||
         identity['productId'] != productId || identity['variantId'] != variantId ||
         identity['kind'] != (variantId == null ? 'variantParent' : 'variant') ||
         profile['configuration'] is! Map) {
@@ -37,8 +36,8 @@ class VariantCatalogSummary {
   static VariantCatalogSummary fromRows({required String storeId, required String productId,
       required Map<String, dynamic> parentProfile,
       required Map<String, Map<String, dynamic>> variants,
-      required Map<String, Map<String, dynamic>> profiles, String projectId = 'store-connect-app'}) {
-    final parent = configuration(parentProfile, storeId, productId, null, projectId);
+      required Map<String, Map<String, dynamic>> profiles}) {
+    final parent = configuration(parentProfile, storeId, productId, null);
     final image = parent['imageUrl'];
     final base = parent['priceCents'];
     if (image != null && (image is! String || Uri.tryParse(image)?.scheme != 'https') ||
@@ -46,9 +45,7 @@ class VariantCatalogSummary {
       throw const FormatException('Configuração comercial inválida.');
     }
     var quantity = 0;
-    final optimized = f12AForStore(storeId, projectId: projectId);
     final prices = <int>[];
-    int? minimumPrice, maximumPrice;
     for (final entry in variants.entries) {
       final row = entry.value;
       if (row['productId'] != productId || row['variantSchemaVersion'] != 1) {
@@ -58,29 +55,18 @@ class VariantCatalogSummary {
       final stock = row['quantidade'];
       if (stock is! int || stock < 0) throw const FormatException('Estoque inválido.');
       quantity += stock;
-      final config = configuration(profiles[entry.key]!, storeId, productId, entry.key, projectId);
+      final config = configuration(profiles[entry.key]!, storeId, productId, entry.key);
       final policy = config['priceCents'];
       final price = !config.containsKey('priceCents') || policy is Map && policy['mode'] == 'inherit' ? base :
         policy is Map && policy['mode'] == 'override' ? policy['value'] : null;
       if (price is! int || price < 0) throw const FormatException('Preço indisponível.');
-      if (!optimized) prices.add(price);
-      if (minimumPrice == null || price < minimumPrice) minimumPrice = price;
-      if (maximumPrice == null || price > maximumPrice) maximumPrice = price;
+      prices.add(price);
     }
-    if (!optimized) {
-      if (prices.isEmpty && base is int) prices.add(base);
-      prices.sort();
-      return VariantCatalogSummary(imageUrl: image as String?, quantity: quantity,
-        minimumPriceCents: prices.isEmpty ? null : prices.first,
-        maximumPriceCents: prices.isEmpty ? null : prices.last);
-    }
-    if (minimumPrice == null && base is int) {
-      minimumPrice = base;
-      maximumPrice = base;
-    }
+    if (prices.isEmpty && base is int) prices.add(base);
+    prices.sort();
     return VariantCatalogSummary(imageUrl: image as String?, quantity: quantity,
-      minimumPriceCents: minimumPrice,
-      maximumPriceCents: maximumPrice);
+      minimumPriceCents: prices.isEmpty ? null : prices.first,
+      maximumPriceCents: prices.isEmpty ? null : prices.last);
   }
 }
 
@@ -103,7 +89,7 @@ Stream<VariantCatalogSummary> watchVariantCatalogSummary(String storeId, String 
         variants.entries.any((e) => e.value['isArchived'] != true && !profiles.containsKey(e.key))) return;
     try {
       controller.add(VariantCatalogSummary.fromRows(storeId: storeId, productId: productId,
-        parentProfile: parent!, variants: variants, profiles: profiles, projectId: product.firestore.app.options.projectId));
+        parentProfile: parent!, variants: variants, profiles: profiles));
     } catch (error, stack) { fail(error, stack); }
   }
   controller = StreamController<VariantCatalogSummary>(onListen: () {

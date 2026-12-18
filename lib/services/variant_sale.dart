@@ -1,4 +1,3 @@
-import 'prod_f10_target.dart';
 import 'dart:convert';
 import '../models/sale_payment_allocation.dart';
 import 'package:flutter/foundation.dart';
@@ -15,14 +14,13 @@ class VariantSaleChoice {
   final String productId, variantId, name;
   final int unitPriceCents, availableQuantity, epoch;
   final String? admissionContract;
-  final String platform;
   final int saleSchemaVersion;
   final List<String> features;
   String get key => jsonEncode([productId, variantId]);
   VariantSaleChoice({required Map<String, dynamic> scope, required this.productId,
     required this.variantId, required this.name, required this.unitPriceCents,
     required this.availableQuantity, required this.epoch, this.admissionContract,
-    this.saleSchemaVersion=3,this.platform='web-online',List<String> features=const ['split']}) : scope = Map.unmodifiable(scope),features=List.unmodifiable(features) {
+    this.saleSchemaVersion=3,List<String> features=const ['split']}) : scope = Map.unmodifiable(scope),features=List.unmodifiable(features) {
     if (productId.isEmpty || productId.contains('/') || variantId.isEmpty || variantId.contains('/') ||
         name.isEmpty || unitPriceCents <= 0 || unitPriceCents > 9007199254740991 ||
         availableQuantity < 0 || epoch <= 0) {
@@ -122,7 +120,6 @@ class VariantSaleAccess {
       }
       throw StateError('O servidor não confirmou as variantes. Nenhuma intenção offline criada.');
     }
-    requireAndroidF10Admission(result);
     if (result['status'] != 'available' || result['productId'] != productId ||
         !mapEquals(saleObject(result['scope']), scope) || result['f10Admission']?['contract'] != 'f10-independent-online-1' || result['f10Admission']?['epoch'] is! int) {
       throw StateError('Disponibilidade não confirmada pelo servidor.');
@@ -139,7 +136,7 @@ class VariantSaleAccess {
       variantId: row['variantId'] as String, name: row['name'] as String,
       unitPriceCents: row['unitPriceCents'] as int, availableQuantity: row['availableQuantity'] as int,
       epoch: result['f10Admission']['epoch'] as int, admissionContract: result['f10Admission']['contract'] as String,
-      saleSchemaVersion:result['saleSchemaVersion'] as int? ?? 3,platform:result['platform'] as String? ?? 'web-online',
+      saleSchemaVersion:result['saleSchemaVersion'] as int? ?? 3,
       features:(result['features'] as List? ?? const ['split']).cast<String>());
   }
   Future<void> prepare(List<VariantSaleLine> lines, String payment, String notes, {
@@ -147,7 +144,6 @@ class VariantSaleAccess {
   }) async {
     final frozen = List<VariantSaleLine>.of(lines);
     if (frozen.isEmpty || frozen.length > 100 || notes.length > 2048) throw StateError('Venda de variantes inválida.');
-    if (isF10AndroidCandidate && frozen.any((line)=>line.choice.platform!='android-online'||line.choice.saleSchemaVersion!=5)) throw StateError('Revalide a admissão Android online. Nenhuma intenção offline criada.');
     final unified=frozen.first.choice.saleSchemaVersion==5;
     if(offline||(!unified&&(deferred!=null||customerId!=null||simpleItems.isNotEmpty))||
        !(deferred!=null?const ['A prazo']:const ['Dinheiro','PIX','Cartão de crédito','Cartão de débito','Misto']).contains(payment)) {

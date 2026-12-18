@@ -1,4 +1,3 @@
-import 'prod_f10_target.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'variant_product_registration.dart';
@@ -32,7 +31,6 @@ class VariantProductManagement {
     await check();
     if (result['status'] != 'available' || result['productId'] != productId ||
         !mapEquals(saleObject(result['scope']), transport.scope)) throw StateError('Leitura de gestão não confirmada.');
-    if (isF10AndroidCandidate && result['platform'] != 'android-online') return {...result, 'canMutate':false};
     return result;
   }
   Future<void> prepare(Map<String, dynamic> state, String? variantId, String action,
@@ -42,7 +40,6 @@ class VariantProductManagement {
     await transport.newOperationGuard?.call();
     await check();
     if (await pending() != null) throw StateError('Recupere a alteração original antes de outra.');
-    requireAndroidF10Admission(state);
     if (state['canMutate'] != true || !hasIndependentF10Admission(state['f10Admission'])) {
       throw StateError('Gestão F10 em consulta; novas alterações bloqueadas.');
     }

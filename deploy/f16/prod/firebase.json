@@ -1,0 +1,5 @@
+{
+  "functions": [{"source":"functions","codebase":"default"}],
+  "firestore": {"rules":"firestore.rules"},
+  "hosting": {"site":"store-connect-app","public":"../../../build/web","rewrites":[{"source":"**","destination":"/index.html"}]}
+}
