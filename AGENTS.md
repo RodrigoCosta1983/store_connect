@@ -1,3 +1,12 @@
+## Regra permanente — histórico de problemas e soluções
+
+Antes de investigar, consultar docs/codex/HISTORICO_PROBLEMAS_SOLUCOES.md e as referências relevantes. Verificar PROD como referência funcional, comparar HML e reutilizar solução comprovada quando aplicável. Não repetir testes aprovados sem justificativa técnica.
+
+Toda correção deve ser registrada no histórico central no mesmo ciclo, com data, problema, ambiente e versão, sintomas e reprodução, causa comprovada, solução técnica, arquivos/classes/métodos, testes e resultados, homologação e publicação, commit e branch quando disponíveis, e cuidados contra recorrência. Distinguir hipóteses de fatos. Atualizar o registro após homologação, versionamento ou publicação. Uma correção não está encerrada sem documentação. Preservar documentos anteriores e evitar duplicação, usando referências para detalhes existentes. Esta regra complementa os controles de segurança existentes.
+
+## Regra permanente — documentação funcional e arquitetural
+
+Toda funcionalidade desenvolvida ou modificada deve possuir documentação atualizada em `docs/`, suficiente para manutenção sem depender do histórico da conversa. Conforme aplicável, registrar objetivo, regras de negócio, arquitetura e fluxo, arquivos/classes/métodos, contratos frontend-backend, Functions e coleções, dependências, autenticação/autorização, comportamento Web/Android e online/offline, diferenças HML/PROD, erros e proteções, validação/testes, versões homologadas e referências a problemas solucionados. Consultar a documentação específica e o histórico central antes de investigar ou modificar; após cada implementação, correção ou evolução, atualizar a documentação no mesmo ciclo, distinguindo planejamento, implementação local, homologação HML e publicação PROD. Evitar duplicação usando referências cruzadas e nunca registrar segredos ou dados comerciais sensíveis. Nenhuma funcionalidade é integralmente concluída sem sua documentação técnica correspondente.
 ## Consolidacao GitHub F10 - 03/12/2026
 
 Branch vigente: feat/f10-android-1.0.9-53 (as notas F7 abaixo sao historicas). Os fontes exatos das dez Functions F10 publicadas Web/Android ficam em deploy/f10/prod/functions, com manifests e configuracoes; HML aprovado fica separado em deploy/f10/hml/functions. Isso preserva o functions/ principal e seus outros modulos/trabalhos locais, sem sobrescrever seu index global. Nunca usar uma composicao antiga/geral para restaurar cegamente as dez Functions seletivas.

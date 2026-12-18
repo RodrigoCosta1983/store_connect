@@ -61,7 +61,8 @@ function parse(raw,record) {
       ...(own(raw,'openingMovementId')?{openingMovementId:c.id(raw.openingMovementId)}:{}),note:raw.note,expectedRevision:raw.expectedRevision,expectedReferenceHash:raw.expectedReferenceHash};
   }catch(e){if(e instanceof TypeError)fail('invalid-cash-check-command','invalid-argument');throw e;}
 }
-function destination(){shared.destination('F15_CASH_PROJECT');}
+const admission=require('./f15Admission');
+function destination(){return admission.destination();}
 function row(snapshot){return {id:snapshot.id,data:snapshot.data(),version:snapshot.updateTime};}
 async function projection(tx,store,input,head) {
   const [start,end]=bounds(input.businessDate),items=new Map();
@@ -139,29 +140,22 @@ async function projection(tx,store,input,head) {
     }
   }
   if(head?.opening?.movementId&&!linked)fail('opening-movement-unavailable');
-  if(physical){summary.netCash=add(add(add(summary.cashSales,summary.cashDebt),summary.otherCashIn),-summary.cashOut);if(summary.openingCents!=null)summary.expectedCash=add(summary.openingCents,summary.netCash);}
+  if(physical){if(summary.openingCents==null)summary.openingCents=0;summary.netCash=add(add(add(summary.cashSales,summary.cashDebt),summary.otherCashIn),-summary.cashOut);summary.expectedCash=add(summary.openingCents,summary.netCash);}
   const financialHash=hash({sources,audit,policy:POLICY});
   return {summary,financialHash,referenceHash:hash({financialHash,opening:head?.opening??null,revision:head?.revision??0,day:input.businessDate,policy:POLICY}),sources};
 }
 const recordId=input=>input.businessDate+':record:'+hash(input.requestId);
 function wire(record){return {...record,recordedAtMs:record.recordedAt instanceof Timestamp?record.recordedAt.toMillis():null,recordedAt:undefined};}
 async function protectedTransaction(db,action){
-  for(let attempt=0;attempt<3;attempt++){
-    try{return await db.runTransaction(action,{maxAttempts:1});}
-    catch(error){
-      // ABORTED is explicitly uncommitted contention. UNKNOWN, UNAVAILABLE,
-      // timeout and all other outcomes must propagate, never start another tx.
-      if(error.code!==10||attempt===2)throw error;
-      await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)+randomInt(0,1000)));
-    }
-  }
+  return db.runTransaction(action,{maxAttempts:1});
 }
 async function execute(request,record=false){
-  destination();if(!request.auth?.uid)fail('authentication-required','unauthenticated');
+  const project=destination();if(!request.auth?.uid)fail('authentication-required','unauthenticated');
   if(!request.app)fail('app-check-required','unauthenticated');
   const input=parse(request.data,record),db=admin.firestore();
   return protectedTransaction(db,async tx=>{
     const {store,role}=await shared.authorize(tx,db,request.auth,input.scope);
+    await admission.requireAdmission(tx,db,store.id,project);
     const headRef=store.collection('cashChecks').doc('day:'+input.businessDate),headDoc=await tx.get(headRef),head=headDoc.data()??{revision:0};
     if(!Number.isSafeInteger(head.revision)||head.revision<0||head.opening!=null&&(!Number.isSafeInteger(head.opening.cents)||head.opening.cents<0))fail('cash-control-inconsistent');
     if(record||input.requestId){
@@ -183,6 +177,7 @@ async function execute(request,record=false){
         movementsAfterCheck:!!head.lastFinancialHash&&head.lastFinancialHash!==view.financialHash,allDevicesSynced:false};
     }
     if(input.expectedRevision!==head.revision||input.expectedReferenceHash!==view.referenceHash)fail('cash-reference-changed');
+    if(input.kind==='reconciliation'&&view.summary.expectedCash===null)fail('cash-reference-incomplete');
     let opening=head.opening??null;
     if(input.kind==='openingDeclaration'){
       if(opening)fail('opening-already-declared');
@@ -209,4 +204,12 @@ async function execute(request,record=false){
   });
 }
 module.exports={getCashDayStateV1:onCall(shared.options,r=>execute(r)),recordCashCheckV1:onCall(shared.options,r=>execute(r,true)),
-  execute,parse,bounds,hash,POLICY,protectedTransaction};
+  execute,parse,bounds,hash,POLICY,protectedTransaction,projection};
+
+module.exports.getF15AdmissionV1=onCall(shared.options,async request=>{
+  const project=destination();if(!request.app)fail('app-check-required','unauthenticated');
+  const db=admin.firestore();return db.runTransaction(async tx=>{
+    const {store}=await shared.authorize(tx,db,request.auth,request.data);
+    return {enabled:await admission.admitted(tx,db,store.id,project),projectId:project,storeId:store.id};
+  });
+});

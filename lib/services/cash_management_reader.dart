@@ -1,3 +1,4 @@
+import 'f15_admission.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -75,8 +76,8 @@ class FirestoreCashReadSource implements CashReadSource {
   @override
   Future<CashPage> read(CashPeriod period, Map<String, CashCursor> cursors) async {
     final app = Firebase.app();
-    if (AppConfiguration.environment != AppEnvironment.hml || app.options.projectId != 'store-connect-hml' ||
-        storeId.isEmpty || storeId.contains('/')) throw StateError('Gestão de caixa disponível somente em HML e na loja autenticada.');
+    if (app.options.projectId != AppConfiguration.environment.projectId || storeId.isEmpty || storeId.contains('/')) throw StateError('Projeto ou loja inválidos.');
+    if (AppConfiguration.environment == AppEnvironment.production && !await confirmF15Admission(storeId)) throw StateError('Gestão de caixa não habilitada para esta loja.');
     final auth = FirebaseAuth.instanceFor(app: app), db = FirebaseFirestore.instanceFor(app: app);
     final user = auth.currentUser;
     if (user == null) throw StateError('Entre novamente para consultar o caixa.');
@@ -153,7 +154,7 @@ class FirestoreCashReadSource implements CashReadSource {
         }
       }
       final displayRows = await cashEnrichCustomerNames(
-        facts: rows.values, storeId: storeId, project: 'store-connect-hml',
+        facts: rows.values, storeId: storeId, project: AppConfiguration.environment.projectId,
         loadBatch: (ids) async {
           current();
           try {
@@ -261,7 +262,7 @@ class CashManagementController extends ChangeNotifier {
       if (_disposed || generation != _generation || selected.key != period.key) return;
       _facts.addAll(page.facts); _cursors = page.cursors; operatorNames = page.operatorNames;
       if (page.storeName.isNotEmpty) storeName = page.storeName;
-      summary = CashSummary.project(project: 'store-connect-hml', storeId: storeId,
+      summary = CashSummary.project(project: AppConfiguration.environment.projectId, storeId: storeId,
           period: selected, records: _facts, allPages: page.complete, opening: opening);
       if (page.complete) {
         changedSinceRead = _previousPeriod == selected.key && _previousDigest != null && _previousDigest != summary!.digest;

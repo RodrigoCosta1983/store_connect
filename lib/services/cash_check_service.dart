@@ -48,7 +48,7 @@ class CashCheckLedger {
     try { response=await call('recordCashCheckV1',command); }
     on FirebaseFunctionsException catch(e) {
       final reason=e.details is Map?(e.details as Map)['reason']:null;
-      if(e.code=='failed-precondition'&&['cash-reference-changed','opening-already-declared','opening-movement-inconsistent'].contains(reason)){
+      if(e.code=='failed-precondition'&&['cash-reference-changed','cash-reference-incomplete','opening-already-declared','opening-movement-inconsistent'].contains(reason)){
         response={'status':'rejected','requestId':command['requestId'],'reason':reason};
       }else{rethrow;}
     }
@@ -90,9 +90,8 @@ class CashCheckSession {
   final String storeId;
   CashCheckSession(this.storeId);
   Future<T> _run<T>(Future<T> Function(CashCheckLedger,Map<String,dynamic>,bool Function()) action) {
-    if(AppConfiguration.environment!=AppEnvironment.hml)throw StateError('Conferência disponível somente na candidata HML.');
     return withCommercialOperationSession(storeId:storeId,action:(service,scope,current) async {
-      if(scope['projectId']!='store-connect-hml')throw StateError('Projeto incompatível com HML.');
+      if(scope['projectId']!=AppConfiguration.environment.projectId)throw StateError('Projeto incompatível.');
       return action(CashCheckLedger(service.store,service.call),scope,current);
     });
   }

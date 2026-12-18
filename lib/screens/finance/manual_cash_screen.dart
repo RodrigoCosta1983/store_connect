@@ -1,3 +1,4 @@
+import '../../services/f15_admission.dart';
 import '../../services/cash_management.dart' show CashFact;
 import '../../widgets/cash_calendar_localizations.dart';
 import '../../widgets/cash_visual_style.dart';
@@ -21,12 +22,19 @@ class ManualCashScreen extends StatefulWidget {
 class _ManualCashScreenState extends State<ManualCashScreen> with WidgetsBindingObserver {
   late CashManagementController _cash;
   Timer? _dayTimer;
+  bool _f15Enabled=false;
+  int _admissionGeneration=0;
+  Future<void> _confirmAdmission() async {
+    final generation=++_admissionGeneration, store=widget.storeId;
+    final allowed=await confirmF15Admission(store);
+    if(mounted&&generation==_admissionGeneration&&widget.storeId==store)setState(()=>_f15Enabled=allowed);
+  }
   void _openCash() {
     _cash = CashManagementController(storeId: widget.storeId, source: widget.managementSource);
     unawaited(_cash.refresh());
   }
   @override void initState() {
-    super.initState(); _openCash();
+    super.initState(); _openCash(); unawaited(_confirmAdmission());
     WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)_restoreOriginal();});
     WidgetsBinding.instance.addObserver(this);
     _dayTimer = Timer.periodic(const Duration(seconds: 30), (_) => unawaited(_cash.tick(DateTime.now())));
@@ -34,6 +42,7 @@ class _ManualCashScreenState extends State<ManualCashScreen> with WidgetsBinding
   @override void didUpdateWidget(covariant ManualCashScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.storeId != widget.storeId || oldWidget.managementSource != widget.managementSource) {
+      _f15Enabled=false; unawaited(_confirmAdmission());
       _cash.dispose(); _openCash();_originalBlocked=true;_completed=false;
       WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)_restoreOriginal();});
     }
@@ -240,7 +249,7 @@ class _ManualCashScreenState extends State<ManualCashScreen> with WidgetsBinding
         if (constraints.maxWidth > 650)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: _form()), const SizedBox(width: 16), Expanded(child: _history())])
         else ...[_form(), const SizedBox(height: 16), _history()],
-        const SizedBox(height:16),CashClosingSection(controller:_cash),
+        if(_f15Enabled)...[const SizedBox(height:16),CashClosingSection(controller:_cash)],
         const SizedBox(height:18),const Text('Store&Connect · Gestão de caixa',textAlign:TextAlign.center,style:TextStyle(fontSize:11,color:cashMuted)),
       ]))),
     ))),

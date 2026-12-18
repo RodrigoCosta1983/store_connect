@@ -2966,3 +2966,5 @@ exports.pilotProductCreateV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').
 exports.getPilotProductCreateResultV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').getPilotProductCreateResultV1);
 exports.pilotProductUpdateV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').pilotProductUpdateV1);
 exports.getPilotProductUpdateResultV1=exposeF15(require('./f15/pilot/pilotSimpleWriter').getPilotProductUpdateResultV1);
+
+exports.getF15AdmissionV1 = require("./f15/cash/cashDayV1").getF15AdmissionV1;

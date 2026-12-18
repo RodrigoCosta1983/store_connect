@@ -219,7 +219,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
     if (kIsWeb) {
       // A versão Web opera online e não inicializa o banco SQLite local.
-      _waitingSalesCountStream = Stream<int>.value(0);
+      _waitingSalesCountStream = Stream<int>.value(0).asBroadcastStream();
     } else {
       _offlineSalesRepository = widget.offlineRepository ?? OfflineSalesRepository();
 

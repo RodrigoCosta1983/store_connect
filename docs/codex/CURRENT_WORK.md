@@ -1,3 +1,62 @@
+## F16-A — publicação HML parcial interrompida pelo CLI — 18/12/2026
+
+O proprietário confirmou a janela Web HML livre de operações afetadas. A comparação de 259 fontes/entradas Web identificou somente os três arquivos Dart esperados. A chave pública Enterprise registrada foi confirmada no artefato. Uma compilação Web terminou com sucesso. Os 58 arquivos preparados foram conferidos por SHA-256. main.dart.js 7BBC908F32F0F37A880DAAF9852DCB470197286C89693A6BE4CC2534C5A9948D.
+
+A release Hosting anterior 1797567144795000, versão a948d835690f838c, permanece LIVE. Rotas, cabeçalhos e rewrites foram conferidos. O artefato novo está preparado em C:\Users\rodri\scbuild\f16a-saldo-web-hml, ainda sem publicação.
+
+Uma tentativa seletiva das Functions getCashDayStateV1 e recordCashCheckV1 informou sucesso nas duas atualizações, mas o CLI terminou com código 1 ao não conseguir configurar a política de limpeza de imagens em us-central1. Não houve retry, --force, alteração de política ou rollback. A instrução de interrupção diante de erro foi aplicada.
+
+As duas Functions foram consultadas após a falha e estão ACTIVE. Revisões getcashdaystatev1-00004-pux e recordcashcheckv1-00004-yow, gerações 1797571924173485 e 1797571958992206. Os hashes da fonte cashDayV1.js publicados correspondem à candidata 6B6C09434393E534D5B63EC5108D7E87A9F6E300CE88E79FB55068A17B3C0184. getF15AdmissionV1 permanece na revisão anterior. Fontes anteriores das duas Functions tinham gerações 1797518762240989 e 1797518763027531.
+
+A publicação Web ainda não ocorreu. A sessão autenticada da nova versão, leituras financeiras integradas, contagem confirmada, conferência definitiva, histórico/PDF, busca COD, negativa, isolamento e desativação ainda precisam de comprovação. Nenhuma venda ou abertura foi alterada. PROD, Rules, IAM, App Check, operações pendentes e dispositivos protegidos não foram alterados pelo ciclo.
+
+FUNCTIONS_HML_PUBLICADAS=DUAS_ACTIVE_HASH_CONFIRMADO
+HOSTING_HML_PUBLICADO=NAO
+VERSAO_EXECUTADA=ANTERIOR_NAO_REVALIDADA
+AUTH_APP_CHECK=NAO_REVALIDADOS_NESTE_CICLO
+SALDO_INICIAL_OPCIONAL=LOCAL_PASS_HML_INTEGRADO_PENDENTE
+SALDO_ESPERADO=LOCAL_1200_CENTAVOS
+CONFERENCIA_SEM_ABERTURA=SIMULADA_PASS
+CONFERENCIA_DEFINITIVA_PERSISTIDA=NAO
+HISTORICO_PDF=PENDENTE_HML
+BUSCA_COD=PENDENTE
+NEGATIVA_INTEGRADA_F15=PENDENTE
+ISOLAMENTO_ENTRE_LOJAS=PENDENTE
+DESATIVACAO_INDIVIDUAL=PENDENTE
+COMPATIBILIDADE=PENDENTE
+VENDAS_PRESERVADAS=SIM
+PROD_PRESERVADO=SIM
+OPERACOES_PENDENTES_PRESERVADAS=SIM
+DISPOSITIVOS_PROTEGIDOS_PRESERVADOS=SIM
+HOMOLOGACAO_INTEGRADA_F16A=INTERROMPIDA_ERRO_CLI_LIMPEZA
+PRONTO_PARA_PREPARACAO_PILOTO_PROD=NAO
+DOCUMENTACAO_ATUALIZADA=PASS
+
+## F16-A — saldo inicial opcional — correção local de 18/12/2026
+
+A fonte publicada da Function getCashDayStateV1 em HML (geração 1797518762240989) mantinha openingCents e expectedCash nulos sem declaração, mesmo quando a projeção física estava completa. A Function equivalente não existe em PROD. A referência PROD F10 não contém o contrato F15 de conferência; o contrato F15 HML existente foi preservado.
+
+Consulta somente leitura da Loja Modelo em 18/12, no intervalo civil de São Paulo, retornou três vendas pagas e classificadas, R$ 12,00 em dinheiro e R$ 34,00 em débito. As consultas de cash_flow por createdAt e occurredAt retornaram zero, e o documento cashChecks/day:2026-12-18 estava ausente. A causa é a projeção HML, com ausência comprovada de declaração.
+
+Na candidata local, a projeção autoritativa usa zero para abertura ausente somente quando a composição física é válida. Mantém a declaração existente e conserva saldo esperado indeterminado para valores não classificados ou falhas. A conferência recusa referência incompleta no servidor e na interface. Nenhum documento de abertura é criado automaticamente. O cálculo é compartilhado pelo resumo, painel, diálogo, snapshot de histórico e PDF. Registros históricos não foram alterados.
+
+Testes locais passaram em seis cenários Node, incluindo transação simulada de conferência sem abertura, recusa de referência incompleta, valores declarados e separação dos pagamentos. Três testes Flutter passaram para referência autoritativa, prévia e geração de PDF. O fechamento real HML não foi registrado nesta etapa.
+
+Componentes a publicar somente mediante autorização posterior são as Functions HML getCashDayStateV1 e recordCashCheckV1, com a fonte compartilhada corrigida, e a interface Web HML para a proteção visual. Não houve build, publicação, alteração de dados ou de PROD nesta etapa. As vendas e operações protegidas permanecem preservadas.
+
+CAUSA_COMPROVADA=PROJECAO_BACKEND_SEM_ABERTURA
+SALDO_INICIAL_ESPERADO_CENTAVOS=0
+MOVIMENTO_LIQUIDO_CENTAVOS=1200
+SALDO_ESPERADO_CENTAVOS=1200
+CORRECAO_LOCAL=BACKEND_E_FLUTTER
+TESTES_NODE=6_PASS
+TESTES_FLUTTER=3_PASS
+CONFERENCIA_LOCAL=SIMULADA_PASS
+CONFERENCIA_REAL_HML=PENDENTE
+PUBLICACAO=NAO
+PROD_PRESERVADO=SIM
+DOCUMENTACAO_ATUALIZADA=PASS
+
 # Estado vigente F10 - consolidacao 03/12/2026
 
 Branch: feat/f10-android-1.0.9-53. Referencia de app: ef59c654. Backend PROD publicado e homologado na CONECT_FARMA: SHA68bef5365622b7f0fd35443b1d279fa82d4fce3118093f000558b58417cf7688. Fontes canonicos das dez Functions: deploy/f10/prod/functions; HML separado em deploy/f10/hml/functions. Nao substituir o functions/index.js global pelo index seletivo.

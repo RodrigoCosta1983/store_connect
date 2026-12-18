@@ -1,6 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+  match /f15Admission/{document=**} { allow read, write: if false; }
+  match /stores/{storeId}/cashChecks/{document=**} { allow read, write: if false; }
   
     
     // 1. Usuários: O próprio usuário pode ler/escrever OU o admin/gerente da mesma loja pode ler a lista
@@ -372,6 +374,7 @@ match /stores/{storeId}/{subcollection}/{document=**} {
   allow read: if request.auth != null
     && subcollection != 'sales'
     && subcollection != 'auditLogs'
+    && subcollection != 'cashChecks'
     && subcollection != 'products'
     && subcollection != 'customers'
     && subcollection != 'categories'
@@ -387,6 +390,7 @@ match /stores/{storeId}/{subcollection}/{document=**} {
   allow create, update: if request.auth != null
     && subcollection != 'sales'
     && subcollection != 'auditLogs'
+    && subcollection != 'cashChecks'
     && subcollection != 'products'
     && subcollection != 'customers'
     && subcollection != 'categories'
@@ -402,6 +406,7 @@ match /stores/{storeId}/{subcollection}/{document=**} {
   allow delete: if request.auth != null
     && subcollection != 'sales'
     && subcollection != 'auditLogs'
+    && subcollection != 'cashChecks'
     && subcollection != 'products'
     && subcollection != 'customers'
     && subcollection != 'categories'
