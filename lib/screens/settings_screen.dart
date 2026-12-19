@@ -1,3 +1,6 @@
+import '../services/goldensky_hml_printer.dart';
+import '../services/product_label_access.dart';
+import 'printer_settings_screen.dart';
 // ============================================================================
 // STORE CONNECT - SETTINGS / PROTEÇÃO DO MÓDULO FISCAL
 // ============================================================================
@@ -1120,6 +1123,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               // SOMENTE ADMIN.
               // =========================================================
 
+              if (GoldenSkyHmlPrinter.available && productLabelsEnabledForStore(widget.storeId))
+                ListTile(
+                  leading: const Icon(Icons.print_outlined),
+                  title: const Text('Impressoras e etiquetas'),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => PrinterSettingsScreen(
+                      verifyScope: () => requireLabelScope(widget.storeId),
+                    ),
+                  )),
+                ),
               const AccountLegalLinks(compact: false),
               const Divider(),
 

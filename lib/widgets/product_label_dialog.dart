@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../services/goldensky_hml_printer.dart';
 import 'package:printing/printing.dart';
 import '../services/product_label_access.dart';
 import '../services/product_label_document.dart';
@@ -28,6 +32,11 @@ class _ProductLabelDialogState extends State<ProductLabelDialog> {
       ProductLabelIdentification.automatic;
   bool showPrice = true, busy = false;
   int generation = 0;
+  Timer? printerStatusTimer;
+  PrinterStatus? printer;
+  bool printerDefaultsLoaded = false;
+  bool printerBusy = false;
+  bool readingPrinterStatus = false;
   ProductLabelBundle? bundle;
   Uint8List? bytes;
   String? error;
@@ -52,11 +61,19 @@ class _ProductLabelDialogState extends State<ProductLabelDialog> {
   void initState() {
     super.initState();
     refresh();
+    if (GoldenSkyHmlPrinter.available) {
+      unawaited(refreshPrinterStatus());
+      printerStatusTimer = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => unawaited(refreshPrinterStatus()),
+      );
+    }
   }
 
   @override
   void dispose() {
     generation++;
+    printerStatusTimer?.cancel();
     quantity.dispose();
     super.dispose();
   }
@@ -71,7 +88,23 @@ class _ProductLabelDialogState extends State<ProductLabelDialog> {
     });
     try {
       final b = await widget.load();
-      if (mounted) bundle = b;
+      if (!mounted) return;
+      if (GoldenSkyHmlPrinter.available && b.data.scope.projectId == 'store-connect-app') {
+        try {
+          final status = await GoldenSkyHmlPrinter.status(b.data.scope);
+          if (!mounted) return;
+          printer = status;
+          if (!printerDefaultsLoaded) format = status.format;
+        } on PlatformException {
+          printer = null;
+        } on MissingPluginException {
+          printer = null;
+        }
+      }
+      if (mounted) {
+        printerDefaultsLoaded = true;
+        bundle = b;
+      }
     } catch (e) {
       if (mounted) setState(() => error = labelError(e));
     } finally {
@@ -116,7 +149,7 @@ class _ProductLabelDialogState extends State<ProductLabelDialog> {
     }
   }
 
-  Future<void> output(bool exporting) async {
+  Future<void> output(bool exporting, {bool goldenSky = false}) async {
     if (busy || bytes == null || options == null || bundle == null) return;
     final frozen = bytes!, o = options!, token = generation, b = bundle!;
     setState(() {
@@ -127,7 +160,17 @@ class _ProductLabelDialogState extends State<ProductLabelDialog> {
       await b.verify();
       if (!mounted || token != generation || !identical(bundle, b)) return;
       final action = exporting ? widget.exportDocument : widget.printDocument;
-      if (action != null) {
+      if (goldenSky) {
+        await GoldenSkyHmlPrinter.send(b.data.scope, frozen, o.quantity);
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Envio concluído. Confira a impressão na impressora.',
+              ),
+            ),
+          );
+      } else if (action != null) {
         await action(frozen, o);
       } else if (exporting) {
         await Printing.sharePdf(
@@ -145,15 +188,151 @@ class _ProductLabelDialogState extends State<ProductLabelDialog> {
     } catch (e) {
       if (mounted)
         setState(() {
-          error = labelError(e);
-          bytes = null;
-          options = null;
+          error = goldenSky && e is PlatformException
+              ? (e.message ?? e.code)
+              : labelError(e);
+          if (!goldenSky) {
+            bytes = null;
+            options = null;
+          }
         });
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
+  Future<void> refreshPrinterStatus() async {
+    final current = bundle;
+    if (readingPrinterStatus ||
+        printerBusy ||
+        busy ||
+        !mounted ||
+        current == null ||
+        current.data.scope.projectId != 'store-connect-app')
+      return;
+    readingPrinterStatus = true;
+    try {
+      final status = await GoldenSkyHmlPrinter.status(current.data.scope);
+      if (!mounted || printerBusy || !identical(bundle, current)) return;
+      final previous = printer;
+      if (status.state != previous?.state ||
+          status.address != previous?.address ||
+          status.displayName != previous?.displayName ||
+          status.method != previous?.method) {
+        setState(() => printer = status);
+      }
+    } on PlatformException {
+      if (mounted && identical(bundle, current)) setState(() => printer = null);
+    } on MissingPluginException {
+      // Conventional printing is still available when the native channel is absent.
+    } finally {
+      readingPrinterStatus = false;
+    }
+  }
+
+  Future<void> connectPrinter() async {
+    final current = bundle;
+    if (current == null || busy || printerBusy) return;
+    setState(() {
+      printerBusy = true;
+      error = null;
+    });
+    try {
+      await current.verify();
+      if (!mounted || !identical(bundle, current)) return;
+      await GoldenSkyHmlPrinter.connect(current.data.scope);
+    } catch (e) {
+      if (mounted)
+        setState(
+          () => error = e is PlatformException
+              ? e.message ?? e.code
+              : labelError(e),
+        );
+    } finally {
+      if (mounted) {
+        setState(() => printerBusy = false);
+        await refreshPrinterStatus();
+      }
+    }
+  }
+
+  Future<void> confirmPrinter() async {
+    final current = options;
+    final selected = printer;
+    if (current == null || selected?.connected != true) return;
+    final count = current.quantity;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Imprimir em ${selected!.displayName}?'),
+        content: Text(
+          'Enviar $count ${count == 1 ? 'etiqueta' : 'etiquetas'} de 50 × 30 mm?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Enviar'),
+          ),
+        ],
+      ),
+    );
+    if (mounted &&
+        confirmed == true &&
+        identical(options, current) &&
+        printer?.address == selected?.address &&
+        printer?.connected == true) {
+      await output(false, goldenSky: true);
+      await refreshPrinterStatus();
+    }
+  }
+
+  Widget printerActions(PrinterStatus status) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        '${status.displayName} · ${printerBusy ? 'Conectando' : status.stateLabel}',
+        style: Theme.of(context).textTheme.bodySmall,
+        textAlign: TextAlign.center,
+      ),
+      if (status.connected) ...[
+        FilledButton.icon(
+          key: const ValueKey('label-goldensky'),
+          autofocus: status.method == 'bluetooth',
+          onPressed:
+              busy ||
+                  printerBusy ||
+                  bytes == null ||
+                  format != ProductLabelFormat.mm50x30
+              ? null
+              : confirmPrinter,
+          icon: const Icon(Icons.bluetooth_connected),
+          label: Text(
+            'Imprimir em ${status.displayName}',
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const Text('50 × 30 mm', textAlign: TextAlign.center),
+      ] else
+        TextButton(
+          onPressed: busy || printerBusy || status.state == 'connecting'
+              ? null
+              : connectPrinter,
+          child: const Text('Conectar impressora'),
+        ),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(
+        key: const ValueKey('label-print'),
+        autofocus: status.method == 'conventional',
+        onPressed: busy || bytes == null ? null : () => output(false),
+        icon: const Icon(Icons.print),
+        label: const Text('Impressão convencional'),
+      ),
+    ],
+  );
   Widget frozenPreview(Uint8List frozen, ProductLabelFormat frozenFormat) =>
       PdfPreview(
         key: ValueKey(generation),
@@ -185,38 +364,51 @@ class _ProductLabelDialogState extends State<ProductLabelDialog> {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                SizedBox(
-                  width: 115,
-                  child: TextField(
-                    key: const ValueKey('label-quantity'),
-                    controller: quantity,
-                    enabled: !busy,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Quantidade'),
-                    onChanged: (_) => regenerate(),
-                  ),
-                ),
-                SizedBox(
-                  width: 250,
-                  child: DropdownButton<ProductLabelIdentification>(
-                    key: const ValueKey('label-identification'),
-                    isExpanded: true,
-                    value: identification,
-                    onChanged: busy
-                        ? null
-                        : (v) {
-                            if (v != null) {
-                              setState(() => identification = v);
-                              regenerate();
-                            }
-                          },
-                    items: ProductLabelIdentification.values
-                        .map(
-                          (v) =>
-                              DropdownMenuItem(value: v, child: Text(v.title)),
-                        )
-                        .toList(),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        key: const ValueKey('label-quantity'),
+                        controller: quantity,
+                        enabled: !busy,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Quantidade',
+                        ),
+                        onChanged: (_) => regenerate(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 3,
+                      child: DropdownButton<ProductLabelIdentification>(
+                        key: const ValueKey('label-identification'),
+                        isExpanded: true,
+                        value: identification,
+                        onChanged: busy
+                            ? null
+                            : (v) {
+                                if (v != null) {
+                                  setState(() => identification = v);
+                                  regenerate();
+                                }
+                              },
+                        items: ProductLabelIdentification.values
+                            .map(
+                              (v) => DropdownMenuItem(
+                                value: v,
+                                child: Text(
+                                  v.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                  ],
                 ),
                 DropdownButton<ProductLabelFormat>(
                   key: const ValueKey('label-format'),
@@ -303,6 +495,7 @@ class _ProductLabelDialogState extends State<ProductLabelDialog> {
                 child: Text('Usar ${suggestedFormat!.title}'),
               ),
             if (busy) const LinearProgressIndicator(),
+            if (printer?.configured == true) printerActions(printer!),
             SizedBox(
               height: MediaQuery.sizeOf(context).height * .32,
               child: bytes == null
@@ -329,12 +522,13 @@ class _ProductLabelDialogState extends State<ProductLabelDialog> {
         onPressed: busy || bytes == null ? null : () => output(true),
         child: const Text('Exportar PDF'),
       ),
-      FilledButton.icon(
-        key: const ValueKey('label-print'),
-        onPressed: busy || bytes == null ? null : () => output(false),
-        icon: const Icon(Icons.print),
-        label: const Text('Imprimir'),
-      ),
+      if (printer?.configured != true)
+        FilledButton.icon(
+          key: const ValueKey('label-print'),
+          onPressed: busy || bytes == null ? null : () => output(false),
+          icon: const Icon(Icons.print),
+          label: const Text('Imprimir'),
+        ),
     ],
   );
 }
