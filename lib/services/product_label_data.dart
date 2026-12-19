@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'product_label_availability.dart';
 
 class LabelScope {
   final String projectId, uid, storeId;
@@ -24,7 +25,6 @@ String labelCod(Object? value) {
   return code;
 }
 
-/// Text-only internal identifier. Never treat structured QR payloads as actions.
 String labelQrCod(Object? raw) {
   final cod = labelCod(raw);
   if (Uri.tryParse(cod)?.hasScheme == true ||
@@ -103,13 +103,14 @@ class ProductLabelData {
        name = _text(name, 'Nome do produto'),
        cod = labelCod(cod),
        attributes = attributes.isEmpty ? '' : _text(attributes, 'Atributos') {
-    if (!scope.isHml ||
+    if (!productLabelScopeAllowed(scope.projectId, scope.storeId) ||
+        scope.uid.isEmpty ||
         productId.isEmpty ||
         variantId != null && variantId!.isEmpty ||
         priceCents <= 0 ||
         priceCents > 9007199254740991)
       throw const FormatException(
-        'Identidade HML ou preço da etiqueta inválido.',
+        'Identidade da loja ou preço da etiqueta inválido.',
       );
   }
   factory ProductLabelData.simple({

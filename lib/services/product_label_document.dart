@@ -164,7 +164,8 @@ class ProductLabelDocument {
     final side = (qrModules(data.cod) + 2 * qrQuietModules) * layoutModule,
         gap = 1.5 * PdfPageFormat.mm;
     final textWidth = width - side - gap;
-    const codSize = 6.0;
+    final compact = options.format == ProductLabelFormat.mm50x30;
+    final codSize = compact ? 7.0 : 6.0;
     final perLine = (textWidth / codSize).floor();
     final codLines = <String>[];
     for (var start = 0; start < data.cod.length; start += perLine) {
@@ -180,11 +181,52 @@ class ProductLabelDocument {
     }) => pw.Text(
       value,
       textAlign: pw.TextAlign.center,
-      maxLines: lines,
+      maxLines: compact ? null : lines,
       style: pw.TextStyle(
         font: bold ? pw.Font.helveticaBold() : pw.Font.helvetica(),
         fontSize: size,
       ),
+    );
+    final textColumn = pw.Column(
+      mainAxisSize: compact ? pw.MainAxisSize.min : pw.MainAxisSize.max,
+      mainAxisAlignment: compact
+          ? pw.MainAxisAlignment.center
+          : pw.MainAxisAlignment.spaceBetween,
+      children: [
+        text(
+          compact
+              ? data.storeName
+              : _short(data.storeName, (textWidth / 3.2).floor() * 2),
+          compact ? 10 : 6.2,
+          lines: 2,
+        ),
+        if (compact) pw.SizedBox(height: 1.5),
+        text(
+          compact
+              ? data.name
+              : _short(data.name, (textWidth / 3.6).floor() * 2),
+          compact ? 9 : 7.2,
+          bold: true,
+          lines: 2,
+        ),
+        if (data.attributes.isNotEmpty)
+          text(
+            compact
+                ? data.attributes
+                : _short(data.attributes, (textWidth / 3.1).floor() * 2),
+            6.2,
+            lines: 2,
+          ),
+        if (compact) pw.SizedBox(height: 1.5),
+        pw.Text(
+          codLines.join('\n'),
+          textAlign: pw.TextAlign.center,
+          style: pw.TextStyle(font: pw.Font.helvetica(), fontSize: codSize),
+        ),
+        if (compact && options.showPrice) pw.SizedBox(height: 1.5),
+        if (options.showPrice)
+          text(labelMoney(data.priceCents), 8.5, bold: true),
+      ],
     );
     return pw.SizedBox(
       height: (30 - 2 * marginMm) * PdfPageFormat.mm,
@@ -206,38 +248,12 @@ class ProductLabelDocument {
           pw.SizedBox(width: gap),
           pw.SizedBox(
             width: textWidth,
-            child: pw.Column(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              children: [
-                text(
-                  _short(data.storeName, (textWidth / 3.2).floor() * 2),
-                  6.2,
-                  lines: 2,
-                ),
-                text(
-                  _short(data.name, (textWidth / 3.6).floor() * 2),
-                  7.2,
-                  bold: true,
-                  lines: 2,
-                ),
-                if (data.attributes.isNotEmpty)
-                  text(
-                    _short(data.attributes, (textWidth / 3.1).floor() * 2),
-                    6.2,
-                    lines: 2,
-                  ),
-                pw.Text(
-                  codLines.join('\n'),
-                  textAlign: pw.TextAlign.center,
-                  style: pw.TextStyle(
-                    font: pw.Font.helvetica(),
-                    fontSize: codSize,
-                  ),
-                ),
-                if (options.showPrice)
-                  text(labelMoney(data.priceCents), 8.5, bold: true),
-              ],
-            ),
+            child: compact
+                ? pw.FittedBox(
+                    fit: pw.BoxFit.scaleDown,
+                    child: pw.SizedBox(width: textWidth, child: textColumn),
+                  )
+                : textColumn,
           ),
         ],
       ),
@@ -262,7 +278,7 @@ class ProductLabelDocument {
       String s,
       double size, {
       bool strong = false,
-      int lines = 1,
+      int? lines = 1,
     }) => pw.Text(
       s,
       textAlign: pw.TextAlign.center,
@@ -279,18 +295,56 @@ class ProductLabelDocument {
               ? _qrLabel(data, options, width)
               : pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.center,
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: options.format == ProductLabelFormat.mm50x30
+                      ? pw.MainAxisAlignment.center
+                      : pw.MainAxisAlignment.spaceBetween,
                   children: [
-                    text(_short(data.storeName, (width / 6.5).floor()), 6.5),
-                    pw.SizedBox(
-                      height: 16,
-                      child: pw.Center(
-                        child: text(
-                          _short(data.name, (width / 3.7).floor() * 2),
-                          7.2,
-                          strong: true,
-                          lines: 2,
+                    if (options.format == ProductLabelFormat.mm50x30)
+                      pw.SizedBox(
+                        width: width,
+                        height: 9,
+                        child: pw.FittedBox(
+                          fit: pw.BoxFit.scaleDown,
+                          child: text(data.storeName, 10),
                         ),
+                      )
+                    else
+                      text(_short(data.storeName, (width / 6.5).floor()), 6.5),
+                    pw.SizedBox(
+                      height: options.format == ProductLabelFormat.mm50x30
+                          ? 14
+                          : 16,
+                      child: pw.Center(
+                        child: options.format != ProductLabelFormat.mm50x30
+                            ? text(
+                                _short(data.name, (width / 3.7).floor() * 2),
+                                7.2,
+                                strong: true,
+                                lines: 2,
+                              )
+                            : pw.FittedBox(
+                                fit: pw.BoxFit.scaleDown,
+                                child: pw.SizedBox(
+                                  width: width,
+                                  child: text(
+                                    options.format == ProductLabelFormat.mm50x30
+                                        ? data.name
+                                        : _short(
+                                            data.name,
+                                            (width / 3.7).floor() * 2,
+                                          ),
+                                    options.format == ProductLabelFormat.mm50x30
+                                        ? 9
+                                        : 7.2,
+                                    strong: true,
+                                    lines:
+                                        options.format ==
+                                            ProductLabelFormat.mm50x30
+                                        ? null
+                                        : 2,
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
                     if (data.attributes.isNotEmpty)

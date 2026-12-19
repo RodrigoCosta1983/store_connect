@@ -36,6 +36,9 @@
 
 // lib/screens/settings_screen.dart
 
+import '../services/goldensky_hml_printer.dart';
+import '../services/product_label_access.dart';
+import 'printer_settings_screen.dart';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -1120,7 +1123,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               // SOMENTE ADMIN.
               // =========================================================
 
-              const AccountLegalLinks(compact: false),
+              if (GoldenSkyHmlPrinter.available && productLabelsEnabledForStore(widget.storeId))
+                ListTile(
+                  leading: const Icon(Icons.print_outlined),
+                  title: const Text('Impressoras e etiquetas'),
+                  subtitle: const Text('Configurar impressoras e formatos.'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => PrinterSettingsScreen(
+                      verifyScope: () => requireLabelScope(widget.storeId),
+                    ),
+                  )),
+                ),
+
               const Divider(),
 
               if (authProvider.isAdmin) ...[
@@ -1442,6 +1457,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
 
+              const Divider(),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Text('Informações legais', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              ),
+              const AccountLegalLinks(compact: false),
               const SizedBox(
                 height: 30,
               ),

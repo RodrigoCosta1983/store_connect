@@ -1,21 +1,35 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart'
+    show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'product_label_availability.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../firebase/app_environment.dart';
 import 'product_label_data.dart';
 
-bool get f11HmlEnabled {
+bool productLabelsEnabledForStore(String storeId) {
   try {
-    return AppConfiguration.environment == AppEnvironment.hml;
+    return productLabelAvailability(
+      projectId: AppConfiguration.environment.projectId,
+      storeId: storeId,
+      web: kIsWeb,
+      android: !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
+    );
   } catch (_) {
     return false;
   }
 }
 
 Future<LabelScope> requireLabelScope(String storeId) async {
-  if (!f11HmlEnabled ||
-      FirebaseFirestore.instance.app.options.projectId != 'store-connect-hml')
-    throw const FormatException('F11 disponível somente em HML.');
+  final environment = AppConfiguration.environment;
+  if (!productLabelsEnabledForStore(storeId))
+    throw const FormatException('Etiquetagem não disponível para esta loja.');
+  final app = FirebaseFirestore.instance.app;
+  environment.validateIdentity(
+    projectId: app.options.projectId,
+    appId: app.options.appId,
+    web: kIsWeb,
+  );
   final uid = FirebaseAuth.instance.currentUser?.uid;
   if (uid == null)
     throw const FormatException('Entre novamente para usar etiquetas.');
@@ -37,7 +51,7 @@ Future<LabelScope> requireLabelScope(String storeId) async {
         'vendedor',
       ].contains(data?['role']))
     throw const FormatException('Sessão ou acesso à loja não confirmado.');
-  return LabelScope('store-connect-hml', uid, storeId);
+  return LabelScope(environment.projectId, uid, storeId);
 }
 
 String labelError(Object error) => error is FormatException
