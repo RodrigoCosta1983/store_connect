@@ -15,13 +15,19 @@ class ManualCashScreen extends StatefulWidget {
 class _ManualCashScreenState extends State<ManualCashScreen> with WidgetsBindingObserver {
   CashManagementController? _cash;
   int _generation=0;
+  bool _loadingAdmission=true;
   Timer? _timer;
   @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);unawaited(_admit());}
   Future<void> _admit() async {
     final generation=++_generation,store=widget.storeId;
+    if(!_loadingAdmission){
+      _timer?.cancel();_cash?.dispose();_cash=null;
+      setState(() => _loadingAdmission=true);
+    }
     final allowed=await confirmF15Admission(store);
     if(!mounted||generation!=_generation||store!=widget.storeId)return;
     _timer?.cancel();_cash?.dispose();_cash=null;
+    _loadingAdmission=false;
     if(allowed){
       final controller=CashManagementController(storeId:store);_cash=controller;
       unawaited(controller.refresh());
@@ -38,6 +44,7 @@ class _ManualCashScreenState extends State<ManualCashScreen> with WidgetsBinding
   }
   @override void dispose(){++_generation;_timer?.cancel();_cash?.dispose();WidgetsBinding.instance.removeObserver(this);super.dispose();}
   @override Widget build(BuildContext context){
+    if(_loadingAdmission)return const Scaffold(body:Center(child:CircularProgressIndicator()));
     final controller=_cash;
     if(controller==null)return LegacyManualCashScreen(storeId:widget.storeId);
     return Scaffold(

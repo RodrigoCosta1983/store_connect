@@ -1,5 +1,6 @@
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:async';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:cloud_firestore_platform_interface/cloud_firestore_platform_interface.dart';
 import 'package:cloud_functions_platform_interface/cloud_functions_platform_interface.dart';
 import 'package:firebase_auth_platform_interface/firebase_auth_platform_interface.dart';
@@ -14,7 +15,11 @@ import 'package:store_connect/services/cash_management.dart';
 import 'package:store_connect/services/cash_management_pdf.dart';
 
 const store='yeq1EoG6PNUseAEojwa8';
-class _User extends Fake implements UserPlatform {@override String get uid=>'synthetic';}
+class _Core extends MockFirebaseApp {
+ @override Future<List<CoreInitializeResponse>> initializeCore() async => [];
+ @override Future<CoreInitializeResponse> initializeApp(String name, CoreFirebaseOptions options) async => CoreInitializeResponse(name:name, options:options, pluginConstants:{});
+}
+class _User extends Fake with MockPlatformInterfaceMixin implements UserPlatform {@override String get uid=>'synthetic';}
 class _Auth extends FirebaseAuthPlatform {
  @override FirebaseAuthPlatform delegateFor({required FirebaseApp app})=>this;
  @override FirebaseAuthPlatform setInitialValues({dynamic currentUser,String? languageCode})=>this;
@@ -22,7 +27,7 @@ class _Auth extends FirebaseAuthPlatform {
  @override Stream<UserPlatform?> authStateChanges()=>Stream.value(currentUser).asBroadcastStream();
 }
 class _Functions extends FirebaseFunctionsPlatform {
- _Functions():super(null,'us-central1');bool enabled=true,fail=false;final calls=<String>[];
+ _Functions():super(null,'us-central1');Completer<void>? admissionGate; bool enabled=true,fail=false;final calls=<String>[];
  @override FirebaseFunctionsPlatform delegateFor({FirebaseApp? app,required String region})=>this;
  @override HttpsCallablePlatform httpsCallable(String? origin,String name,HttpsCallableOptions options)=>_Call(this,name,options);
 }
@@ -30,7 +35,7 @@ class _Call extends HttpsCallablePlatform {
  final _Functions fake;_Call(this.fake,String name,HttpsCallableOptions options):super(fake,null,name,options,null);
  @override Future<dynamic> call([dynamic parameters])async{
  fake.calls.add(name!);
- if(name=='getF15AdmissionV1'){if(fake.fail)throw StateError('synthetic unavailable');return {'enabled':fake.enabled,'projectId':'store-connect-app','storeId':store};}
+ if(name=='getF15AdmissionV1'){if(fake.admissionGate != null) await fake.admissionGate!.future; if(fake.fail)throw StateError('synthetic unavailable');return {'enabled':fake.enabled,'projectId':'store-connect-app','storeId':store};}
  if(name=='getCashDayStateV1')return {'status':'ready','businessDate':parameters['businessDate'],'timezonePolicy':cashTimezonePolicy,'revision':1,'referenceHash':'a'*64,'summary':summary(),'history':[]};
  throw StateError('Unexpected callable; no remote transport: $name');
  }
@@ -61,12 +66,13 @@ class _Document extends DocumentReferencePlatform {
 }
 void main(){
  TestWidgetsFlutterBinding.ensureInitialized();late _Functions functions;
- setUpAll(()async{setupFirebaseCoreMocks();await Firebase.initializeApp(options:const FirebaseOptions(apiKey:'synthetic',appId:'1:123:web:test',messagingSenderId:'123',projectId:'store-connect-app'));AppConfiguration.configure(AppEnvironment.production);FirebaseAuthPlatform.instance=_Auth();FirebaseFirestorePlatform.instance=_Firestore();functions=_Functions();FirebaseFunctionsPlatform.instance=functions;});
+ setUpAll(()async{TestFirebaseCoreHostApi.setUp(_Core());await Firebase.initializeApp(options:const FirebaseOptions(apiKey:'synthetic',appId:'1:123:web:test',messagingSenderId:'123',projectId:'store-connect-app'));AppConfiguration.configure(AppEnvironment.production);FirebaseAuthPlatform.instance=_Auth();FirebaseFirestorePlatform.instance=_Firestore();functions=_Functions();FirebaseFunctionsPlatform.instance=functions;});
  testWidgets('production composition routes admission, fallback, failure and disable without commercial writes',(tester)async{
   tester.view.physicalSize=const Size(1365,1000);tester.view.devicePixelRatio=1;addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
   Future<void> show()async{await tester.pumpWidget(const MaterialApp(home:ManualCashScreen(storeId:store)));await tester.pump();await tester.pump(const Duration(milliseconds:300));}
+  functions.admissionGate=Completer<void>(); await tester.pumpWidget(const MaterialApp(home:ManualCashScreen(storeId:store))); await tester.pump(); expect(find.byType(CircularProgressIndicator),findsOneWidget); expect(find.text('Últimos lançamentos — histórico preservado'),findsNothing); expect(find.text('Gestão de caixa'),findsNothing); functions.admissionGate!.complete(); functions.admissionGate=null; await tester.pumpWidget(const SizedBox.shrink());
   functions.enabled=false;await show();expect(find.text('Últimos lançamentos — histórico preservado'),findsOneWidget);expect(find.text('Gestão de caixa'),findsNothing);
-  await tester.pumpWidget(const SizedBox.shrink());functions.enabled=true;await show();expect(find.text('Gestão de caixa'),findsOneWidget);expect(functions.calls,contains('getCashDayStateV1'));
+  await tester.pumpWidget(const SizedBox.shrink());functions.enabled=true; await show(); expect(find.descendant(of: find.byType(AppBar), matching: find.text('Gestão de caixa')),findsOneWidget);expect(functions.calls,contains('getCashDayStateV1'));
   functions.enabled=false;await tester.tap(find.byTooltip('Atualizar admissão'));await tester.pump();await tester.pump(const Duration(milliseconds:100));expect(find.text('Gestão de caixa'),findsNothing);
   await tester.pumpWidget(const SizedBox.shrink());functions.fail=true;await show();expect(find.text('Gestão de caixa'),findsNothing);expect(find.text('Últimos lançamentos — histórico preservado'),findsOneWidget);
   expect(functions.calls.where((n)=>n.startsWith('record')||n.startsWith('confirm')),isEmpty);await tester.pumpWidget(const SizedBox.shrink());
